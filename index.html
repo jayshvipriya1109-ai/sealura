@@ -697,7 +697,7 @@ const ME_DEFAULT={on:true,from:"",topics:["product","marketing","brands","city"]
 function loadMe(){try{const m=JSON.parse(localStorage.getItem("sealura-me"));if(m&&Array.isArray(m.topics))return Object.assign({},ME_DEFAULT,m)}catch(e){}return Object.assign({},ME_DEFAULT,{topics:[...ME_DEFAULT.topics]})}
 let ME=loadMe();
 function keepMe(){try{localStorage.setItem("sealura-me",JSON.stringify(ME))}catch(e){}}
-const isJsr=()=>/jamshedpur/i.test(ME.from||"");
+const isJsr=()=>false;
 const TAKES=[
  {tg:"product",t:M=>["UPI didn't win because it had more features.","It won because it had fewer steps.","",
   "Scan. Type the amount. Enter your PIN. Done.","","No card details. No OTP wait. No app-switching maze.","",
