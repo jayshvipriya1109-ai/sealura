@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealura: a content niche that&#39;s only yours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#121016;--bg2:#1a1720;--ink:#ffffff;--soft:#bdb7c4;--mute:#8e8896;
+--line:#2c2833;--card:#1e1b24;--glass:#1e1b24;--glass2:#28242f;
+--coral:#ff5c7a;--orange:#ff8fb1;--blue:#ff5c7a;--red:#ff5c7a;--blush:#ff5c7a;--sage:#8fe3b5;--teal:#8fe3b5;
+--p1:#ffd3e1;--p2:#ffe0c4;--p3:#fff0b3;--p4:#cdeedd;--p5:#d2e4ff;--p6:#e6dcff;--dk:#17141b;
+--chip:#28242f;--zone:#17141c;--grad:linear-gradient(120deg,#ff5c7a,#ff8fb1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body.mono{filter:grayscale(var(--gs,1))}
+.aura{display:flex;gap:5px;flex-wrap:wrap;margin:-8px 0 18px;min-height:14px}.aura i{width:14px;height:14px;border-radius:50%;animation:pop .4s ease;box-shadow:0 0 12px currentColor}
+.auracard{position:relative;overflow:hidden;border-radius:32px;padding:30px;margin-top:20px;max-width:460px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:#0d0b10}
+.auracard .blob{position:absolute;inset:-25%;filter:blur(38px)}
+.auracard>*:not(.blob){position:relative}
+.auracard small{font-weight:800;opacity:.9}
+.auracard h4{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(32px,7vw,46px);line-height:.95;letter-spacing:-.04em;margin:8px 0 10px}
+.auracard .sw{display:flex;gap:6px;margin-top:14px}.auracard .sw i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.75)}
+.mood{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.mood button{min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--glass2);color:var(--ink);font-weight:800}
+.mood button[aria-pressed=true]{background:var(--grad);color:#1a0c10}
+body{transition:filter 1.2s ease;margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0}
+h1,h2,.serif{font-family:Archivo,"Plus Jakarta Sans",sans-serif;font-weight:900;letter-spacing:-.035em}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--p3);outline-offset:3px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(18,16,22,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+nav .wrap{display:flex;align-items:center;gap:22px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.logo svg{width:36px;height:36px;flex:none}
+.logo .meye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.logo .mhead{transform-box:fill-box;transform-origin:50% 100%;animation:tilt 5s ease-in-out infinite}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes tilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.logo span{font-family:Archivo,sans-serif;font-weight:900;font-size:26px;letter-spacing:-.05em;line-height:1}
+nav a.l{text-decoration:none;font-size:15px;font-weight:700;color:var(--soft)}nav a.l:hover{color:var(--ink)}
+@media(max-width:600px){nav a.l{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:999px;border:0;font-weight:800;font-size:15px;text-decoration:none;transition:transform .15s,background .15s,filter .15s}
+.btn:hover:not(:disabled){transform:scale(1.04)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.red{background:var(--grad);color:#1a0c10}
+.btn.sun{background:#fff;color:#141218}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px #5b5563}
+.btn.ghost:hover:not(:disabled){box-shadow:inset 0 0 0 1.5px #fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+nav .btn{min-height:42px;padding:0 20px;font-size:14px}
+
+/* hero */
+.hero{padding:56px 0 84px;background:linear-gradient(180deg,var(--hero,#5a2236) 0%,#2a1620 45%,var(--bg) 100%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{padding-top:36px}}
+.pill{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:6px 14px 6px 10px;font-size:13px;font-weight:700;animation:rise .6s ease both}
+.pill i{display:inline-flex;gap:2px;align-items:flex-end;height:14px;width:auto;background:none}
+.pill i b{width:3px;height:14px;border-radius:2px;background:var(--p3);transform-origin:bottom;animation:eq 1s ease-in-out infinite}
+.pill i b:nth-child(2){animation-delay:-.3s;background:var(--p1)}.pill i b:nth-child(3){animation-delay:-.6s;background:var(--p4)}
+.hero h1{font-size:clamp(48px,8vw,96px);line-height:.92;margin:22px 0 0;animation:rise .6s .06s ease both}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:18px;color:#e2d9df;max-width:31em;margin:24px 0 30px;animation:rise .6s .12s ease both}
+.hero .row{display:flex;gap:14px;flex-wrap:wrap;animation:rise .6s .18s ease both}
+.hero small{display:block;margin-top:18px;color:#b9aeb5;font-size:13px}
+.stack{columns:2;column-gap:12px;max-width:440px;width:100%;justify-self:center}
+.orb,.ring{display:none}
+.fc{break-inside:avoid;margin:0 0 12px;border-radius:24px;padding:16px;color:#141218;animation:bob 6s ease-in-out infinite}
+.fc small{color:#5a5560;font-size:12px;font-weight:700;display:block}
+.fc b{font-family:Archivo,sans-serif;font-weight:900;font-size:20px;line-height:1.05;display:block;margin:4px 0 10px;letter-spacing:-.03em}
+.fc .meter{font-size:12px;color:#5a5560}
+.fc1{background:var(--p1);padding-bottom:46px}.fc2{background:var(--p4);animation-delay:-2s}.fc3{background:var(--p3);animation-delay:-4s}.fc4{background:var(--p5);animation-delay:-1s;padding-top:40px}.fc5{background:var(--p2);animation-delay:-3s}
+
+/* sections */
+section{padding:80px 0}
+section h2{font-size:clamp(36px,5.6vw,62px);line-height:.98;margin-bottom:14px}
+.lead{color:var(--soft);font-size:17px;max-width:38em;margin:0 0 30px}
+
+/* quiz */
+.qcard{background:var(--card);border-radius:28px;padding:30px;max-width:780px;margin:0 auto;box-shadow:0 30px 70px -40px rgba(255,92,122,.45)}
+@media(max-width:600px){.qcard{padding:22px}}
+.bar{height:6px;background:#3a3542;border-radius:9px;overflow:hidden;margin-bottom:22px}
+.bar b{display:block;height:100%;background:var(--grad);border-radius:9px;transition:width .4s ease}
+.qn{color:var(--mute);font-size:13px;font-weight:700}
+.qcard h3{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.03em;font-size:clamp(26px,4.2vw,38px);line-height:1.02;margin:8px 0 8px;animation:rise .4s ease both}
+.qcard .hint{color:var(--soft);margin:0 0 22px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.opt{text-align:left;background:var(--glass2);color:var(--ink);border:0;border-radius:18px;padding:15px 18px;min-height:58px;font-size:15px;font-weight:700;transition:transform .15s,background .15s;animation:rise .4s ease both}
+.opt:hover{background:#332e3b;transform:scale(1.02)}
+.opt span{display:block;color:var(--mute);font-size:13px;font-weight:500;margin-top:3px}
+.opt[aria-pressed=true]{background:var(--p1);color:#141218;animation:pop .25s ease}
+.opt[aria-pressed=true] span{color:#5a5560}
+.persona h3,.idea h4,.hook,.niche h4,.auracard h4,.cap{overflow-wrap:anywhere}
+.qcard textarea{resize:vertical;line-height:1.5}
+.qcard input[type=text],.qcard textarea{width:100%;font:inherit;font-size:16px;padding:15px 18px;border-radius:16px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
+.nav2{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.modes .opt{padding:24px;min-height:160px;font-weight:600;color:#3d3842}
+.modes .opt:first-child{background:var(--p1)}.modes .opt:last-child{background:var(--p5)}
+.modes .opt strong{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.03em;font-size:30px;display:block;margin-bottom:6px;color:#141218}
+.modes .opt span{margin-top:14px;color:#fff;font-weight:800;display:inline-block;background:#141218;border-radius:999px;padding:3px 12px}
+
+/* results */
+#results,#studio{display:none;padding-top:48px}
+#results.on,#studio.on{display:block;animation:rise .5s ease both}
+.persona{position:relative;overflow:hidden;background:var(--grad);color:#1a0c10;border-radius:28px;padding:32px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center}
+@media(max-width:600px){.persona{grid-template-columns:minmax(0,1fr);padding:24px}}
+.tag{display:inline-block;color:#fff!important;background:#141218!important;border-radius:999px;padding:4px 12px;font-weight:800;font-size:12px}
+.persona h3{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.04em;font-size:clamp(36px,6.4vw,60px);line-height:.95;margin:14px 0 12px}
+.persona p{margin:0;color:#3a1720;max-width:36em;font-weight:500}
+.rh{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.035em;font-size:clamp(28px,4.2vw,42px);line-height:1;margin:56px 0 8px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:18px}
+.box{background:var(--card);border-radius:22px;padding:22px;transition:background .15s}
+.box:hover{background:var(--glass2)}
+.box h4{margin:0 0 6px;font-size:16px;font-weight:800}
+.box p{margin:0;color:var(--soft);font-size:15px}
+/* masonry boards */
+.niches{columns:3 280px;column-gap:14px;margin-top:20px}
+.niches>.niche{break-inside:avoid;margin:0 0 14px}
+.niche{border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:12px;color:#141218;transition:transform .2s}
+.niche:hover{transform:translateY(-4px)}
+.niche:nth-child(6n+1){background:var(--p1)}.niche:nth-child(6n+2){background:var(--p4);padding-top:34px}.niche:nth-child(6n+3){background:var(--p3)}.niche:nth-child(6n+4){background:var(--p5);padding-bottom:30px}.niche:nth-child(6n+5){background:var(--p2)}.niche:nth-child(6n){background:var(--p6)}
+.niche.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--coral)}
+.niche h4{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.035em;font-size:28px;line-height:1}
+.niche p{margin:0;color:#4a4550;font-size:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;background:rgba(20,18,24,.08);color:#141218}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;color:#4a4550;font-weight:600}
+.meter i{display:inline-flex;gap:3px}.meter i b{width:16px;height:7px;border-radius:4px;background:rgba(20,18,24,.14)}.meter i b.f{background:#141218}
+.why{color:#141218!important;font-weight:700}
+.niche .btn{margin-top:auto}
+.niche .btn.red{background:#141218;color:#fff}.niche .btn.sun{background:#fff;color:#141218}
+.ideas{columns:2 320px;column-gap:14px;margin-top:20px}
+.ideas>.idea{break-inside:avoid;margin:0 0 14px}
+.idea{background:var(--card);border-radius:26px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.idea .n{width:44px;height:44px;border-radius:50%;background:var(--grad);color:#1a0c10;display:grid;place-items:center;font-family:Archivo,sans-serif;font-weight:900;font-size:19px}
+.idea h4{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.hook{background:var(--p1);color:#141218;border-radius:18px;padding:14px 16px;margin:8px 0;font-weight:800;font-size:17px;line-height:1.3}
+.idea:nth-child(3n+2) .hook{background:var(--p4)}.idea:nth-child(3n) .hook{background:var(--p3)}
+.hook b{font-size:11px;font-weight:800;color:#6a5a62;display:block;margin-bottom:2px}
+.idea p{margin:0;color:var(--soft);font-size:15px}
+.script{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.script li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;font-size:15px}
+.script li b{color:var(--orange);font-size:12px;font-weight:800;padding-top:3px}
+.cap{margin-top:12px;font-size:14px;color:var(--soft);background:var(--bg);border-radius:16px;padding:12px 14px}
+.mini{min-height:42px;padding:0 18px;font-size:13px;margin-top:12px}
+.plan{display:grid;gap:8px;margin-top:18px}
+.plan div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:14px 18px}
+.plan b{font-family:Archivo,sans-serif;font-weight:900;font-size:16px;color:var(--orange)}
+.locked{position:relative;margin-top:22px;border-radius:26px;overflow:hidden;background:var(--card)}
+.locked .blur{filter:blur(6px);opacity:.6;padding:20px;pointer-events:none;user-select:none}
+.locked .blur:not(.niches){display:grid;gap:10px}
+.locked .blur:not(.niches)>div{background:var(--glass2);border-radius:16px;padding:16px}
+.locked .over{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:22px;background:rgba(18,16,22,.45)}
+.locked .over>div{background:#141218;border-radius:24px;padding:24px;max-width:420px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.locked .over h4{font-family:Archivo,sans-serif;font-weight:900;font-size:24px;letter-spacing:-.03em;margin:0 0 6px}
+.locked .over p{margin:0 0 16px;color:var(--soft)}
+.racts{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+#copied{color:var(--sage);font-weight:700;align-self:center}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:14px 0 4px;max-width:100%}
+.tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--glass2);color:var(--ink);font-weight:700;font-size:14px;transition:background .15s,color .15s}
+.tabs button[aria-selected=true]{background:#fff;color:#141218}
+.hooklist{display:grid;gap:8px;margin:16px 0 0;padding:0;list-style:none;counter-reset:h}
+.hooklist li{background:var(--card);border-radius:18px;padding:14px 16px 14px 56px;position:relative;font-weight:700;font-size:17px;line-height:1.35}
+.hooklist li::before{counter-increment:h;content:counter(h,decimal-leading-zero);position:absolute;left:18px;top:15px;font-family:Archivo,sans-serif;font-size:14px;font-weight:900;color:var(--coral)}
+.ad{background:var(--p5);color:#141218;border-radius:26px;padding:24px}
+.ad h4{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.03em;font-size:26px;margin:0 0 14px}
+.ad dl{margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 14px;font-size:15px}.ad dt{color:#4a4f66;font-weight:800;font-size:13px;padding-top:2px}.ad dd{margin:0}
+#swrap h2{font-size:clamp(38px,6.4vw,64px)}
+.trk label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}.trk label:first-child{margin-top:0}
+.trk input{width:100%;font:inherit;font-size:16px;padding:13px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
+.trow{display:flex;gap:10px;flex-wrap:wrap}.trow input{flex:1 1 180px}
+.tbar{display:flex;align-items:center;gap:10px}.tbar i{display:block;height:10px;border-radius:6px;background:var(--grad)}.tbar em{font-style:normal;font-size:14px;color:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:18px}
+@media(max-width:520px){.cal{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cal span{aspect-ratio:1;border-radius:12px;background:var(--glass2);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mute)}
+.cal span.on{background:var(--grad);color:#1a0c10}.cal span.today{box-shadow:inset 0 0 0 2px #fff}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.badge{border-radius:22px;padding:16px;text-align:center;background:var(--card);color:var(--mute)}
+.badge b{display:block;font-family:Archivo,sans-serif;font-weight:900;font-size:30px;letter-spacing:-.04em;color:var(--soft)}
+.badge.got{color:#141218}.badge.got b{color:#141218}.badge.got:nth-child(1){background:var(--p4)}.badge.got:nth-child(2){background:var(--p3)}.badge.got:nth-child(3){background:var(--p1)}
+.big{font-family:Archivo,sans-serif;font-weight:900;font-size:64px;line-height:1;letter-spacing:-.05em}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.step{border-radius:26px;padding:26px;color:#141218}
+.step:nth-child(1){background:var(--p1)}.step:nth-child(2){background:var(--p4)}.step:nth-child(3){background:var(--p3)}
+.step b{font-family:Archivo,sans-serif;font-weight:900;font-size:56px;line-height:1;letter-spacing:-.05em}
+.step h3{font-size:20px;font-weight:800;margin:14px 0 6px}
+.step p{margin:0;color:#4a4550}
+
+/* pricing */
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.price{background:var(--card);border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:12px;transition:transform .2s}
+.price:hover{transform:translateY(-4px)}
+.price.hot{background:var(--grad);color:#1a0c10}.price.hot ul,.price.hot .amt small{color:#3a1720}
+.price.hot .btn{background:#141218;color:#fff}
+.price h3{font-size:16px;font-weight:800}
+.price .amt{font-family:Archivo,sans-serif;font-weight:900;font-size:50px;line-height:1;letter-spacing:-.05em}
+.price .amt small{font-size:14px;font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;color:var(--soft);letter-spacing:0}
+.price ul{margin:0;padding-left:18px;flex:1;color:var(--soft);font-size:15px}
+.price li{margin:6px 0}
+.price .btn{margin-top:8px}
+.price .tag{background:var(--p3)!important;color:#141218!important}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{font-family:Archivo,sans-serif;font-weight:800;font-size:20px;cursor:pointer;min-height:30px;list-style:none;letter-spacing:-.02em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--coral);font-weight:900}
+details[open] summary::after{content:"–"}
+details p{color:var(--soft);margin:10px 0 0}
+footer{background:#0b0a0d;color:var(--soft);padding:34px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.meprof{margin-top:22px}.meprof label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.meprof input{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
+.mechips{display:flex;flex-wrap:wrap;gap:8px}.mechips button{font:inherit;font-size:14px;font-weight:700;padding:9px 14px;border-radius:999px;border:1.5px solid #3a3542;background:transparent;color:var(--ink);cursor:pointer}
+.mechips button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.mepost{white-space:pre-line;margin-top:16px;background:var(--bg);border-radius:16px;padding:18px;font-size:15px;line-height:1.55}
+</style>
+</head>
+<body class="mono">
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Sealura home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5c7a"/><stop offset="1" stop-color="#ff8fb1"/></linearGradient></defs><circle cx="20" cy="20" r="19" fill="url(#lg)"/><g class="mhead"><circle cx="20" cy="7.5" r="2.6" fill="#fff"/><ellipse cx="10.5" cy="29" rx="3.2" ry="1.8" transform="rotate(-25 10.5 29)" fill="#141218"/><ellipse cx="29.5" cy="29" rx="3.2" ry="1.8" transform="rotate(25 29.5 29)" fill="#141218"/><path d="M11 19.5a9 8.5 0 0 1 18 0v4.5c0 4.5-3.5 7.5-9 7.5s-9-3-9-7.5z" fill="#141218"/><ellipse class="meye" cx="16.3" cy="18.5" rx="1.9" ry="2.2" fill="#fff"/><ellipse class="meye" cx="23.7" cy="18.5" rx="1.9" ry="2.2" fill="#fff"/><ellipse cx="20" cy="22.6" rx="1.7" ry="1.2" fill="#ff8fb1"/><path d="M17.6 23.8l-4.4-.6M17.6 25l-4 .8M22.4 23.8l4.4-.6M22.4 25l4 .8" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".7"/></g></svg>
+      <span>sealura</span></a>
+    <a class="l" href="#how">How it works</a>
+    <a class="btn sun" href="#quiz">Find my niche</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="pill"><i><b></b><b></b><b></b></i>For creators and brands</span>
+      <h1>Find a niche that's <em>only yours.</em></h1>
+      <p>Thousands already do plain makeup, lip sync and music. Tell us your personality, your style and your little quirks. We'll mix them into niches nobody else has, then write your hooks, scripts and captions.</p>
+      <div class="row">
+        <a class="btn red" href="#quiz">Find my niche, free</a>
+        <a class="btn ghost" href="#how">How it works</a>
+      </div>
+      <small>About 3 minutes. No sign-up. Running a business, or building one alone? There's a plan for that too.</small>
+    </div>
+    <div class="stack" aria-hidden="true">
+      <div class="fc fc1"><small>Niche</small><b>Small-town music</b><div class="meter"><i><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b></b></i>Rare</div></div>
+      <div class="fc fc3"><small>Hook</small><b>“Nobody talks about makeup for introverts. So I will.”</b></div>
+      <div class="fc fc5"><small>Streak</small><b>Day 12 of 30</b></div>
+      <div class="fc fc2"><small>Niche</small><b>Midnight makeup for overthinkers</b><div class="meter"><i><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b></i>Very rare</div></div>
+      <div class="fc fc4"><small>Platform</small><b>Reels, Shorts, LinkedIn and X</b></div>
+    </div>
+  </div>
+</header>
+
+<section id="quiz">
+  <div class="wrap">
+    <h2 style="text-align:center" class="rv">Tell us your vibe. We'll paint your aura.</h2>
+    <p class="lead rv" style="text-align:center;margin-left:auto;margin-right:auto">Everything starts in black and white. Every answer adds a colour, and by the end you get an aura nobody else has.</p>
+    <div class="qcard" id="qcard"></div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap" id="rwrap"></div>
+</section>
+
+<section id="studio">
+  <div class="wrap" id="swrap"></div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2 class="rv">How Sealura works</h2>
+    <p class="lead rv">Most idea tools ask you for a niche. We find one with you, from the things that make you different.</p>
+    <div class="steps">
+      <div class="step rv"><b>1</b><h3>Tell us about you</h3><p>Your energy, your style, what people notice about you, your quirks and where you come from.</p></div>
+      <div class="step rv"><b>2</b><h3>Pick a niche that's yours</h3><p>Get 5 niche options mixed from your traits, with how crowded each one is. Pick the one that feels like you.</p></div>
+      <div class="step rv"><b>3</b><h3>Get your content written</h3><p>Video ideas, hooks, short scripts, captions, hashtags, engagement tips and Meta ad ideas for your niche.</p></div>
+    </div>
+  </div>
+</section>
+
+
+
+<section id="faq">
+  <div class="wrap" style="max-width:820px">
+    <h2 class="rv">Questions</h2>
+    <details><summary>I'm an introvert. Can I still be a creator?</summary><p>Yes. Many popular creators never show their face. Sealura suggests faceless niches, voice-only and text-on-screen formats when the camera isn't your thing.</p></details>
+    <details><summary>Why not just pick a popular niche?</summary><p>Popular niches like plain makeup or lip sync already have thousands of creators. A niche mixed from your own traits gives people a reason to follow you and not someone else.</p></details>
+    <details><summary>Do I need fancy equipment?</summary><p>No. Every idea is made to be filmed on a phone, with natural light from a window.</p></details>
+    <details><summary>Which platforms does it work for?</summary><p>Instagram Reels, YouTube, YouTube Shorts, LinkedIn and X. You can switch platforms any time, and the scripts, captions and growth tips change with it.</p></details>
+    <details><summary>Is my quiz saved?</summary><p>Your answers stay on your own device. Nothing is sent anywhere.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><span class="serif" style="font-size:24px;color:#fff">sealura</span><span>© 2026 Sealura · Made for first-time creators</span></div>
+</footer>
+<script>
+{
+/* ---------- questions ---------- */
+const PQ=[
+ {id:"energy",q:"After a long day, what recharges you?",o:[["intro","Quiet time alone","Books, music, my room"],["ambi","A bit of both","Depends on the day"],["extro","Being with people","Calls, plans, going out"]]},
+ {id:"camera",q:"How do you feel about showing your face on camera?",o:[["love","Love it","I'm comfortable on camera"],["practice","Okay with practice","Nervous, but willing"],["no","I'd rather not","Keep my face off screen"]]},
+ {id:"voice",q:"And talking out loud in videos?",o:[["talk","Happy to talk","I like explaining things"],["vo","Voiceover is fine","Recorded after, not live"],["text","Text on screen only","No talking at all"]]},
+ {id:"interests",q:"What could you talk about for hours?",hint:"Pick up to 3.",multi:3,o:[["music","Music and singing"],["makeup","Makeup and skincare"],["dance","Dance"],["fashion","Fashion"],["food","Food and cooking"],["tech","Tech and AI"],["career","College and careers"],["finance","Money and saving"],["fitness","Fitness"],["travel","Travel"],["study","Books and study"],["comedy","Comedy and everyday life"],["business","Business and startups"],["marketing","Marketing and growth"],["branding","Personal branding"],["selfgrowth","Productivity and self-growth"],["art","Art and DIY"],["home","Home and family"],["pets","Pets"],["gaming","Gaming"]]},
+ {id:"own",q:"Anything else you'd love to make content about?",hint:"Optional. Type any topic, like cricket, astrology or Excel tips.",text:true},
+ {id:"style",q:"Which one is closest to your everyday style?",o:[["desi","Desi and ethnic","Kurtas, sarees, jhumkas"],["street","Streetwear","Oversized, sneakers"],["thrift","Thrift and vintage","Old finds, retro"],["minimal","Minimal","Neutral, clean, simple"],["colour","Loud colours","Bright and fun"],["office","Smart and formal","Blazers, shirts"],["comfy","Comfy always","Pyjamas are a lifestyle"]]},
+ {id:"sig",q:"What do people notice about you first?",hint:"Pick up to 3. This becomes your signature.",multi:3,o:[["curly","My curly hair"],["glasses","My glasses"],["laugh","My laugh"],["accent","My accent"],["voice","My voice"],["bold","My bold makeup"],["nomakeup","My no-makeup look"],["inked","My tattoos or piercings"],["tall","My height, I'm tall"],["petite","I'm petite"]]},
+ {id:"quirks",q:"Which of these sounds like you?",hint:"Pick up to 2. Quirks make the best niches.",multi:2,o:[["overthink","I overthink everything"],["night","I'm a night owl"],["budget","I love a budget hack"],["organised","I'm super organised"],["lastmin","I do everything last minute"],["pet","My pet is my world"],["foodie","I'm a foodie"],["drama","I tell stories dramatically"],["curious","I try everything once"]]},
+ {id:"life",q:"Where are you in life right now?",o:[["student","In college"],["job","Job hunting"],["work","Working a 9-to-5"],["biz","My family runs a business"],["home","Running a home"],["figure","Still figuring it out"]]},
+ {id:"place",q:"Where do you live?",o:[["small","A small town"],["big","A big city"],["moved","I moved to a new city"],["hostel","Hostel or PG"]]},
+ {id:"lang",q:"Which language feels most like you?",o:[["en","English"],["hi","Hindi"],["hinglish","Hinglish"],["regional","My mother tongue"]]},
+ {id:"age",q:"Who do you want watching you?",o:[["teen","16 to 22"],["young","23 to 30"],["adult","30 and above"],["all","Anyone"]]},
+ {id:"time",q:"How much time can you give each week?",o:[["low","Under 2 hours"],["mid","2 to 5 hours"],["high","More than 5 hours"]]},
+ {id:"platform",q:"Where do you want to post first?",hint:"Pick one to start. You can switch platforms later.",o:[["reels","Instagram Reels"],["posts","Instagram posts","Carousels and photos"],["shorts","YouTube Shorts"],["youtube","YouTube videos"],["linkedin","LinkedIn"],["x","X (Twitter)","Posts and threads"]]},
+ {id:"special",q:"What do friends always come to you for?",hint:"Optional. For example: outfit advice, exam notes, good food spots.",text:true}
+];
+const FOPT=[...PQ.find(q=>q.id==="platform").o,["facebook","Facebook","Pages and groups"],["whatsapp","WhatsApp Business","Status and broadcasts"],["threads","Threads"],["pinterest","Pinterest"],["google","Google Business Profile","Local search and Maps"]];
+const BQ=[
+ {id:"btype",q:"What kind of business is it?",o:[["food","Food, café or bakery"],["fashion","Clothing or jewellery brand"],["beauty","Salon or beauty brand"],["tech","App or tech startup"],["saas","SaaS or software product","Tools sold by subscription"],["ai","AI tool or product"],["health","Gym, yoga or wellness studio"],["edu","Coaching or courses"],["service","Local service"],["d2c","Product sold online"],["b2b","Services for other businesses"]]},
+ {id:"stage",q:"Where is it right now?",o:[["idea","Just an idea","Not launched yet"],["new","Just launched","Under a year old"],["grow","Growing","Customers are coming in"]]},
+ {id:"cust",q:"Who are your customers?",hint:"Pick up to 2.",multi:2,o:[["stu","Students, 16 to 22"],["yp","Young professionals, 23 to 30"],["par","Parents and families, 30 to 45"],["sen","45 and above"],["biz","Other businesses"]]},
+ {id:"reach",q:"Where are your customers?",o:[["local","In my city"],["state","Across my state"],["india","All over India"],["world","Around the world"]]},
+ {id:"goal",q:"What do you want most from marketing?",o:[["aware","More people knowing us"],["leads","Enquiries and leads"],["sales","Online sales"],["installs","App installs or sign-ups"],["walkin","People walking into the shop"]]},
+ {id:"budget",q:"Monthly ad budget?",o:[["s","Under ₹5,000"],["m","₹5,000 to ₹20,000"],["l","More than ₹20,000"]]},
+ {id:"tone",q:"How should the brand sound?",o:[["friendly","Friendly","Like a friend"],["premium","Premium","Classy and calm"],["funny","Funny","Memes and jokes"],["expert","Expert","Smart and trusted"]]},
+ {id:"platform",q:"Where will you post first?",hint:"You can switch later.",o:FOPT},
+ {id:"diff",q:"What makes your business different?",hint:"Optional. For example: homemade, 10-minute delivery, run by two sisters.",text:true}
+];
+
+const pick=id=>PQ.find(q=>q.id===id);
+const FQ=[pick("energy"),pick("camera"),pick("voice"),pick("style"),pick("sig"),pick("quirks"),pick("lang"),
+ {id:"sname",q:"What's your startup called?",hint:"Optional. You can leave it blank.",text:true},
+ {id:"what",q:"What does it do, in one line?",hint:"For example: healthy tiffin delivered to hostels in Pune.",text:true},
+ BQ.find(q=>q.id==="btype"),BQ.find(q=>q.id==="cust"),BQ.find(q=>q.id==="stage"),BQ.find(q=>q.id==="reach"),BQ.find(q=>q.id==="tone"),
+ {id:"platform",q:"Where will you post first?",hint:"You can switch later.",o:FOPT}];
+/* ---------- personal data ---------- */
+const INT={music:["Music","music"],makeup:["Makeup","makeup"],dance:["Dance","dance"],fashion:["Fashion","fashion"],food:["Cooking","cooking"],tech:["Tech","tech"],career:["Career tips","career tips"],finance:["Money talk","money talk"],fitness:["Fitness","fitness"],travel:["Travel","travel"],study:["Study","study"],comedy:["Comedy","comedy"],business:["Business","business"],marketing:["Marketing and growth","marketing and growth"],branding:["Personal branding","personal branding"],selfgrowth:["Self-growth","self-growth"],art:["Art and DIY","art and DIY"],home:["Home life","home life"],pets:["Pet care","pet care"],gaming:["Gaming","gaming"]};
+const CROWDED=["music","makeup","dance","fashion","comedy","food","fitness"];
+const T=(t,tag,why,aud,self,x)=>Object.assign({t,tag,why,aud,self},x||{});
+const TW={
+ energy:{intro:T((N,n)=>`${N} for introverts`,"Introvert-friendly","I recharge alone","introverts","an introvert"),
+  extro:T((N,n)=>`${N} with strangers`,"Street and people","people give me energy","people who love people","a total people person"),
+  ambi:T((N,n)=>`${N} storytimes`,"Storytime style","I'm quiet and social","story lovers","half introvert, half extrovert")},
+ camera:{no:T((N,n)=>`Faceless ${n}`,"Faceless","I keep my face off camera","people who like a little mystery","someone who never shows their face")},
+ style:{desi:T((N,n)=>`${N} in desi wear`,"Desi wear","I dress desi","desi-wear lovers","a desi-wear lover"),
+  street:T((N,n)=>`Streetwear ${n}`,"Streetwear","my style is streetwear","streetwear fans","a streetwear person"),
+  thrift:T((N,n)=>`Thrifted ${n}`,"Thrift and vintage","I love thrift and vintage","thrift lovers","a thrift lover"),
+  minimal:T((N,n)=>`Minimal ${n}`,"Minimal look","I keep it minimal","people who like it simple","a minimalist"),
+  colour:T((N,n)=>`Colourful ${n}`,"Loud colours","I love loud colours","colour lovers","someone who wears every colour"),
+  office:T((N,n)=>`${N} for office-goers`,"Office style","I dress smart","office-goers","a smart dresser"),
+  comfy:T((N,n)=>`Pyjama-day ${n}`,"Comfy always","comfort comes first for me","comfy people","a comfort-first person")},
+ sig:{curly:T((N,n)=>`Curly-hair ${n}`,"Curly hair","people notice my curls","curly-haired people","a curly-haired person",{sig:"curly hair"}),
+  glasses:T((N,n)=>`${N} for specs wearers`,"Specs","people notice my glasses","specs wearers","a specs wearer",{sig:"glasses"}),
+  laugh:T(null,"Signature laugh","people notice my laugh","","",{sig:"a loud laugh"}),
+  accent:T((N,n)=>`${N} in my hometown accent`,"Hometown accent","people notice my accent","people from my side of the country","someone with a proud accent",{sig:"an accent"}),
+  voice:T(null,"Signature voice","people notice my voice","","",{sig:"a voice people remember"}),
+  bold:T((N,n)=>`Bold-look ${n}`,"Bold makeup","people notice my bold look","bold-look lovers","a bold-look person",{sig:"a bold look"}),
+  nomakeup:T((N,n)=>`No-makeup ${n}`,"No-makeup","I go no-makeup","no-makeup people","a no-makeup person",{sig:"a no-makeup face"}),
+  inked:T((N,n)=>`Inked ${n}`,"Tattoos and piercings","people notice my tattoos","inked people","someone with tattoos",{sig:"tattoos"}),
+  tall:T((N,n)=>`${N} for tall people`,"Tall","I'm tall","tall people","a tall person",{sig:"height"}),
+  petite:T((N,n)=>`Petite ${n}`,"Petite","I'm petite","petite people","a petite person",{sig:"a petite frame"})},
+ quirks:{overthink:T((N,n)=>`${N} for overthinkers`,"Overthinker","I overthink everything","overthinkers","a full-time overthinker"),
+  night:T((N,n)=>`Midnight ${n}`,"Night owl","I'm a night owl","night owls","a night owl"),
+  budget:T((N,n)=>`${N} under ₹500`,"Budget hacks","I love a budget hack","people on a budget","a budget pro"),
+  organised:T((N,n)=>`Organised ${n}: lists and systems`,"Super organised","I'm super organised","planners","a planner"),
+  lastmin:T((N,n)=>`Last-minute ${n}`,"Last-minute","I do everything last minute","last-minute people","a last-minute person"),
+  pet:T((N,n)=>`${N} with my pet`,"Pet parent","my pet is my world","pet parents","a pet parent"),
+  foodie:T((N,n)=>`${N} for foodies`,"Foodie","I'm a foodie","foodies","a foodie"),
+  drama:T((N,n)=>`${N}, told like a drama`,"Dramatic storyteller","I tell stories dramatically","drama lovers","a dramatic storyteller"),
+  curious:T((N,n)=>`I tried it: ${n} experiments`,"Always curious","I try everything once","curious people","someone who tries everything once")},
+ life:{student:T((N,n)=>`${N} for college students`,"College life","I'm in college","college students","a college student"),
+  job:T((N,n)=>`${N} while job hunting`,"Job hunt diary","I'm job hunting","freshers","a fresher on the job hunt"),
+  work:T((N,n)=>`${N} for 9-to-5 people`,"9-to-5 life","I work a 9-to-5","9-to-5 people","a 9-to-5 person"),
+  biz:T((N,n)=>`${N} from a business family`,"Business family","my family runs a business","people from business families","someone from a business family"),
+  home:T((N,n)=>`${N} for homemakers`,"Homemaker","I run a home","homemakers","a homemaker"),
+  figure:T((N,n)=>`${N} for people figuring life out`,"Figuring it out","I'm still figuring life out","people figuring life out","someone figuring life out")},
+ place:{small:T((N,n)=>`Small-town ${n}`,"Small town","I'm from a small town","small-town people","someone from a small town",{p:"my small town"}),
+  big:T((N,n)=>`Big-city ${n} on a budget`,"Big city","I live in a big city","city people","a big-city person",{p:"my city"}),
+  moved:T((N,n)=>`${N} for people who moved cities`,"New city","I moved to a new city","people new to a city","someone new to the city",{p:"my new city"}),
+  hostel:T((N,n)=>`Hostel-room ${n}`,"Hostel or PG","I live in a hostel or PG","hostel and PG people","a hostel kid",{p:"my hostel room"})},
+ lang:{hi:T((N,n)=>`${N} in Hindi`,"Hindi","I speak Hindi","Hindi speakers","a Hindi speaker"),
+  hinglish:T((N,n)=>`Hinglish ${n}`,"Hinglish","I talk in Hinglish","Hinglish speakers","a Hinglish speaker"),
+  regional:T((N,n)=>`${N} in my mother tongue`,"Mother tongue","I speak my mother tongue","people who speak my language","a proud mother-tongue speaker")}
+};
+const tw=key=>{const [c,v]=key.split(":");return TW[c]&&TW[c][v]};
+const PERSONAS={
+ quietCurator:["The Quiet Curator","You notice details others miss and you'd rather let your work speak. Faceless, aesthetic content suits you, and calm creators build very loyal followers."],
+ calmExplainer:["The Calm Explainer","You think before you speak, which makes you great at clear, useful videos. Your calm style feels trustworthy, so people come back to learn from you."],
+ storyteller:["The Relatable Storyteller","You can be loud or quiet depending on the room, and that makes you relatable. Real stories from your life will be your strongest content."],
+ sparkHost:["The Spark Host","You bring energy into every room. Fast, chatty videos and talking to people on camera come naturally to you."],
+ voiceBehind:["The Voice Behind the Scenes","You love people and ideas, but not the camera on your face. Voiceovers and behind-the-scenes clips let your personality shine without it."]
+};
+const SHOOT={
+ face:"Talk straight to the camera. Say the hook in the first 2 seconds.",
+ shy:"Start with your face half in frame, or film over your shoulder. Show more of yourself as you get comfortable.",
+ voice:"Film your hands, desk or street, and record your voice over it afterwards. Your face never has to be on screen.",
+ text:"Film 4 to 6 short clips, put each line as text on screen and add trending music. No face, no talking."
+};
+const TIME={
+ low:[["Mon","Write 2 hooks from your ideas (10 min)"],["Sun","Film both videos in one go (45 min)"],["Wed + Sat","Post one each day, reply to every comment"]],
+ mid:[["Sun","Pick 3 ideas and write hooks (30 min)"],["Mon","Film all 3 in one session (1 hour)"],["Tue, Thu, Sat","Post, then spend 10 minutes replying"]],
+ high:[["Sun","Plan 5 ideas for the week (45 min)"],["Mon + Thu","Two filming sessions (1 hour each)"],["Daily","Post 4 to 5 times, test one new format a week"]]
+};
+const PLAT={
+ reels:"Keep Reels between 15 and 45 seconds. Instagram's Insights shows when your followers are online, so post around then.",
+ shorts:"On Shorts, the first second has to be the hook. Reuse your Reels here too, without the Instagram watermark.",
+ youtube:"Start with one 6 to 10 minute video every week or two, and cut its best moment into a Short.",
+ x:"Threads and quick takes work well. Reply to bigger accounts in your niche with useful thoughts, not just emojis.",
+ posts:"Carousels get saved and shared. Make slide 1 a bold question and the last slide a clear ask.",
+ linkedin:"Mix short text posts with simple carousels. Career and learning stories do well here.",
+ facebook:"Post on your Page 3 times a week and share the best posts in local groups where they fit.",
+ whatsapp:"Post a Status every day and send one broadcast a week with an offer. Keep it short.",
+ threads:"Post short, honest updates daily and reply to people in your space.",
+ pinterest:"Pins keep getting found for months. Use clear titles with the words people search for.",
+ google:"Keep your hours and photos up to date, post one update a week and reply to every review."
+};
+const PLATS={
+ reels:{name:"Instagram Reels",fmt:"A 15 to 45 second vertical video.",lab:["Then","Twist","End"],tip:null,ad:"ig"},
+ posts:{name:"Instagram posts",fmt:"A carousel of 6 to 8 slides. Slide 1 is the hook, one point per slide.",lab:["Slides 2-4","Slides 5-7","Last slide"],tip:"Design the slides in Canva, one big line per slide, same colours every time.",ad:"ig"},
+ shorts:{name:"YouTube Shorts",fmt:"A vertical video under 60 seconds. Hook in the first second.",lab:["Then","Twist","End"],tip:null,ad:"yt"},
+ youtube:{name:"YouTube videos",fmt:"A 6 to 10 minute video. Hook in the first 15 seconds, then 3 parts.",lab:["Part 1","Part 2","Ending"],tip:"Make a thumbnail with 3 or 4 big words and your face or your signature look.",ad:"yt"},
+ x:{name:"X (Twitter)",fmt:"A thread of 5 to 7 short posts. Post 1 is the hook.",lab:["Posts 2-3","Posts 4-5","Last post"],tip:"Keep each post short, and add one image or short clip to the first post.",ad:"x"},
+ linkedin:{name:"LinkedIn",fmt:"A text post with short lines, or a PDF carousel.",lab:["Story","Lesson","Ask"],tip:"Write it as a text post and add one photo of you or your work.",ad:"li"},
+ facebook:{name:"Facebook",fmt:"A short video or a photo post with 2 or 3 lines of text.",lab:["Then","Show","Ask"],tip:"Post to your Page and share it in 1 or 2 groups where it fits.",ad:"ig",biz:1},
+ whatsapp:{name:"WhatsApp Business",fmt:"A Status update or a short broadcast with one photo or clip.",lab:["Then","Show","Ask"],tip:"Add a catalogue and quick replies so people can ask or order in one tap.",ad:"ig",biz:1},
+ threads:{name:"Threads",fmt:"A short text post, or a few linked posts.",lab:["Post 2","Post 3","Last post"],tip:"Add one photo or clip to the first post.",ad:"ig",biz:1},
+ pinterest:{name:"Pinterest",fmt:"A tall pin or video pin with a clear title.",lab:["Pin 2","Pin 3","Last pin"],tip:"Link every pin to your site or shop page.",ad:"ig",biz:1},
+ google:{name:"Google Business Profile",fmt:"An update post with one photo and an offer or event.",lab:["Then","Detail","Ask"],tip:"Ask happy customers for a review and reply to every one.",ad:"ig",biz:1}
+};
+const AGE={teen:"18 to 22",young:"23 to 30",adult:"30 to 45",all:"18 to 35"};
+const LOC={small:"Your state and the cities near you",big:"Your city",moved:"Your new city and your home city",hostel:"Your city, plus college towns"};
+
+/* ---------- business data ---------- */
+const BT={food:["café","fresh food, taste and a cosy spot","Foodies, Restaurants, Coffee"],fashion:["clothing brand","looking good without overspending","Fashion, Online shopping, Jewellery"],beauty:["beauty brand","feeling confident and cared for","Beauty, Skincare, Hair care"],tech:["app","saving time and solving a daily problem","Technology, Mobile apps, Productivity"],saas:["tool","saving time with software that just works","Software, Business software, Productivity"],ai:["AI tool","getting more done with less effort","Artificial intelligence, Technology, Productivity"],health:["studio","feeling fit, healthy and looked after","Fitness, Health and wellness, Yoga"],edu:["course","getting ahead in studies or career","Education, Online learning, Exams"],service:["service","getting a job done well and on time","Home services, Local business"],d2c:["product","a better product delivered home","Online shopping, Lifestyle"],b2b:["company","growing their own business","Small business, Entrepreneurship, Marketing"]};
+const CUST={stu:["Students, 16 to 22","Price, trends and what friends use","Instagram Reels, YouTube Shorts"],yp:["Young professionals, 23 to 30","Saving time, looking good, small treats","Instagram, LinkedIn"],par:["Parents and families, 30 to 45","Trust, value for money, family","Facebook, Instagram, WhatsApp"],sen:["45 and above","Trust, simplicity, word of mouth","Facebook, WhatsApp, YouTube"],biz:["Other business owners","Results, time saved, proof","LinkedIn, Instagram"]};
+const OBJ={aware:"Awareness",leads:"Leads (an instant form on Meta)",sales:"Sales",installs:"App promotion",walkin:"Awareness, shown only near your shop"};
+const BUD={s:"About ₹100 to ₹150 a day. One audience, 2 different ads, run for 7 days, keep the winner.",m:"About ₹300 to ₹600 a day. One ad set per audience, 3 ads each. Move money to the best one every week.",l:"Put about 70% on your best audience and ad, and keep 30% for testing new hooks every week."};
+const TONE={friendly:"Talk like a friend: first names, warm words, real faces.",premium:"Keep it calm and classy: clean shots, few words, slow music.",funny:"Lead with a joke or meme format, then show the product.",expert:"Lead with a useful fact or tip, then show why you're the expert."};
+const REACH={local:"Your city (or a few km around your shop)",state:"Your state",india:"India, starting with the top 10 cities",world:"Start with 2 or 3 countries where you already have buyers"};
+
+/* Free trial: everything is open. Set UNLOCKED to false to bring back the paid locks. */
+const UNLOCKED=true;
+const UNLOCK_BTN=`<button class="btn red" disabled>Unlock all five for ₹149</button><p style="margin:10px 0 0;font-size:13px;color:var(--mute)">Coming soon</p>`;
+/* ---------- helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const slug=s=>"#"+String(s).toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,28);
+function rng(seed){let a=seed+1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,seed){const r=rng(seed),x=arr.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function loadTrack(){try{const t=JSON.parse(localStorage.getItem("idiora-track"));if(t&&Array.isArray(t.log))return t}catch(e){}return {handle:"",log:[]}}
+function loadStreak(){try{const t=JSON.parse(localStorage.getItem("idiora-streak"));if(t&&t.days)return t}catch(e){}return {days:{}}}
+function keepStreak(){try{localStorage.setItem("idiora-streak",JSON.stringify(S.streak))}catch(e){}}
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+function streakInfo(){
+  const days=S.streak.days,today=new Date();let start=days[dkey(today)]?today:addDays(today,-1),n=0;
+  if(!days[dkey(start)])return {n:0,start:today,today};
+  while(days[dkey(addDays(start,-1))]){start=addDays(start,-1)}
+  let d=start;while(days[dkey(d)]){n++;d=addDays(d,1)}
+  return {n,start,today};
+}
+function keepTrack(){try{localStorage.setItem("idiora-track",JSON.stringify(S.track))}catch(e){}}
+const fresh=()=>({mode:null,step:0,a:{},done:false,seed:0,pick:-1,tab:"ideas",off:0,plat:null,track:loadTrack(),streak:loadStreak()});
+let S=fresh();
+const LSK="sealura-state";let DBREF=null,dbT=0,LAST_AT=0;
+function persistable(){const o={};["mode","step","a","done","seed","pick","tab","off","plat","mood","foff"].forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return o}
+function save(){window.claude?.hot?.snapshot?.(()=>S);LAST_AT=Date.now();const p={s:persistable(),me:ME,at:LAST_AT};
+ try{localStorage.setItem(LSK,JSON.stringify(p))}catch(e){}
+ if(DBREF){clearTimeout(dbT);dbT=setTimeout(()=>{DBREF.set({j:JSON.stringify(p),at:p.at}).catch(()=>{})},900)}}
+function applySaved(p){if(!p||!p.s||!p.s.a)return false;S=Object.assign(fresh(),p.s);if(p.me&&Array.isArray(p.me.topics))ME=Object.assign({},ME_DEFAULT,p.me);LAST_AT=p.at||0;return true}
+function editAns(){S.done=false;S.step=0;$("results").classList.remove("on");$("studio").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()}
+const MOOD={quietCurator:["#9d8cff","#c9bdff","#2e2550"],calmExplainer:["#3fbfcf","#93e6e4","#173c44"],storyteller:["#ff6fd8","#ffb3e6","#4a1f3d"],sparkHost:["#ff5c7a","#ff8fb1","#5a2236"],voiceBehind:["#3ecf8e","#a6f0c6","#163f2c"],biz:["#4d8bff","#9cc0ff","#1c2c55"]};
+const AURA=["#ff5c7a","#ff8fb1","#9d8cff","#3fbfcf","#3ecf8e","#ffd23f","#4d8bff","#c86bfa","#ff6fd8","#7ae582","#5ee7ff","#b8a6ff"];
+function auraColors(){if(!S.mode)return [];const out=[];QS().forEach((q,qi)=>{if(!q||q.text||!q.o)return;const v=S.a[q.id];const ks=Array.isArray(v)?v:v?[v]:[];
+  ks.forEach(k=>{const oi=q.o.findIndex(o=>o[0]===k);if(oi>=0)out.push(AURA[(qi*5+oi*3)%AURA.length])})});return out}
+function paint(){const r=document.documentElement.style,gs=S.done?0:!S.mode?1:Math.max(0,1-S.step/QS().length);
+  const k=!S.mode?null:S.mode==="biz"?"biz":S.a.energy?personaKey(S.a):null,m=MOOD[k]||MOOD.sparkHost;
+  document.body.classList.toggle("mono",gs>0);r.setProperty("--gs",gs.toFixed(2));
+  const au=auraColors(),c1=au.length>=2?au[0]:m[0],c2=au.length>=2?au[Math.floor(au.length/2)]:m[1],c3=au.length>=3?au[au.length-1]:c2;
+  ["--coral","--blue","--red","--blush"].forEach(v=>r.setProperty(v,c1));r.setProperty("--orange",c2);
+  r.setProperty("--grad",`linear-gradient(120deg,${c1},${c2},${c3})`);r.setProperty("--hero",m[2]);}
+const QS=()=>S.mode==="biz"?BQ:S.mode==="founder"?FQ:PQ;
+
+/* ---------- quiz ---------- */
+function drawQ(){
+  paint();const c=$("qcard");
+  if(!S.mode){
+    c.innerHTML=`<div class="qn">First, what brings you here?</div><h3>I want content for...</h3><p class="hint">You can switch any time.</p>
+    <div class="modes"><button class="opt" data-m="me"><strong>Me</strong>I want to start creating and find a niche that's mine.<span>For creators</span></button>
+    <button class="opt" data-m="biz"><strong>My business</strong>I want marketing, ads and content for my startup or shop.<span>For brands</span></button>
+    <button class="opt" data-m="founder" style="background:var(--p3)"><strong>Both</strong>I'm a founder growing my own name and my startup, on my own.<span>Founder mode</span></button></div>`;
+    c.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.step=0;S.a=S.mode==="biz"?{cust:[]}:S.mode==="founder"?{interests:["business"],sig:[],quirks:[],cust:[]}:{interests:[],sig:[],quirks:[]};drawQ();save()});
+    return;
+  }
+  const Qs=QS();if(S.step>=Qs.length)S.step=Qs.length-1;
+  const q=Qs[S.step],v=S.a[q.id];
+  const pct=Math.round(S.step/Qs.length*100);
+  let body;
+  if(q.text){body=`<textarea id="tx_${q.id}" maxlength="200" rows="3" placeholder="Type here, or skip">${esc(v||"")}</textarea><p class="hint" style="margin:8px 0 0;font-size:13px">Up to 200 characters.</p>`;}
+  else{body=`<div class="opts">${q.o.map(([k,t,s])=>{const on=q.multi?(v||[]).includes(k):v===k;
+      return `<button class="opt" data-k="${k}" aria-pressed="${on}">${esc(t)}${s?`<span>${esc(s)}</span>`:""}</button>`}).join("")}</div>`;}
+  const ok=q.text||(q.multi?(v||[]).length>0:!!v);
+  c.innerHTML=`<div class="bar"><b style="width:${pct}%"></b></div>
+  <div class="aura" aria-label="Your aura so far">${auraColors().map(x=>`<i style="background:${x};color:${x}"></i>`).join("")}</div>
+  <div class="qn">Question ${S.step+1} of ${Qs.length}</div>
+  <h3>${esc(q.q)}</h3><p class="hint">${esc(q.hint||"Pick one.")}</p>${body}
+  <div class="nav2"><button class="btn ghost" id="back">Back</button>
+  <button class="btn red" id="next" ${ok?"":"disabled"}>${S.step===Qs.length-1?(S.mode==="me"?"Show my niches":"Make my plan"):"Next"}</button></div>`;
+  c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;
+    if(q.multi){let arr=S.a[q.id]||[];arr=arr.includes(k)?arr.filter(x=>x!==k):arr.length<q.multi?[...arr,k]:arr;S.a[q.id]=arr;drawQ();}
+    else{S.a[q.id]=k;S.step++;drawQ();}
+    save();
+  });
+  const t=$("tx_"+q.id);if(t)t.oninput=()=>{S.a[q.id]=t.value;save()};
+  $("back").onclick=()=>{if(S.step>0)S.step--;else S.mode=null;drawQ();save()};
+  $("next").onclick=()=>{if(S.step<Qs.length-1){S.step++;drawQ();}else{S.done=true;S.pick=-1;S.seed=0;drawR();$("results").scrollIntoView();}save()};
+}
+
+/* ---------- personal results ---------- */
+function personaKey(a){
+  if(a.energy==="intro")return a.camera==="no"?"quietCurator":"calmExplainer";
+  if(a.energy==="extro")return a.camera==="no"?"voiceBehind":"sparkHost";
+  return a.camera==="no"?"quietCurator":"storyteller";
+}
+function styleKey(a){
+  if(a.voice==="text")return "text";
+  if(a.camera==="no")return a.voice==="text"?"text":"voice";
+  if(a.voice==="vo")return "voice";
+  return a.camera==="practice"?"shy":"face";
+}
+function twistKeys(a){
+  const k=[];
+  if(a.energy)k.push("energy:"+a.energy);
+  if(a.camera==="no")k.push("camera:no");
+  if(a.style)k.push("style:"+a.style);
+  (a.sig||[]).forEach(x=>k.push("sig:"+x));
+  (a.quirks||[]).forEach(x=>k.push("quirks:"+x));
+  if(a.life)k.push("life:"+a.life);
+  if(a.place)k.push("place:"+a.place);
+  if(a.lang&&a.lang!=="en")k.push("lang:"+a.lang);
+  return k.filter(tw);
+}
+function makeNiches(a,seed){
+  const own=(a.own||"").trim(),ints=[...(a.interests||[]),...(own?["own"]:[])];if(!ints.length)ints.push("comedy");
+  const keys=twistKeys(a),titled=keys.filter(k=>tw(k).t);
+  if(!titled.length)titled.push("energy:ambi");
+  const combos=[];
+  ints.forEach(k=>titled.forEach(A=>{if(!(k==="food"&&A==="quirks:foodie")&&!(k==="pets"&&A==="quirks:pet"))keys.forEach(B=>{if(B!==A&&B.split(":")[0]!==A.split(":")[0])combos.push({k,A,B})})}));
+  if(!combos.length)ints.forEach(k=>titled.forEach(A=>combos.push({k,A,B:null})));
+  const sh=shuffle(combos,seed),out=[],usedA=new Set(),usedB=new Set(),usedT=new Set();
+  for(let round=0;out.length<5&&round<3;round++){
+    for(let i=0;out.length<5&&i<ints.length*2;i++){
+      const k=ints[i%ints.length];
+      const c=sh.find(c=>c.k===k&&!usedT.has(c.k+c.A)&&(round>0||!usedA.has(c.A))&&(round>1||!usedB.has(c.B)));
+      if(c){out.push(c);usedA.add(c.A);usedB.add(c.B);usedT.add(c.k+c.A)}
+    }
+  }
+  return out;
+}
+function nicheInfo(c){
+  const ow=(S.a.own||"").trim().slice(0,40),[N,n]=c.k==="own"?[cap(ow),ow.toLowerCase()]:INT[c.k],A=tw(c.A),B=c.B?tw(c.B):null;
+  const title=A.t(N,n);
+  let score=(CROWDED.includes(c.k)?2:3)+(B?1:0)+([c.A,c.B].some(x=>x&&/^(sig|lang|quirks)/.test(x))?1:0);
+  score=Math.min(5,score);
+  const label=score>=5?"Very few people do this":score>=4?"Not many people do this":"Less crowded than plain "+n;
+  return {N,n,A,B,title,score,label};
+}
+function drawR(){
+  paint();$("studio").classList.remove("on");
+  if(S.mode==="biz")return drawBiz();
+  if(S.mode==="founder")return drawFounder();
+  const a=S.a,p=PERSONAS[personaKey(a)];
+  S.niches=makeNiches(a,S.seed);
+  const r=$("results");r.classList.add("on");
+  $("rwrap").innerHTML=`
+  <div class="persona"><div><span class="tag">Your creator type</span><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>
+  <div class="racts" style="margin-top:0"><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
+  ${(()=>{const au=auraColors();const pos=["20% 20%","80% 15%","50% 55%","15% 85%","85% 80%","50% 100%"];
+   const bg=au.slice(0,6).map((x,i)=>`radial-gradient(circle at ${pos[i]},${x} 0,transparent 55%)`).join(",");
+   const x0=nicheInfo(S.niches[0]);
+   return `<h3 class="rh">Your aura</h3><p class="lead" style="margin:0">Made from your answers. No two people get the same one.</p>
+   <div class="auracard" id="aurac"><div class="blob" style="background:${bg}"></div><small>My Sealura aura</small><h4>${esc(p[0])}</h4><p style="margin:0;font-weight:600">${esc(x0.title)}</p>
+   <div class="sw">${au.slice(0,8).map(x=>`<i style="background:${x}"></i>`).join("")}</div></div>
+   <div class="racts"><button class="btn red" id="copyaura">Copy my aura</button><span id="auramsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
+   <p class="lead" style="margin:10px 0 0;font-size:13px">Take a screenshot of your aura card to post it on your story. Comparing auras with friends is coming soon.</p>`})()}
+  <div class="box meprof"><h4>Write a LinkedIn post that gets comments</h4>
+  <p>Sharp takes on products, marketing, brands and the place you're from. Sealura writes the ideas, so it's not just your words repeated. Your phone number and email are never added.</p>
+  <label for="mefrom">Where I'm from</label><input id="mefrom" maxlength="40" value="${esc(ME.from||"")}" placeholder="Your city">
+  <label>What I want to post about</label><div class="mechips">${ME_TOPICS.map(([k,t])=>`<button data-metopic="${k}" aria-pressed="${(ME.topics||[]).includes(k)}">${esc(t)}</button>`).join("")}</div>
+  <div class="racts" style="margin-top:16px"><button class="btn red" id="mewrite">${ME.shown?"Write another one":"Write my LinkedIn post"}</button>${ME.shown?`<button class="btn sun" id="mecopy">Copy post</button>`:""}<span id="memsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
+  ${ME.shown?`<div class="mepost">${esc(takePost(ME.k||0))}</div>`:""}</div>
+  <h3 class="rh">${S.niches.length} niches made only from you</h3>
+  <p class="lead" style="margin:0">Each one mixes what you love with what makes you different. ${UNLOCKED?"Pick the one that feels most like you.":"Your first niche is free to explore."}</p>
+  ${(()=>{const card=(c,i)=>{const x=nicheInfo(c);return `<div class="niche${S.pick===i?" on":""}">
+    <h4>${esc(x.title)}</h4>
+    <div class="tags"><span>${esc(x.N)}</span><span>${esc(x.A.tag)}</span>${x.B?`<span>${esc(x.B.tag)}</span>`:""}</div>
+    <p class="why">Because you said: ${esc(x.A.why)}${x.B?`, and ${esc(x.B.why)}`:""}.</p>
+    <div class="meter"><i>${[1,2,3,4,5].map(j=>`<b class="${j<=x.score?"f":""}"></b>`).join("")}</i>${esc(x.label)}</div>
+    <button class="btn ${S.pick===i?"sun":"red"}" data-pick="${i}">${S.pick===i?"Picked":"Pick this niche"}</button></div>`};
+   if(UNLOCKED)return `<div class="niches">${S.niches.map(card).join("")}</div><div class="racts"><button class="btn ghost" id="more">Show me 5 other niches</button></div>`;
+   return `<div class="niches">${card(S.niches[0],0)}</div>${S.niches.length>1?`<div class="locked"><div class="blur niches" aria-hidden="true" style="margin-top:0">${S.niches.slice(1).map((c,i)=>card(c,i+1)).join("")}</div>
+    <div class="over"><div><h4>${S.niches.length-1} more niches made from you</h4><p>See all five, with ideas, scripts and captions for every one.</p>${UNLOCK_BTN}</div></div></div>`:""}`})()}
+  <p class="lead" style="margin-top:14px;font-size:14px">The crowd meter is our guess from how common each mix is, not a live count.</p>`;
+  $("retake").onclick=()=>{S=fresh();r.classList.remove("on");$("studio").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};
+  $("editans").onclick=editAns;
+  $("mefrom").onchange=()=>{ME.from=$("mefrom").value.trim();keepMe();drawR();save()};
+  r.querySelectorAll("[data-metopic]").forEach(b=>b.onclick=()=>{const k=b.dataset.metopic,t=ME.topics||[];ME.topics=t.includes(k)?t.filter(x=>x!==k):[...t,k];keepMe();drawR();save()});
+  $("mewrite").onclick=()=>{if(ME.shown)ME.k=(ME.k||0)+1;ME.shown=true;keepMe();drawR();save()};
+  const mc=$("mecopy");if(mc)mc.onclick=()=>{const m=$("memsg"),t=takePost(ME.k||0);if(!navigator.clipboard){m.textContent="Couldn't copy here. Select the text instead.";return}
+    navigator.clipboard.writeText(t).then(()=>m.textContent="Copied.").catch(()=>m.textContent="Couldn't copy here. Select the text instead.")};
+  const ca=$("copyaura");if(ca)ca.onclick=()=>{const t=`My Sealura aura: ${p[0]}. My niche: ${nicheInfo(S.niches[0]).title}. Find yours on Sealura.`;
+    const m=$("auramsg");if(!navigator.clipboard){m.textContent="Couldn't copy here. Take a screenshot instead.";return}
+    navigator.clipboard.writeText(t).then(()=>m.textContent="Copied.").catch(()=>m.textContent="Couldn't copy here. Take a screenshot instead.")};
+  const mo=$("more");if(mo)mo.onclick=()=>{S.seed++;S.pick=-1;drawR();save()};
+  r.querySelectorAll(UNLOCKED?"[data-pick]":".niches:not(.blur) [data-pick]").forEach(b=>b.onclick=()=>{S.pick=+b.dataset.pick;S.plat=null;S.off=0;S.tab="ideas";drawR();drawStudio();$("studio").scrollIntoView();save()});
+  if(S.pick>=0)drawStudio();
+}
+
+/* ---------- studio ---------- */
+function ctx(){
+  const a=S.a,x=nicheInfo(S.niches[S.pick]);
+  const sigs=(a.sig||[]).map(k=>TW.sig[k]).filter(Boolean);
+  const self2=x.B&&x.B.self?x.B.self:(x.B?x.B.tag.toLowerCase()+" person":"just being me");
+  return Object.assign(x,{k:S.niches[S.pick].k,aud:x.A.aud||"people like me",self:x.A.self||"me",self2,sig:sigs[0]&&sigs[0].sig,
+   place:(TW.place[a.place]&&TW.place[a.place].p)||"my city",sp:(a.special||"").trim(),st:styleKey(a)});
+}
+const IDEA_T=[
+ c=>({t:`Why nobody does ${c.n} like me`,h:`${cap(c.n)} content never looked like my life. So I'm making my own.`,s:[`I'm ${c.self}, and I'm also ${c.self2}.`,`So this page is "${c.title}", made for ${c.aud} like me.`,`If that's you too, follow. Tomorrow, my first real tip.`]}),
+ c=>({t:`3 ${c.n} tips nobody gives ${c.aud}`,h:`3 ${c.n} tips nobody gives ${c.aud}.`,s:[`Tip 1: the one you learned the hard way.`,`Tip 3 sounds silly, but it works best for ${c.aud}.`,`Save this and send it to a friend who needs it.`]}),
+ c=>({t:`Trying a viral ${c.n} trend as ${c.self}`,h:`Trying the viral ${c.n} trend as ${c.self}. Let's see.`,s:[`Show the trend the way everyone does it, in 3 seconds.`,`Now show your version, with the ${c.B?c.B.tag.toLowerCase():c.A.tag.toLowerCase()} twist.`,`Ask: which one wins? Comment 1 or 2.`]}),
+ c=>({t:`The internet's ${c.n} vs ${c.place}`,h:`The internet's ${c.n} vs ${c.place}'s ${c.n}.`,s:[`Clip 1: the polished internet version.`,`Clip 2: the real version where you live.`,`Ask: which one looks like your life?`]}),
+ c=>({t:`The ${c.n} mistake I made for years`,h:`I got ${c.n} wrong for years.`,s:[`Say the mistake honestly. It makes you relatable.`,`Show what you do now, and why it suits ${c.aud}.`,`Ask: did you make this mistake too?`]}),
+ c=>c.sig?({t:`What having ${c.sig} means for ${c.n}`,h:`If you have ${c.sig}, this ${c.n} video is for you.`,s:[`Show the everyday problem ${c.sig} brings to ${c.n}.`,`Show your fix, or your favourite thing about it.`,`Tag someone who has ${c.sig} too.`]}):null,
+ c=>({t:`The "${c.title}" starter kit`,h:`Your "${c.title}" starter kit. Save this.`,s:[`Item 1: the one thing you can't skip.`,`Items 2 and 3: cheap swaps that work just as well.`,`Comment KIT and I'll make part 2.`]}),
+ c=>c.sp?({t:`Everyone asks me about ${c.sp}`,h:`Everyone asks me about ${c.sp}, so here it is.`,s:[`Give the one answer you always give friends.`,`Show how ${c.sp} and ${c.n} go together for you.`,`Make it a series: comment your question for part 2.`]}):null,
+ c=>({t:`A day of ${c.n}, the ${c.A.tag.toLowerCase()} way`,h:`A full day of ${c.n}, but make it ${c.A.tag.toLowerCase()}.`,s:[`Morning: one small moment.`,`Afternoon: the main ${c.n} bit.`,`Night: one honest thought. Ask what they'd do.`]}),
+ c=>({t:`Can ${c.self} really do ${c.n}?`,h:`"Can ${c.self} even do ${c.n}?" Watch this.`,s:[`Say the doubt people have, out loud or on screen.`,`Show proof: one small win.`,`Ask: what should I try next?`]}),
+ c=>({t:`Rating your ${c.n}`,h:`Send me your ${c.n} and I'll rate it, ${c.A.tag.toLowerCase()} style.`,s:[`Show 3 follower examples (with their OK).`,`Rate each with one honest line and one tip.`,`Tell them to comment for the next round. Great for comments.`]}),
+ c=>({t:`Before and after: ${c.n} edition`,h:`Same me. Two very different ${c.n} versions.`,s:[`Before: how you started, no filter.`,`After: what changed once you found your style.`,`Ask: which phase are you in right now?`]})
+];
+const TRENDS=[
+ ["Get ready with me","Talk while you get ready.",c=>`Get ready with me while I talk about ${c.n} as ${c.self}.`],
+ ["POV","A short scene viewers see themselves in.",c=>`POV: you're ${c.self} and ${c.n} finally clicks.`],
+ ["Day in my life","Quick clips from one day.",c=>`A day in my life doing ${c.n}, ${c.A.tag.toLowerCase()} edition.`],
+ ["This or that","Two choices, viewers pick one.",c=>`${cap(c.n)} this or that, for ${c.aud}. Comment your pick.`],
+ ["Tier list","Rank things from best to worst.",c=>`Ranking ${c.n} trends from best to worst, as ${c.self}.`],
+ ["Silent vlog","No talking, just clips and text.",c=>`A silent ${c.n} vlog from ${c.place}.`],
+ ["Photo dump","A carousel of honest photos.",c=>`My ${c.n} week in 8 photos, no filter.`],
+ ["Things I wish I knew","Lessons as a quick list.",c=>`5 things I wish I knew before starting ${c.n} as ${c.self}.`],
+ ["Reply to a comment","Answer one comment on camera.",c=>`Replying to: can ${c.aud} really do ${c.n}?`],
+ ["Before and after","One quick transition.",c=>`My ${c.n} before and after I found my style.`],
+ ["Unpopular opinion","One bold take, then why.",c=>`An unpopular ${c.n} opinion that ${c.aud} will get.`],
+ ["Rate my setup","Show your space, ask for a score.",c=>`Rate my ${c.n} setup in ${c.place} out of 10.`]
+];
+const GIGS=[
+ {k:["food","home"],b:"A home bakery",g:"1 Reel showing your favourite item",p:"₹800 to ₹1,500"},
+ {k:["fashion","makeup"],b:"A handmade jewellery brand",g:"Style 3 pieces in one video",p:"₹1,000 to ₹2,500"},
+ {k:["study","career","tech"],b:"A study planner app",g:"Show how you plan your week with it",p:"₹1,500 to ₹3,000"},
+ {k:["fitness"],b:"A local yoga studio",g:"Try one class and share how it went",p:"₹700 to ₹1,200"},
+ {k:["travel"],b:"A small homestay",g:"A weekend stay vlog",p:"Free stay plus ₹1,000"},
+ {k:["music","dance"],b:"An indie music label",g:"Use a new song in your video",p:"₹500 to ₹1,500"},
+ {k:["finance","business"],b:"A budgeting app",g:"Share one money tip using the app",p:"₹1,500 to ₹3,000"},
+ {k:["art","pets","gaming","comedy"],b:"A small gift shop",g:"Unbox and react to a gift box",p:"₹600 to ₹1,200"}
+];
+function weekTrends(){const w=Math.floor((Date.now()-new Date(2026,0,5).getTime())/(7*864e5));const out=[];for(let i=0;i<4;i++)out.push(TRENDS[((w*4+i)%TRENDS.length+TRENDS.length)%TRENDS.length]);return out}
+function ideasFor(c){return IDEA_T.map(f=>f(c)).filter(Boolean)}
+function caption(c,d,p){
+  const tags=[slug(c.title),slug(c.n),c.B?slug(c.B.tag):slug(c.A.tag)];
+  if(p==="linkedin")return `${d.h}\n\n${d.s[0]} ${d.s[1]}\n\n${d.s[2]}\n\n${tags.slice(0,3).join(" ")}`;
+  if(p==="x")return `1/ ${d.h}\n\n2/ ${d.s[0]}\n\n3/ ${d.s[1]}\n\n4/ ${d.s[2]} ${tags.slice(0,2).join(" ")}`;
+  if(p==="youtube")return `Title: ${d.t}. Description: ${d.h} Made for ${c.aud}. Watch till the end and tell me what you'd try. ${tags.join(" ")}`;
+  if(p==="shorts")return `${d.h} ${tags.join(" ")} #shorts`;
+  return `${d.h} Made for ${c.aud}. Tell me in the comments if this is you. ${[...tags,"#newcreator"].join(" ")}`}
+const ME_TOPICS=[["product","Product strategy"],["marketing","Marketing strategy"],["brands","Brands I watch"],["city","My city"],["smallbiz","Small businesses"],["startups","Startups"]];
+const ME_DEFAULT={on:true,from:"",topics:["product","marketing","brands","city"],k:0};
+function loadMe(){try{const m=JSON.parse(localStorage.getItem("sealura-me"));if(m&&Array.isArray(m.topics))return Object.assign({},ME_DEFAULT,m)}catch(e){}return Object.assign({},ME_DEFAULT,{topics:[...ME_DEFAULT.topics]})}
+let ME=loadMe();
+function keepMe(){try{localStorage.setItem("sealura-me",JSON.stringify(ME))}catch(e){}}
+const isJsr=()=>/jamshedpur/i.test(ME.from||"");
+const TAKES=[
+ {tg:"product",t:M=>["UPI didn't win because it had more features.","It won because it had fewer steps.","",
+  "Scan. Type the amount. Enter your PIN. Done.","","No card details. No OTP wait. No app-switching maze.","",
+  "Here's the product lesson most teams miss:","","→ Count the taps to your main action.","→ Remove one every sprint.","→ Treat every extra screen as a reason to quit.","",
+  "Speed isn't a feature. It's the product.","","Which app in your phone has the smoothest flow you've ever used?"],h:"#productstrategy #ux #upi"},
+ {tg:"product",t:M=>["Quick commerce isn't selling 10-minute delivery.","It's selling the end of planning.","",
+  "Think about it. Nobody makes a grocery list for Zepto or Blinkit.","You open the app the moment you need something.","",
+  "That's the real product:","","1. A dark store close enough to your home.","2. A small menu of things you buy every week.","3. An app that opens straight to 'buy again'.","",
+  "The habit they replaced is the habit of thinking ahead.","","Do you still plan your groceries, or has quick commerce changed you too?"],h:"#quickcommerce #productstrategy #consumerbehaviour"},
+ {tg:"product",t:M=>["Unpopular opinion: most apps don't need more features.","","They need one thing done so well that you'd miss it.","",
+  "When a product struggles, teams usually add things.","A new tab. A new filter. A new pop-up.","","What usually works better:","",
+  "• Watch 5 real users try your main flow.","• Fix the exact step where they hesitate.","• Delete the feature nobody opens.","",
+  "Adding feels like progress. Removing is often the real progress.","","Agree or disagree? Which feature would you delete from an app you use daily?"],h:"#productmanagement #productstrategy #startups"},
+ {tg:"marketing",t:M=>["Amul was doing meme marketing decades before memes existed.","","The Amul girl has reacted to the news for over 50 years.","",
+  "Why it still works:","","1. Speed. The ad lands while people are still talking about the news.","2. One character. You know it's Amul before you read a word.","3. No hard sell. It's a joke first, butter second.","",
+  "Most brands chase trends with a new style every time.","Amul shows up the same way, every time.","","Which Amul topical do you still remember?"],h:"#marketingstrategy #amul #branding"},
+ {tg:"marketing",t:M=>["₹99 vs ₹100 isn't about the 1 rupee.","","Our brain reads the first digit and moves on.","₹99 feels like 'under a hundred'. ₹100 feels like 'a hundred'.","",
+  "Brands like Bata have used prices like ₹499 and ₹999 for years.","","But here's the twist most people miss:","","→ Luxury brands avoid the 99.","→ A round number says 'premium, no discounts'.","→ An odd number says 'deal'.","",
+  "Your price is part of your brand story.","","Would you trust a ₹999 serum or a ₹1,000 serum more?"],h:"#pricing #marketingstrategy #consumerpsychology"},
+ {tg:"marketing",t:M=>["Most brands don't have a reach problem.","They have a 'why should I care' problem.","",
+  "You can boost a post to 1 lakh people.","If the first line doesn't hit, nobody stops.","","3 checks I'd run before spending a rupee on ads:","",
+  "1. Can a stranger explain what you sell after 3 seconds?","2. Is there one clear reason to choose you over the next brand?","3. Would you stop scrolling for this yourself?","",
+  "If any answer is no, more budget only makes the problem louder.","","What's the best ad you remember from this year?"],h:"#marketingstrategy #ads #growth"},
+ {tg:"brands",t:M=>["CRED's ads made no sense. That was the whole strategy.","","Rahul Dravid as 'Indiranagar ka gunda'. Legends in roles nobody expected.","",
+  "What it did well:","","• Made people talk about the ad, for free.","• Made a credit card bill app feel fun.","• Stayed weird, so the next ad was awaited.","",
+  "The risk? You remember the ad, but do you remember what the app does?","","Memorable vs clear. Which matters more for a new brand?"],h:"#branding #cred #marketingstrategy"},
+ {tg:"brands",t:M=>["Some brands sell a product. Some sell a feeling. The second kind wins on price.","","Think of why people pay more for a coffee at a café than at home.","You're not paying for the coffee. You're paying for the seat, the vibe, the photo.","",
+  "If you're building a brand, ask:","","1. What does my customer feel after using this?","2. Does my packaging, page and tone say that feeling?","3. Would they post about it without being asked?","",
+  "Features get copied. Feelings are hard to copy.","","Which brand do you pay extra for, just because of how it makes you feel?"],h:"#branding #brandstrategy #marketing"},
+ {tg:"city",t:M=>[`People think big brands start in big cities. Many of the best lessons are in towns like ${M.from||"mine"}.`,"",
+  "In a smaller city:","","1. Word of mouth travels in a day.","2. One bad experience is known by the whole street.","3. The owner's name is the brand.","",
+  "That makes small-city businesses brutally good at service.","","Startups talk about 'community-led growth'. Small towns have been doing it forever.","",`What's one brand from your hometown that the rest of India should know about?`],h:"#smalltownindia #branding #growth"},
+ {tg:"smallbiz",t:M=>["Small businesses have one unfair advantage: everyone knows the owner.","","A big brand needs ads to feel human.","A local shop just needs the owner to say 'aap ke liye special rakha hai'.","",
+  "If you run a small business, use it:","","→ Put your own face on your page.","→ Reply to every message yourself, at least at the start.","→ Share how you pick what you sell.","",
+  "People don't follow shops. They follow people.","","Which local shop do you keep going back to, and why?"],h:"#smallbusiness #localbusiness #marketing"},
+ {tg:"smallbiz",t:M=>["Most small businesses think they need a website first.","I think they need a Google Maps listing first.","",
+  "When someone nearby searches 'hardware shop near me', that's who they find.","","3 things that cost nothing:","","1. Correct hours and phone on Google Maps.","2. 10 real photos of the shop and products.","3. Ask happy customers for a review, every week.","",
+  "A website is great. Being found is better.","","If you have a shop, what brings you the most new customers today?"],h:"#smallbusiness #localseo #growth"},
+ {tg:"startups",t:M=>["Most startups launch to everyone. The ones that last often launch to one small group.","","Why one small group works:","",
+  "• You can talk to every user.","• You fix problems in days, not months.","• Happy users tell their friends, who are just like them.","",
+  "Going wide too early spreads you thin.","Going deep first builds a base that pulls the rest in.","","If you were launching tomorrow, which group would you start with?"],h:"#startups #gotomarket #productstrategy"},
+ {tg:"startups",t:M=>["A startup's first marketing hire isn't a marketer. It's the onboarding screen.","","The first 5 minutes decide if someone stays.","",
+  "What good onboarding does:","","1. Shows the main win in under a minute.","2. Asks for as little as possible up front.","3. Ends with the user having done something real.","",
+  "You can pay to bring people in. You can't pay them to stay.","","What's the best app onboarding you've seen?"],h:"#startups #onboarding #growth"}
+];
+function takePool(){const ts=(ME.topics&&ME.topics.length?ME.topics:ME_DEFAULT.topics),g=ts.map(t=>TAKES.filter(x=>x.tg===t&&(!x.j||isJsr()))),out=[];for(let i=0;g.some(x=>x[i]);i++)g.forEach(x=>{if(x[i])out.push(x[i])});return out}
+function takePost(k){const P=takePool(),L=P.length?P:TAKES.filter(x=>!x.j),x=L[((k%L.length)+L.length)%L.length];return [...x.t(ME),"",x.h].join("\n")}
+const TOPIC_PTS={
+ music:["Post the 15 seconds that shows your skill, not the whole song.","A cover with your own twist travels further than a perfect copy.","Show the practice, not just the performance. People follow progress.","Use the same intro sound every time so people recognise you.","Reply to comments with a short clip. It doubles your content for free."],
+ makeup:["Show the before for 2 seconds. That's what makes people stay.","One product, three ways beats ten products once.","Say the price on screen. People save budget looks.","Film near a window. Natural light does more than any ring light.","Tell people what didn't work too. Honest reviews build trust fast."],
+ dance:["Teach one 8-count, slowly, then at speed. Tutorials get saved.","Pick songs that are rising, not the ones everyone has already done.","Film the mistakes and post a blooper reel. It feels human.","Dance somewhere unexpected. Location is half the hook.","Duet with smaller creators. They often share it with their followers."],
+ fashion:["Show one item styled three ways. It answers the question everyone has.","Say where it's from and what it cost. Specifics get saved.","Outfit-of-the-day works better as a weekly series than a one-off.","Show real-life fit, sitting and walking, not just standing.","Let followers vote on tomorrow's outfit. It brings them back."],
+ food:["Show the final dish first, then how you made it.","Keep the recipe to 5 steps on screen. People save short recipes.","Local and cheap beats fancy. People cook what they can buy.","The sizzle sound matters. Record real audio, not just music.","End with a taste reaction. It's the moment people wait for."],
+ tech:["Explain one tool in 30 seconds with a real use case.","Show your screen, not your face, when it's a how-to.","Compare free vs paid options. People love a money-saving answer.","Say who it's for in the first line, like 'If you work in Excel...'.","Turn every question in your comments into the next video."],
+ career:["Lead with one result in numbers. Recruiters skim, so make it easy.","Share the rejection, not just the offer. That's what people relate to.","Give one script people can copy, like how to ask for a referral.","Tag the skill, not the company. Skills get searched.","Comment on 5 posts in your field before you post. It warms up your reach."],
+ finance:["Use real numbers from your own month. Rough ranges are fine.","Explain one term per post. SIP, EMI, credit score, one at a time.","Show the mistake that cost you money. It's more useful than tips.","A simple table or split, like 50-30-20, gets saved and shared.","Never promise returns. Trust is the whole game in money content."],
+ fitness:["Show where you started, even if it's awkward.","One move, done right, beats a 20-move routine.","Home workouts with no equipment reach more people.","Say how long it takes. '10 minutes' gets clicks.","Track one number weekly and share it. People follow progress."],
+ travel:["Put the cost in the first line. Budget is the first question.","One hidden spot beats ten famous ones everyone has seen.","Give the route: how to get there, where to eat, what to skip.","Shoot one cinematic shot per place, then quick clips.","Save a carousel of tips at the end. It's the part people bookmark."],
+ study:["Share one method, like 25-minute focus blocks, and show it working.","Your notes are content. Neat pages get saved.","Talk about bad days too. It makes your good tips believable.","Give exam-specific tips, not general ones. Specific wins.","Post at the time students study, usually evenings."],
+ comedy:["The first line is the joke setup. Don't warm up.","Relatable beats random. Use situations everyone has lived.","Play every character yourself. It's cheap and it works.","Keep it under 30 seconds. Cut every pause.","Turn comments into part 2. Your audience writes your next video."],
+ business:["Share one number from your work, like how many customers you've helped.","Behind-the-scenes beats polished ads for small brands.","Tell one customer story a week, with their OK.","Explain one decision you made and why. Founders love the reasoning.","Ask your audience to vote on your next product or feature."],
+ marketing:["Hooks win the first 2 seconds. Write 5 and pick the best.","One clear call to action per post. More than one and nobody acts.","Post the same idea in 3 formats: a video, a carousel and a text post.","Track saves and shares, not just likes. They show real interest.","Copy the structure of posts that work, never the words."],
+ branding:["Pick 3 topics and stick to them. People follow a clear promise.","Use the same colours and opening line so people spot you fast.","Your headline should say who you help and how.","Tell your story in pieces, one lesson a post.","Engage before you post. Comments on others' posts build your name."],
+ selfgrowth:["Share one habit and the honest results after 30 days.","Small, specific wins beat big motivational quotes.","Show your system: the notebook, the app, the morning routine.","Admit what you dropped. It makes your advice believable.","End with one action people can try today."],
+ art:["Show the process sped up. The transformation is the hook.","Price your work on screen if it's for sale.","Let followers pick your next piece.","Share one technique per post that beginners can copy.","Post the same piece as a time-lapse and a final shot."],
+ home:["Before and after, every time. It's the format that works.","Give the cost and the time it took.","Small spaces get more saves. Most people live in one.","Share one hack per video, not five.","Ask what room people want you to fix next."],
+ pets:["Your pet's personality is the content. Give it a voice.","Keep a weekly series, like 'Monday moods'.","Share one useful care tip in every few posts.","Film at their eye level. It feels more personal.","Captions written as your pet get more comments."],
+ gaming:["Clip your best 20 seconds, not the whole match.","React honestly. Your voice is the reason people stay.","Teach one trick per video for the game you play most.","Post when a new update drops. Timing matters.","Ask viewers to drop their best score in the comments."]
+};
+const GEN_PTS=n=>[`Pick one small part of ${n} and own it before going wide.`,`Show your process, not just the result. People follow the journey.`,`Post on a set schedule, even if it's only twice a week.`,`Turn every question in your comments into your next post.`,`Look at what's working for others in ${n}, then do it your own way.`];
+function liPost(c,d,idx){
+  if(ME.on)return takePost(idx||0);
+  const P=(TOPIC_PTS[c.k]||GEN_PTS(c.n)),k=idx||0,pick=(i)=>P[(k+i)%P.length];
+  const tags=[slug(c.title),slug(c.n),"#contentcreation","#growth"].join(" ");
+  const forms=[
+   ()=>[`I almost gave up on ${c.n}.`,"",`For months, I posted and nothing happened.`,`Then I changed 3 things.`,"",`1. ${pick(0)}`,"",`2. ${pick(1)}`,"",`3. ${pick(2)}`,"",`The posts didn't get fancier. They got clearer.`,"",`If you're trying to grow in ${c.n}, which of these will you try first?`],
+   ()=>[`5 lessons about ${c.n} I wish someone told me on day 1:`,"",`→ ${pick(0)}`,`→ ${pick(1)}`,`→ ${pick(2)}`,`→ ${pick(3)}`,`→ ${pick(4)}`,"",`Save this for the day you feel stuck.`,"",`Which one would you add?`],
+   ()=>[`Unpopular opinion: you don't need more ${c.n} ideas.`,"",`You need a clearer way to share the ones you have.`,"",`Here's the simple system I use:`,"",`Step 1: ${pick(0)}`,`Step 2: ${pick(1)}`,`Step 3: ${pick(2)}`,"",`Consistency beats talent when nobody knows you yet.`,"",`Agree or disagree? Tell me in the comments.`],
+   ()=>[`6 months ago, my ${c.n} posts got almost no reactions.`,"",`Today people message me asking how I do it.`,"",`What actually changed:`,"",`• ${pick(0)}`,`• ${pick(1)}`,`• ${pick(2)}`,"",`None of it needed money or a big following.`,`Just showing up with a plan.`,"",`What's the one thing stopping you from posting this week?`]
+  ];
+  return [...forms[k%forms.length](),"",tags].join("\n");
+}
+function hooksFor(c){return [
+ `Stop scrolling if you're one of the ${c.aud}.`,
+ `Nobody talks about ${c.n} for ${c.aud}. So I will.`,
+ `I'm ${c.self}, and this changed my ${c.n} forever.`,
+ `POV: you're ${c.self} trying to get into ${c.n}.`,
+ `3 ${c.n} rules I break as ${c.self}.`,
+ `Don't do ${c.n} like everyone else. Do this.`,
+ `The ${c.n} advice I wish someone gave ${c.aud}.`,
+ `I tried ${c.n} for 7 days as ${c.self}. Day 1.`,
+ `This is your sign to start ${c.n}, even if you're ${c.self2}.`,
+ `Wait for the last one. It's very ${c.A.tag.toLowerCase()}.`
+]}
+function drawStudio(){
+  const c=ctx(),a=S.a,st=$("studio");st.classList.add("on");
+  const pk=S.plat||a.platform||"reels",P=PLATS[pk]||PLATS.reels;
+  const all=ideasFor(c),five=[0,1,2,3,4].slice(0,UNLOCKED?5:2).map(i=>all[(S.off+i)%all.length]);
+  const tabs=[["ideas","Ideas and scripts"],["mood","Today's mood"],["hooks","Hooks"],["grow","Grow and ads"],["track","Track growth"],["streak","30-day streak"],["trends","Trend radar"],["collab","Collab match"],["deals","Brand deals"]];
+  let body="";
+  if(S.tab==="ideas"){
+    body=`<div class="ideas">${five.map((d,i)=>`<div class="idea"><div class="n">${i+1}</div><div><h4>${esc(d.t)}</h4>
+      <div class="hook"><b>Hook:</b> “${esc(d.h)}”</div>
+      <ul class="script">${d.s.map((x,j)=>`<li><b>${esc(P.lab[j])}</b><span>${esc(x)}</span></li>`).join("")}</ul>
+      <p style="margin-top:8px">${esc(P.fmt)} ${esc(P.tip||SHOOT[c.st])}${c.sig&&pk!=="linkedin"?` Put ${esc(c.sig)} in the first frame so people know it's you.`:""}</p>
+      <div class="cap" style="white-space:pre-line"><b>${pk==="youtube"?"Title and description":pk==="linkedin"?"Post text":pk==="x"?"Thread":"Caption"}:</b> ${esc(caption(c,d,pk))}</div>
+      <button class="btn ghost mini" data-copy="${S.off+i}">Copy script and caption</button> ${pk==="linkedin"?`<button class="btn red mini" data-post="${S.off+i}">${S.post===S.off+i?"Hide my post":"Write my post"}</button>`:""} <button class="btn ghost mini" aria-pressed="false" data-say="${esc(`${d.t}. ${d.h} ${d.s.join(" ")}`)}">Read aloud</button>
+      ${pk==="linkedin"&&S.post===S.off+i?`<div class="cap" style="white-space:pre-line;margin-top:14px"><b>Your LinkedIn post, ready to paste</b>
+${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S.off+i}">Copy post</button>`:""}</div></div>`).join("")}</div>
+      <div class="racts">${UNLOCKED?`<button class="btn red" id="more5">Write 5 more ideas</button>`:""}<span id="copied" aria-live="polite"></span></div>
+      ${UNLOCKED?"":`<div class="locked"><div class="blur" aria-hidden="true">${all.slice(2,5).map(d=>`<div>${esc(d.t)}</div>`).join("")}</div>
+      <div class="over"><div><h4>More ideas and scripts are ready</h4><p>Unlock every idea, script and caption for all five niches.</p>${UNLOCK_BTN}</div></div></div>`}`;
+  }else if(S.tab==="hooks"){
+    body=`<p class="lead" style="margin:14px 0 0">${pk==="linkedin"||pk==="x"?"Use one as the first line of your post.":pk==="posts"?"Use one as the big line on slide 1.":pk==="youtube"?"Say one in the first 15 seconds, and put a short version on the thumbnail.":"Use one in the first 2 seconds. Say it and put it on screen."}</p>
+    <ol class="hooklist">${hooksFor(c).slice(0,UNLOCKED?10:3).map(h=>`<li>${esc(h)}</li>`).join("")}</ol>
+    ${UNLOCKED?"":`<div class="locked"><div class="blur" aria-hidden="true">${hooksFor(c).slice(3,6).map(h=>`<div>${esc(h)}</div>`).join("")}</div><div class="over"><div><h4>7 more hooks for this niche</h4>${UNLOCK_BTN}</div></div></div>`}
+    <div class="racts"><button class="btn red" id="copyhooks">Copy these hooks</button><span id="copied" aria-live="polite"></span></div>`;
+  }else if(S.tab==="mood"){
+    const tk=dkey(new Date()),cur=S.mood&&S.mood.d===tk?S.mood.m:null;
+    const MO=[["low","Low"],["tired","Tired"],["okay","Okay"],["good","Good"],["great","Fired up"]];
+    let sug="";
+    if(cur==="low"||cur==="tired")sug=`<div class="ideas">
+      <div class="idea"><div><span class="tag">Slow-day vlog</span><h4 style="margin-top:10px">A quiet ${esc(c.n)} day</h4><p>Soft clips of your day with calm music. No talking needed.</p></div></div>
+      <div class="idea"><div><span class="tag">Honest talk</span><h4 style="margin-top:10px">"Not every day is a good day"</h4><p>Share one real feeling in a few lines. ${esc(cap(c.aud))} will relate more than you think.</p></div></div>
+      <div class="idea"><div><span class="tag">Easy repost</span><h4 style="margin-top:10px">Bring back an old favourite</h4><p>Repost a past video with one new line on top.</p></div></div></div>
+      <div class="box" style="margin-top:12px"><h4>Rest counts too</h4><p>If today is a no-post day, that's okay. A tiny post still keeps your streak, but skipping is fine. If you've felt low for many days, talking to someone you trust can help.</p></div>`;
+    else if(cur==="okay"){const d=ideasFor(c)[1];sug=`<div class="ideas">
+      <div class="idea"><div><span class="tag">Simple and steady</span><h4 style="margin-top:10px">${esc(d.t)}</h4><div class="hook"><b>Hook</b>“${esc(d.h)}”</div></div></div>
+      <div class="idea"><div><span class="tag">Low effort</span><h4 style="margin-top:10px">Answer one comment</h4><p>Pick one question from a follower and reply in under a minute.</p></div></div></div>`;}
+    else if(cur){const tr=weekTrends();sug=`<div class="ideas">${tr.slice(0,2).map(t=>`<div class="idea"><div><span class="tag">${esc(t[0])}</span><h4 style="margin-top:10px">${esc(t[2](c))}</h4><p>Big energy today. Use it on a trend.</p></div></div>`).join("")}
+      <div class="idea"><div><span class="tag">Go big</span><h4 style="margin-top:10px">Film 3 videos in one go</h4><p>Batch them now and post them on your slower days.</p></div></div></div>`;}
+    body=`<h3 class="rh" style="margin-top:20px">How are you feeling today?</h3>
+    <p class="lead" style="margin:0">Not every day is a happy day, and your content doesn't have to be either. Pick your mood and we'll suggest something that fits.</p>
+    <div class="mood">${MO.map(m=>`<button data-mood="${m[0]}" aria-pressed="${cur===m[0]}">${m[1]}</button>`).join("")}</div>${sug}`;
+  }else if(S.tab==="collab"){
+    const lg=(S.track&&S.track.log)||[],fl=lg.length?lg[lg.length-1].n:0;
+    const range=fl?`${Math.max(0,Math.round(fl*0.6)).toLocaleString("en-IN")} to ${Math.round(fl*1.5+50).toLocaleString("en-IN")} followers`:"a similar number of followers";
+    const others=S.niches.map(nicheInfo).filter((x,i)=>i!==S.pick).slice(0,3);
+    body=`<h3 class="rh" style="margin-top:20px">Collab match</h3>
+    <p class="lead" style="margin:0">We'll pair you with creators in a nearby niche who have ${esc(range)}, so you grow each other's audience.</p>
+    <div class="box" style="margin-top:16px;background:var(--p6);color:#141218"><h4>Your collab card</h4><p style="color:#4a4550">${esc(c.title)} · ${esc(P.name)} · ${fl?esc(fl.toLocaleString("en-IN"))+" followers":"add your followers in Track growth"}</p></div>
+    <p class="qn" style="margin-top:20px">Example matches</p>
+    <div class="ideas">${others.map(x=>`<div class="idea"><div><span class="tag">${esc(x.title)}</span><h4 style="margin-top:10px">Swap videos for a week</h4><div class="hook"><b>Collab idea</b>You try ${esc(x.n)} your way, they try ${esc(c.n)} their way, and you both post.</div><p>Similar size, nearby niche, different audience.</p></div></div>`).join("")}</div>
+    <div class="racts"><button class="btn red" disabled>Join collab match: coming soon</button></div>
+    <p class="lead" style="margin:14px 0 0;font-size:13px">These are examples. Real matches start once Sealura has creator sign-ups.</p>`;
+  }else if(S.tab==="deals"){
+    const ints=a.interests||[],gs=GIGS.slice().sort((x,y)=>(y.k.some(k=>ints.includes(k))?1:0)-(x.k.some(k=>ints.includes(k))?1:0)).slice(0,4);
+    body=`<h3 class="rh" style="margin-top:20px">Brand deal board</h3>
+    <p class="lead" style="margin:0">Businesses on Sealura post small paid gigs. When your niche fits, you get matched and can apply. Sealura takes a small commission on each deal.</p>
+    <p class="qn" style="margin-top:20px">Example listings, not real brands</p>
+    <div class="ideas">${gs.map(g=>{const fit=g.k.some(k=>ints.includes(k));return `<div class="idea"><div>${fit?`<span class="tag">Fits your niche</span>`:""}<h4 style="margin-top:10px">${esc(g.b)}</h4><p>${esc(g.g)}</p><div class="hook"><b>Pay</b>${esc(g.p)}</div><button class="btn ghost mini" disabled>Apply: coming soon</button></div></div>`}).join("")}</div>
+    <p class="lead" style="margin:14px 0 0;font-size:13px">Listings and pay here are examples only. Real gigs open once businesses join.</p>`;
+  }else if(S.tab==="trends"){
+    const tr=weekTrends(),mon=addDays(new Date(),-((new Date().getDay()+6)%7));
+    const card=t=>`<div class="idea"><div><span class="tag">${esc(t[0])}</span><h4 style="margin-top:10px">${esc(t[2](c))}</h4><p>${esc(t[1])} ${esc(P.fmt)}</p><div class="hook"><b>Your twist</b>Make it yours: ${esc(c.A.tag.toLowerCase())}${c.B?` and ${esc(c.B.tag.toLowerCase())}`:""}, so it doesn't look like everyone else's.</div></div></div>`;
+    body=`<h3 class="rh" style="margin-top:20px">Trend radar</h3>
+    <p class="lead" style="margin:0">Week of ${esc(mon.toLocaleDateString("en-IN",{day:"numeric",month:"short"}))}. Popular formats, twisted to fit "${esc(c.title)}" on ${esc(P.name)}, so you ride the trend without copying everyone.</p>
+    <div class="ideas">${tr.slice(0,UNLOCKED?4:2).map(card).join("")}</div>
+    ${UNLOCKED?"":`<div class="locked"><div class="blur" aria-hidden="true">${tr.slice(2).map(t=>`<div>${esc(t[0])}</div>`).join("")}</div><div class="over"><div><h4>2 more trends this week</h4><p>Get every trend, every week, with Creator Pro.</p><button class="btn red" disabled>Coming soon</button></div></div></div>`}
+    <p class="lead" style="margin:14px 0 0;font-size:13px">These are trend formats that keep working, refreshed each week. Live trending audio and hashtags are coming soon.</p>`;
+  }else if(S.tab==="streak"){
+    const si=streakInfo(),tk=dkey(si.today),done=!!S.streak.days[tk];
+    const cells=[...Array(30)].map((_,i)=>{const d=addDays(si.start,i),k=dkey(d);return `<span class="${S.streak.days[k]?"on":""} ${k===tk?"today":""}">${i+1}</span>`}).join("");
+    const B=[[7,"One week strong"],[15,"Halfway hero"],[30,"30-day creator"]];
+    body=`<h3 class="rh" style="margin-top:20px">Post every day for 30 days</h3>
+    <p class="lead" style="margin:0 0 16px">Check in each day with the link to the post you made, on any platform. Hit 30 days in a row to earn your 30-day creator badge.</p>
+    <div class="grid3"><div class="box"><div class="big">${si.n}</div><p>day${si.n===1?"":"s"} in a row</p></div>
+     <div class="box trk"><label for="plink">Today's post link</label>
+      <div class="trow"><input id="plink" type="url" inputmode="url" autocomplete="off" placeholder="Paste the link to today's post" ${done?"disabled":""}><button class="btn red" id="checkin" ${done?"disabled":""}>${done?"Done for today":"Check in"}</button></div>
+      <p id="cimsg" style="margin-top:10px;font-size:13px">${done?"Nice. Come back tomorrow to keep it going.":"Missing a day starts the count again."}</p></div></div>
+    <div class="cal">${cells}</div>
+    <div class="badges">${B.map(b=>`<div class="badge ${si.n>=b[0]?"got":""}"><b>${b[0]}</b>${esc(b[1])}</div>`).join("")}</div>
+    <div class="box" style="margin-top:12px"><h4>${si.n>=30?"You did it: 30-day creator":"Your goal: 30 days"}</h4><p>${si.n>=30?"You posted every day for 30 days. Share your streak with your followers.":`${30-si.n} more day${30-si.n===1?"":"s"} to earn your 30-day creator badge.`}</p></div>
+    <p class="lead" style="margin:14px 0 0;font-size:13px">Your streak is saved on this device only. No logins, nothing connects to your accounts.</p>`;
+  }else if(S.tab==="track"){
+    const T=S.track,log=T.log||[],last=log.length?log[log.length-1].n:0,first=log.length?log[0].n:0,max=Math.max(10000,...log.map(e=>e.n));
+    body=`<h3 class="rh" style="margin-top:20px">Track your growth</h3>
+    <p class="lead" style="margin:0 0 16px">Add your Instagram handle and your follower count each week. Watch it climb as you post.</p>
+    <div class="box trk">
+      <label for="ig">Instagram handle (optional)</label>
+      <input id="ig" type="text" autocomplete="off" placeholder="@yourname" maxlength="40" value="${esc(T.handle||"")}">
+      <label for="fcount">Followers today</label>
+      <div class="trow"><input id="fcount" type="number" inputmode="numeric" min="0" placeholder="For example, 250"><button class="btn red" id="addf">Add</button></div>
+      <p style="margin-top:10px;font-size:13px">Saved on this device only. We never ask for your Instagram password, and nothing connects to your account.</p>
+    </div>
+    ${log.length?`<div class="plan">${log.slice(-8).map(e=>`<div><b>${esc(e.d)}</b><span class="tbar"><i style="width:${Math.max(2,Math.round(e.n/max*100))}%"></i><em>${esc(e.n.toLocaleString("en-IN"))}</em></span></div>`).join("")}</div>
+    <div class="grid3"><div class="box"><h4>Since you started</h4><p>${last-first>=0?"+":""}${esc((last-first).toLocaleString("en-IN"))} followers${T.handle?` on ${esc(T.handle)}`:""}</p></div>
+     <div class="box"><h4>${last>=10000?"You passed 10,000":"Road to 10,000"}</h4><p>${last>=10000?"Amazing. Time to pitch brands with your best 3 videos.":`${esc((10000-last).toLocaleString("en-IN"))} to go. Keep posting, every follower counts.`}</p></div></div>
+    <div class="racts"><button class="btn ghost" id="undo">Remove last entry</button></div>`:""}`;
+  }else{
+    const other=S.niches.map(nicheInfo).find((x,i)=>i!==S.pick);
+    body=`<h3 class="rh" style="margin-top:20px">Get more comments and follows</h3>
+    <div class="grid3">
+     <div class="box"><h4>Ask an easy question</h4><p>End every video with a choice, like "1 or 2?". People answer faster than open questions.</p></div>
+     <div class="box"><h4>Reply in the first hour</h4><p>Reply to every comment in the first hour after you post. It keeps the video moving.</p></div>
+     <div class="box"><h4>Make it a series</h4><p>Call it "Part 1" of "${esc(c.title)}". Series give people a reason to follow.</p></div>
+     <div class="box"><h4>Own your signature</h4><p>${c.sig?`Make ${esc(c.sig)} part of every first frame and thumbnail.`:`Use the same opening line or colour in every video, so people spot you fast.`}</p></div>
+     <div class="box"><h4>Collab nearby</h4><p>Team up with a creator in a close niche${other?`, like "${esc(other.title)}"`:""}, and share each other's audience.</p></div>
+     <div class="box"><h4>On ${esc(P.name)}</h4><p>${esc(PLAT[pk]||PLAT.reels)}</p></div>
+    </div>
+    <h3 class="rh">Your weekly rhythm</h3>
+    <div class="plan">${TIME[a.time||"mid"].map(t=>`<div><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join("")}</div>
+    ${P.ad==="ig"?`<h3 class="rh">Your first Meta ad</h3>
+    <p class="lead" style="margin:0 0 12px">Only boost a post after it does well on its own. A small boost of a good post works better than a big boost of a weak one.</p>
+    <div class="ad"><h4>Boost your best ${pk==="posts"?"post":"Reel"}</h4><dl>
+     <dt>Which post</dt><dd>The one with the most saves or shares in its first 2 days</dd>
+     <dt>Goal</dt><dd>More profile visits or followers</dd>
+     <dt>Who</dt><dd>Age ${esc(AGE[a.age]||AGE.all)}, interested in ${esc(c.n)}${c.B?` and ${esc(c.B.tag.toLowerCase())}`:""}</dd>
+     <dt>Where</dt><dd>${esc(LOC[a.place]||"India")}</dd>
+     <dt>Budget</dt><dd>Start with about ₹100 a day for 3 to 5 days</dd>
+     <dt>How</dt><dd>In the Instagram app, open the post and tap Boost</dd>
+    </dl></div>`:P.ad==="yt"?`<h3 class="rh">Promote on YouTube</h3>
+    <p class="lead" style="margin:0 0 12px">Grow for free first. Promote only a video that already keeps people watching.</p>
+    <div class="ad"><h4>Promote your best video</h4><dl>
+     <dt>Which video</dt><dd>The one with the highest average view time</dd>
+     <dt>Goal</dt><dd>More views and subscribers</dd>
+     <dt>Who</dt><dd>Age ${esc(AGE[a.age]||AGE.all)}, interested in ${esc(c.n)}</dd>
+     <dt>Where</dt><dd>${esc(LOC[a.place]||"India")}</dd>
+     <dt>Budget</dt><dd>Start small, about ₹100 a day for a few days</dd>
+     <dt>How</dt><dd>Use Promote in the YouTube Studio app, or a video campaign in Google Ads</dd>
+    </dl></div>`:P.ad==="x"?`<h3 class="rh">Grow on X</h3>
+    <p class="lead" style="margin:0 0 12px">On X, replies and threads grow you faster than ads at the start.</p>
+    <div class="ad"><h4>Your first 30 days</h4><dl>
+     <dt>Post</dt><dd>One short post a day and one thread a week, same topic</dd>
+     <dt>Reply</dt><dd>10 useful replies a day to accounts in your niche</dd>
+     <dt>Profile</dt><dd>Bio: ${esc(c.title)}. Pin your best thread.</dd>
+     <dt>Ads</dt><dd>Wait until a thread does well, then try a small promotion from X's ads tool</dd>
+    </dl></div>`:`<h3 class="rh">Grow on LinkedIn</h3>
+    <p class="lead" style="margin:0 0 12px">On LinkedIn, comments and your network matter more than ads at the start.</p>
+    <div class="ad"><h4>Your first 30 days</h4><dl>
+     <dt>Post</dt><dd>2 to 3 times a week, same topic every time</dd>
+     <dt>Comment</dt><dd>Leave 5 thoughtful comments a day on people in your space</dd>
+     <dt>Profile</dt><dd>Headline: ${esc(c.title)}</dd>
+     <dt>Boost</dt><dd>If LinkedIn shows a Boost button under a post that did well, start with a small amount for a few days</dd>
+    </dl></div>`}`;
+  }
+  $("swrap").innerHTML=`<span class="tag" style="display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px">Your niche</span>
+   <h2 style="margin-top:10px">${esc(c.title)}</h2>
+   <p class="lead" style="margin:0">Bio idea: ${esc(c.title)} for ${esc(c.aud)}. New videos every week.</p>
+   <p class="qn" style="margin:22px 0 0">Writing for</p><div class="tabs" role="tablist" aria-label="Platform">${Object.keys(PLATS).filter(k=>!PLATS[k].biz).map(k=>`<button role="tab" aria-selected="${pk===k}" data-plat="${k}">${esc(PLATS[k].name)}</button>`).join("")}</div>
+   <div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${S.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>${body}`;
+  st.querySelectorAll("[data-plat]").forEach(b=>b.onclick=()=>{S.plat=b.dataset.plat;drawStudio();save()});
+  st.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;drawStudio();save()});
+  st.querySelectorAll("[data-mood]").forEach(b=>b.onclick=()=>{S.mood={d:dkey(new Date()),m:b.dataset.mood};drawStudio();save()});
+  const ci=$("checkin");if(ci)ci.onclick=()=>{const v=($("plink").value||"").trim();
+    if(!/^https?:\/\/\S+\.\S+/.test(v)){const m=$("cimsg");if(m)m.textContent="Paste the full link to your post, starting with https://";return}
+    S.streak.days[dkey(new Date())]=v.slice(0,300);keepStreak();drawStudio();save()};
+  const ig=$("ig");if(ig)ig.oninput=()=>{S.track.handle=ig.value;keepTrack();save()};
+  const af=$("addf");if(af)af.onclick=()=>{const v=parseInt($("fcount").value,10);if(isNaN(v)||v<0)return;
+    S.track.log.push({d:new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short"}),n:v});keepTrack();drawStudio();save()};
+  const un=$("undo");if(un)un.onclick=()=>{S.track.log.pop();keepTrack();drawStudio();save()};
+  const m=$("more5");if(m)m.onclick=()=>{S.off=(S.off+5)%all.length;drawStudio();save()};
+  const say=t=>{const e=$("copied");if(e)e.textContent=t};
+  const copy=txt=>{if(!navigator.clipboard){say("Couldn't copy here. Take a screenshot instead.");return}
+    navigator.clipboard.writeText(txt).then(()=>say("Copied.")).catch(()=>say("Couldn't copy here. Take a screenshot instead."))};
+  st.querySelectorAll("[data-post]").forEach(b=>b.onclick=()=>{const k=+b.dataset.post;S.post=S.post===k?null:k;drawStudio();save()});
+  st.querySelectorAll("[data-copypost]").forEach(b=>b.onclick=()=>{const k=+b.dataset.copypost;copy(liPost(c,all[k%all.length],k))});
+  st.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const d=all[(+b.dataset.copy)%all.length];
+    copy(`${d.t} (${P.name})\nHook: ${d.h}\n${P.lab[0]}: ${d.s[0]}\n${P.lab[1]}: ${d.s[1]}\n${P.lab[2]}: ${d.s[2]}\n\n${caption(c,d,pk)}`)});
+  const ch=$("copyhooks");if(ch)ch.onclick=()=>copy(hooksFor(c).slice(0,UNLOCKED?10:3).map((h,i)=>`${i+1}. ${h}`).join("\n"));
+}
+
+/* ---------- business results ---------- */
+function drawBiz(){
+  const a=S.a,bt=BT[a.btype]||BT.d2c,noun=bt[0],diff=(a.diff||"").trim();
+  const custs=(a.cust&&a.cust.length?a.cust:["yp"]).map(k=>CUST[k]);
+  const offer={idea:"We're launching soon. Want first access?",new:"Our first 50 customers get something special.",grow:"Our best-seller, explained in 15 seconds."}[a.stage]||"Our best-seller, explained in 15 seconds.";
+  const ideas=[
+   ["Behind the scenes",`You've never seen how a ${noun} like ours really works.`,"Film the making, packing or setup in 5 fast clips."],
+   ["Customer reaction",`We asked our customers to describe us in one word.`,"Short clips of real customers, with their OK. Builds trust fast."],
+   ["Problem and fix",`Still dealing with this? Watch till the end.`,`Show the daily problem your ${noun} solves, then the fix.`],
+   ["Founder story",`Why we started this ${noun}${diff?`: ${diff}`:""}.`,"Founder talks to camera for 30 seconds. Faces sell more than logos."],
+   ["Offer or launch",offer,"End with one clear step: DM us, tap the link, or visit."]
+  ];
+  const hooks=[`POV: you just found the ${noun} everyone will talk about.`,`3 reasons people switch to us${diff?`, and number 1 is ${diff}`:""}.`,`Don't buy another ${noun} until you see this.`,`This is how much we care about ${bt[1].split(",")[0]}.`,`Rate this out of 10, honestly.`,`We tried something no other ${noun} here does.`];
+  const r=$("results");r.classList.add("on");
+  $("rwrap").innerHTML=`
+  <div class="persona"><div><span class="tag">Your marketing plan</span><h3>Growing your ${esc(noun)}</h3><p>Your customers care about ${esc(bt[1])}. ${esc(TONE[a.tone]||TONE.friendly)}</p></div>
+  <div class="racts" style="margin-top:0"><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
+  <h3 class="rh">Who to target</h3>
+  <div class="grid3">${custs.map(c=>`<div class="box"><h4>${esc(c[0])}</h4><p>Cares about: ${esc(c[1])}.<br>Find them on: ${esc(c[2])}.</p></div>`).join("")}</div>
+  <h3 class="rh">5 post and ad ideas</h3>
+  <p class="lead" style="margin:0">Starting on ${esc((PLATS[a.platform]||PLATS.reels).name)}. ${esc(PLAT[a.platform]||PLAT.reels)}</p>
+  <div class="ideas">${ideas.map((d,i)=>`<div class="idea"><div class="n">${i+1}</div><div><h4>${esc(d[0])}</h4><div class="hook"><b>Hook:</b> “${esc(d[1])}”</div><p>${esc(d[2])}</p><button class="btn ghost mini" aria-pressed="false" data-say="${esc(`${d[0]}. ${d[1]} ${d[2]}`)}">Read aloud</button></div></div>`).join("")}</div>
+  <h3 class="rh">Ad hooks to test</h3>
+  <ol class="hooklist">${hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ol>
+  <h3 class="rh">Your Meta ad setup</h3>
+  <div class="ad"><h4>First campaign</h4><dl>
+   <dt>Objective</dt><dd>${esc(OBJ[a.goal]||OBJ.aware)}</dd>
+   <dt>Audience</dt><dd>${esc(custs.map(c=>c[0]).join(" and "))}, interested in ${esc(bt[2])}</dd>
+   <dt>Location</dt><dd>${esc(REACH[a.reach]||REACH.india)}</dd>
+   <dt>Placement</dt><dd>Reels and Stories first, they're cheapest to test</dd>
+   <dt>Budget</dt><dd>${esc(BUD[a.budget]||BUD.s)}</dd>
+   <dt>Check</dt><dd>Pause an ad that has spent about 3 times your target cost with no results</dd>
+  </dl></div>
+  <h3 class="rh">More to brainstorm</h3>
+  <div class="grid3">
+   <div class="box"><h4>Local creators</h4><p>Send your ${esc(noun)} to 3 small creators in your area for honest reviews.</p></div>
+   <div class="box"><h4>Refer a friend</h4><p>Give both people a small reward. Word of mouth is the cheapest ad.</p></div>
+   <div class="box"><h4>Hire small creators</h4><p>Post a paid gig on Sealura's brand deal board and get matched with creators whose niche fits. Coming soon.</p></div>
+   <div class="box"><h4>Festival tie-in</h4><p>Plan one post and one offer for the next festival season, 3 weeks ahead.</p></div>
+  </div>
+`;
+  $("retake").onclick=()=>{S=fresh();r.classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};$("editans").onclick=editAns;
+}
+
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12}):null;
+document.querySelectorAll('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
+function referInit(){
+  let code="";try{code=localStorage.getItem("idiora-ref")||""}catch(e){}
+  if(!code){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";code=[...Array(6)].map(()=>A[Math.floor(Math.random()*A.length)]).join("");try{localStorage.setItem("idiora-ref",code)}catch(e){}}
+  const base=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)?location.origin+location.pathname:"";
+  const link=base?base+"?ref="+code:"";
+  const msg=`I found my content niche on Sealura. Use my code ${code} and we both get 30% off when you join a plan.${link?" "+link:""}`;
+  $("rcode").textContent=code;
+  $("rwa").href="https://wa.me/?text="+encodeURIComponent(msg);
+  const say=t=>{$("rmsg").textContent=t};
+  const cp=t=>{if(!navigator.clipboard){say("Couldn't copy here. Note your code instead.");return}navigator.clipboard.writeText(t).then(()=>say("Copied.")).catch(()=>say("Couldn't copy here. Note your code instead."))};
+  $("rcopy").onclick=()=>link?cp(link):say("Your link appears once Sealura is live. Share your code for now.");
+  $("rig").onclick=()=>cp(msg);
+}
+try{referInit()}catch(e){}
+const sayReset=b=>{b.setAttribute("aria-pressed","false");b.textContent="Read aloud"};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(!b)return;const s=window.speechSynthesis;
+  if(!s||!window.SpeechSynthesisUtterance){b.textContent="Voice isn't available here";return}
+  const was=b.getAttribute("aria-pressed")==="true";s.cancel();document.querySelectorAll('[data-say][aria-pressed="true"]').forEach(sayReset);if(was)return;
+  const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang="en-IN";u.onend=u.onerror=()=>sayReset(b);
+  b.setAttribute("aria-pressed","true");b.textContent="Stop";s.speak(u)});
+/* ---------- founder mode ---------- */
+function drawFounder(){
+  const a=S.a,bt=BT[a.btype]||BT.d2c,noun=bt[0],p=PERSONAS[personaKey(a)];
+  const sn=(a.sname||"").trim()||"my startup",what=(a.what||"").trim();
+  const cust=(a.cust&&a.cust.length?a.cust:["yp"]).map(k=>CUST[k]);
+  const keys=twistKeys(a).filter(k=>tw(k).t),A=tw(keys[0]||"energy:ambi");
+  const self=A.self||"a solo founder",tag=A.tag.toLowerCase(),aud=cust[0][0].toLowerCase();
+  const pk=a.platform||"reels",P=PLATS[pk]||PLATS.reels;
+  const offer={idea:"We're building it now. Want first access?",new:"Our first users get something special.",grow:"Here's why people keep coming back."}[a.stage]||"Want to try it?";
+  const PER=[
+   ["Why I'm building "+sn,`I'm ${self}, and I'm building ${sn} on my own.`,["Say what made you start, in one honest line.","Show one small, real moment from building it.","Ask: should I share the whole journey?"]],
+   ["Founder diary",`Building ${sn} solo. This week, the honest version.`,["One win from this week.","One thing that went wrong, and what you learned.","Ask what they'd do in your place."]],
+   ["A day in my founder life",`What a ${tag} founder's day really looks like.`,["Morning: the quiet work nobody sees.","Afternoon: talking to a customer or fixing a problem.","Night: one thought before sleep. Ask if they relate."]],
+   ["The mistake I made",`The ${noun} mistake I made so you don't have to.`,["Say the mistake plainly.","Show what you changed.","Ask: have you made this mistake too?"]]
+  ];
+  const STA=[
+   ["The problem we solve",what?`This is why I built ${sn}: ${what}.`:`This is the everyday problem ${sn} fixes.`,["Show the problem in 3 seconds.","Show how "+sn+" fixes it.","End with one clear step: follow, DM or tap the link."]],
+   ["Who it's for",`If you're one of the ${aud}, ${sn} was made for you.`,["Name the people it's for and what they care about.","Show one feature that matters to them.","Ask them to tag someone who needs it."]],
+   ["First users",`We asked our first users one question.`,["Show 2 or 3 real reactions, with their OK.","Add what you changed because of them.",offer]],
+   ["Offer or launch",offer,["Show the product in 10 seconds.","Say who it's for and what it costs, if you're ready.","Say exactly what to do next."]]
+  ];
+  const o=S.foff||0,per=[0,1,2].map(i=>PER[(o+i)%PER.length]),sta=[0,1].map(i=>STA[(o+i)%STA.length]);
+  const week=[["Mon","Personal",per[0]],["Tue","Startup",sta[0]],["Wed","Personal",per[1]],["Thu","Startup",sta[1]],["Sat","Personal",per[2]]];
+  const tags=[slug(sn),slug(noun),"#founder","#buildinpublic"].join(" ");
+  const obj={idea:"Leads, to collect waitlist sign-ups",new:"Traffic to your page or app",grow:"Sales"}[a.stage]||"Traffic";
+  const r=$("results");r.classList.add("on");
+  $("rwrap").innerHTML=`
+  <div class="persona"><div><span class="tag">Founder mode</span><h3>${esc(p[0])}, building ${esc(sn)}</h3><p>${esc(what||"Your startup profile is saved. Every post below mixes your personality with your startup.")}</p></div>
+  <div class="racts" style="margin-top:0"><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
+  <h3 class="rh">Your week: 3 personal, 2 startup</h3>
+  <p class="lead" style="margin:0">Personal posts build trust in you. Startup posts turn that trust into users. Written for ${esc(P.name)}. ${esc(PLAT[pk]||"")}</p>
+  <div class="ideas">${week.map((w,i)=>`<div class="idea"><div><span class="tag">${esc(w[0])} · ${esc(w[1])}</span><h4 style="margin-top:10px">${esc(w[2][0])}</h4>
+   <div class="hook"><b>Hook</b>“${esc(w[2][1])}”</div>
+   <ul class="script">${w[2][2].map((x,j)=>`<li><b>${esc(P.lab[j])}</b><span>${esc(x)}</span></li>`).join("")}</ul>
+   <div class="cap"><b>Caption:</b> ${esc(w[2][1])} ${esc(tags)}</div><button class="btn ghost mini" aria-pressed="false" data-say="${esc(`${w[2][0]}. ${w[2][1]} ${w[2][2].join(" ")}`)}">Read aloud</button></div></div>`).join("")}</div>
+  <div class="racts"><button class="btn red" id="fnext">Plan another week</button></div>
+  <h3 class="rh">Hooks that mix you and ${esc(sn)}</h3>
+  <ol class="hooklist">${[`I quit waiting and started ${sn}. Day 1.`,`I'm ${self}. Here's how I'm marketing ${sn} alone.`,`Nobody tells solo founders this.`,`One person, one ${noun}, zero team. Here's my week.`,`Rate my startup idea out of 10, honestly.`,`If you're one of the ${aud}, stop scrolling.`].map(h=>`<li>${esc(h)}</li>`).join("")}</ol>
+  <h3 class="rh">Your first ad</h3>
+  <div class="ad"><h4>Boost your best startup post</h4><dl>
+   <dt>Objective</dt><dd>${esc(obj)}</dd>
+   <dt>Audience</dt><dd>${esc(cust.map(c=>c[0]).join(" and "))}, interested in ${esc(bt[2])}</dd>
+   <dt>Location</dt><dd>${esc(REACH[a.reach]||REACH.india)}</dd>
+   <dt>Budget</dt><dd>${esc(BUD.s)}</dd>
+   <dt>Tip</dt><dd>Use your own face and voice in the ad. It makes a new brand feel human. ${esc(TONE[a.tone]||"")}</dd>
+  </dl></div>
+`;
+  $("retake").onclick=()=>{S=fresh();r.classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};$("editans").onclick=editAns;
+  $("fnext").onclick=()=>{S.foff=(S.foff||0)+1;drawFounder();save()};
+}
+function start(d){
+  if(d&&d.a&&d.mode!==undefined){S=Object.assign(fresh(),d)}
+  else{try{applySaved(JSON.parse(localStorage.getItem(LSK)))}catch(e){}}
+  if(!S.track||!Array.isArray(S.track.log))S.track=loadTrack();
+  if(!S.streak||!S.streak.days)S.streak=loadStreak();
+  drawQ();if(S.done){drawR();setTimeout(()=>{try{$("results").scrollIntoView()}catch(e){}},60)}
+  /* answers are saved in this browser (localStorage) */
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
