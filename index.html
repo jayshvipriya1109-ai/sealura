@@ -422,12 +422,12 @@ const TW={
 };
 const tw=key=>{const [c,v]=key.split(":");return TW[c]&&TW[c][v]};
 const PERSONAS={
- quietCurator:["The Quiet Curator","You notice details others miss and you'd rather let your work speak. Faceless, aesthetic content suits you, and calm creators build very loyal followers."],
- calmExplainer:["The Calm Explainer","You think before you speak, which makes you great at clear, useful videos. Your calm style feels trustworthy, so people come back to learn from you."],
- storyteller:["The Relatable Storyteller","You can be loud or quiet depending on the room, and that makes you relatable. Real stories from your life will be your strongest content."],
- sparkHost:["The Spark Host","You bring energy into every room. Fast, chatty videos and talking to people on camera come naturally to you."],
- boldVoice:["The Bold Opinion","You say what others only think. Hot takes, honest reviews and straight-to-camera opinions are where you shine."],
- voiceBehind:["The Voice Behind the Scenes","You love people and ideas, but not the camera on your face. Voiceovers and behind-the-scenes clips let your personality shine without it."]
+ quietCurator:["The Enigma","An enigma is a mystery people can't stop wondering about. You notice details others miss and you'd rather let your work speak. Faceless, aesthetic content suits you, and calm creators build very loyal followers."],
+ calmExplainer:["The Oracle","In Greek myths, people travelled to the Oracle for wise answers. You think before you speak, which makes you great at clear, useful videos. Your calm style feels trustworthy, so people come back to learn from you."],
+ storyteller:["The Bard","Bard is the old word for a storyteller, and Shakespeare was called the Bard. You can be loud or quiet depending on the room, and that makes you relatable. Real stories from your life will be your strongest content."],
+ sparkHost:["The Catalyst","A catalyst is the spark that makes things happen faster. You bring energy into every room. Fast, chatty videos and talking to people on camera come naturally to you."],
+ boldVoice:["The Maverick","A maverick is someone who refuses to follow the herd. You say what others only think. Hot takes, honest reviews and straight-to-camera opinions are where you shine."],
+ voiceBehind:["The Phantom","Like the Phantom of the Opera, you're the voice everyone hears but rarely sees. You love people and ideas, but not the camera on your face. Voiceovers and behind-the-scenes clips let your personality shine without it."]
 };
 const SHOOT={
  face:"Talk straight to the camera. Say the hook in the first 2 seconds.",
@@ -620,9 +620,9 @@ function drawR(){
   $("stepbar").innerHTML=`<nav class="stepnav" aria-label="Sealura steps">${[["st1","About you"],["st2","Today's post"],["st3","Your niche"],["st4","Ideas and scripts"],["st5","Captions"],["st6","Creator tools"]].map((x,i)=>`<button data-jump="${x[0]}">${i+1}. ${x[1]}</button>`).join("")}</nav>`;
   $("rwrap").innerHTML=`
   <div class="stephead" id="st1"><b>1</b><div><h3>About you</h3><p>Your creator type and your aura.</p></div></div>
-  <div class="persona"><div><span class="tag">Here's what we think you are</span><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>
+  <div class="persona"><div><span class="tag">Your word, based on your answers</span><h3>${esc(p[0])}</h3>${(()=>{const i=p[1].indexOf(". ");return `<p style="font-style:italic;font-weight:600;margin-bottom:6px">${esc(p[1].slice(0,i+1))}</p><p>${esc(p[1].slice(i+2))}</p>`})()}</div>
   <div class="racts" style="margin-top:0"><button class="btn red" id="notme">${S.pmOpen?"Close":"Not me? Change it"}</button><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
-  ${S.pmOpen?`<div class="box meprof"><h4>Which one sounds more like you?</h4><p>Pick the one that fits. Your ideas and filming tips change to match.</p><div class="pals">${Object.keys(PERSONAS).map(k=>`<button class="pal pmpick" data-pm="${k}" aria-pressed="${personaKey(a)===k}"><b>${esc(PERSONAS[k][0])}</b><p>${esc(PERSONAS[k][1])}</p></button>`).join("")}</div></div>`:""}
+  ${S.pmOpen?`<div class="box meprof"><h4>Which one sounds more like you?</h4><p>Here's what we think you are, but you know yourself best. Pick the word that fits, and your ideas and filming tips change to match.</p><div class="pals">${Object.keys(PERSONAS).map(k=>`<button class="pal pmpick" data-pm="${k}" aria-pressed="${personaKey(a)===k}"><b>${esc(PERSONAS[k][0])}</b><p>${esc(PERSONAS[k][1])}</p></button>`).join("")}</div></div>`:""}
   ${(()=>{const au=auraColors();const pos=["20% 20%","80% 15%","50% 55%","15% 85%","85% 80%","50% 100%"];
    const bg=au.slice(0,6).map((x,i)=>`radial-gradient(circle at ${pos[i]},${x} 0,transparent 55%)`).join(",");
    const x0=nicheInfo(S.niches[0]);
