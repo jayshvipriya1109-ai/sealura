@@ -234,6 +234,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .mechips button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
 .today{margin-bottom:6px}.today textarea{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink);margin-top:12px;resize:vertical}
 .ex{margin:10px 0 0;font-size:14px;color:var(--soft)}
+.tqbox{margin-top:0;margin-bottom:22px}.tqbox textarea{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink);resize:vertical}
 .mepost{white-space:pre-line;margin-top:16px;background:var(--bg);border-radius:16px;padding:18px;font-size:15px;line-height:1.55}
 </style>
 </head>
@@ -485,7 +486,7 @@ function keepTrack(){try{localStorage.setItem("idiora-track",JSON.stringify(S.tr
 const fresh=()=>({mode:null,step:0,a:{},done:false,seed:0,pick:-1,tab:"ideas",off:0,plat:null,track:loadTrack(),streak:loadStreak()});
 let S=fresh();
 const LSK="sealura-state";let DBREF=null,dbT=0,LAST_AT=0;
-function persistable(){const o={};["mode","step","a","done","seed","pick","tab","off","plat","mood","foff","today","todayOn"].forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return o}
+function persistable(){const o={};["mode","step","a","done","seed","pick","tab","off","plat","mood","foff","today","todayOn","tq"].forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return o}
 function save(){window.claude?.hot?.snapshot?.(()=>S);LAST_AT=Date.now();const p={s:persistable(),me:ME,at:LAST_AT};
  try{localStorage.setItem(LSK,JSON.stringify(p))}catch(e){}
  if(DBREF){clearTimeout(dbT);dbT=setTimeout(()=>{DBREF.set({j:JSON.stringify(p),at:p.at}).catch(()=>{})},900)}}
@@ -598,6 +599,17 @@ function drawR(){
   $("rwrap").innerHTML=`
   <div class="persona"><div><span class="tag">Your creator type</span><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>
   <div class="racts" style="margin-top:0"><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
+  ${(()=>{const q=S.tq||{},tp=q.done?tqPost(q):null;
+   return `<div class="box meprof tqbox"><h4>What should I post today?</h4>
+   <p>Answer 3 quick questions about your day. Sealura gives you one post, with the first line already written.</p>
+   <label for="tqwhat">1. What's one thing that happened today?</label><textarea id="tqwhat" maxlength="200" rows="2" placeholder="For example: my first client call went badly, or I finally fixed my sleep">${esc(q.what||"")}</textarea>
+   <label>2. How did it make you feel?</label><div class="mechips">${TQ_FEEL.map(([k,t])=>`<button data-tqfeel="${k}" aria-pressed="${q.feel===k}">${esc(t)}</button>`).join("")}</div>
+   <label>3. What do you want people to get from it?</label><div class="mechips">${TQ_AIM.map(([k,t])=>`<button data-tqaim="${k}" aria-pressed="${q.aim===k}">${esc(t)}</button>`).join("")}</div>
+   <div class="racts" style="margin-top:16px"><button class="btn red" id="tqgo">Write today's post</button>${tp?`<button class="btn ghost" id="tqnew">New day</button>`:""}<span id="tqmsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
+   ${tp?`<div class="mepost"><b>Your first line</b>\n${esc(tp.first)}</div>
+   <div class="mepost"><b>As a reel or short</b>\n${tp.video.map((x,i)=>`${i+1}. ${esc(x)}`).join("\n")}</div>
+   <div class="mepost"><b>As a LinkedIn post</b> (fill in the brackets)\n${esc(tp.li)}</div><button class="btn ghost mini" data-tqcopy="li">Copy LinkedIn post</button>
+   <div class="mepost"><b>As an X post</b> (fill in the brackets)\n${esc(tp.x)}</div><button class="btn ghost mini" data-tqcopy="x">Copy X post</button>`:""}</div>`})()}
   ${(()=>{const au=auraColors();const pos=["20% 20%","80% 15%","50% 55%","15% 85%","85% 80%","50% 100%"];
    const bg=au.slice(0,6).map((x,i)=>`radial-gradient(circle at ${pos[i]},${x} 0,transparent 55%)`).join(",");
    const x0=nicheInfo(S.niches[0]);
@@ -627,6 +639,14 @@ function drawR(){
   <p class="lead" style="margin-top:14px;font-size:14px">The crowd meter is our guess from how common each mix is, not a live count.</p>`;
   $("retake").onclick=()=>{S=fresh();r.classList.remove("on");$("studio").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};
   $("editans").onclick=editAns;
+  {const tw=$("tqwhat");if(tw){tw.oninput=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value})};
+   r.querySelectorAll("[data-tqfeel]").forEach(b=>b.onclick=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value,feel:b.dataset.tqfeel});drawR();save()});
+   r.querySelectorAll("[data-tqaim]").forEach(b=>b.onclick=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value,aim:b.dataset.tqaim});drawR();save()});
+   $("tqgo").onclick=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value});if(!(S.tq.what||"").trim()){$("tqmsg").textContent="Write one line about your day first.";return}S.tq.done=true;drawR();save()};
+   const tn=$("tqnew");if(tn)tn.onclick=()=>{S.tq={};drawR();save()};
+   r.querySelectorAll("[data-tqcopy]").forEach(b=>b.onclick=()=>{const tp=tqPost(S.tq||{}),m=$("tqmsg");if(!tp)return;const t=b.dataset.tqcopy==="x"?tp.x:tp.li;
+    if(!navigator.clipboard){m.textContent="Couldn't copy here. Select the text instead.";return}
+    navigator.clipboard.writeText(t).then(()=>m.textContent="Copied.").catch(()=>m.textContent="Couldn't copy here. Select the text instead.")})}}
   $("mefrom").onchange=()=>{ME.from=$("mefrom").value.trim();keepMe();drawR();save()};
   r.querySelectorAll("[data-metopic]").forEach(b=>b.onclick=()=>{const k=b.dataset.metopic,t=ME.topics||[];ME.topics=t.includes(k)?t.filter(x=>x!==k):[...t,k];keepMe();drawR();save()});
   $("mewrite").onclick=()=>{if(ME.shown)ME.k=(ME.k||0)+1;ME.shown=true;keepMe();drawR();save()};
@@ -944,6 +964,23 @@ const TODAY_X=[t=>`Okay, ${t}. Not what I expected at all.\n\n[The one moment th
  t=>`Today: ${t}.\n\nThe part nobody sees: [one honest line].`,
  t=>`Need your help. ${cap(t)}.\n\n[Option A] or [option B]? Be honest.`];
 function todayX(t,i){t=(t||"").trim().replace(/[.!?]+$/,"");if(!t)return "";const l=t.charAt(0).toLowerCase()+t.slice(1);return TODAY_X[i%TODAY_X.length](l)}
+const TQ_FEEL=[["happy","Happy"],["proud","Proud"],["surprised","Surprised"],["annoyed","Annoyed"],["tired","Tired"],["confused","Confused"]];
+const TQ_AIM=[["laugh","A laugh"],["tip","A useful tip"],["opinion","My honest opinion"],["question","A question for them"]];
+function tqPost(q){
+  let w=(q.what||"").trim().replace(/[.!?]+$/,"");if(!w)return null;
+  if(!/^I\b/.test(w))w=w.charAt(0).toLowerCase()+w.slice(1);
+  const W=w.charAt(0).toUpperCase()+w.slice(1);
+  const first={happy:`Small win today. ${W}.`,proud:`Quietly proud of this one. ${W}.`,surprised:`${W}. I did not see that coming.`,
+   annoyed:`${W}. And I'm still thinking about it.`,tired:`Long day. ${W}. Here's the honest version.`,confused:`${W}. And honestly, I'm still figuring it out.`}[q.feel]||`${W}. Let me tell you about it.`;
+  const A={laugh:{mid:"[The funniest or most awkward bit, exactly as it happened.]",close:"Tell me this isn't just me.",beat:"Say the funniest or most awkward bit exactly as it happened."},
+   tip:{mid:"[The one thing you'd tell anyone in the same spot.]",close:"Save this for the day you need it.",beat:"Share the one thing you'd tell someone in the same spot."},
+   opinion:{mid:"[What you honestly think about it, and why.]",close:"Agree or disagree?",beat:"Say what you honestly think about it, and why."},
+   question:{mid:"[Option 1] or [option 2]? I'm still deciding.",close:"What would you have done?",beat:"Say the two ways you could go, and which way you're leaning."}}[q.aim]||{mid:"[What it meant to you.]",close:"Has this happened to you?",beat:"Say what it meant to you."};
+  return {first,
+   video:["Say the first line straight to the camera, or as text on screen.","Set the scene in one line: where you were, what you expected.",A.beat,`End with: "${A.close}"`],
+   li:`${first}\n\n[What happened, in 2 or 3 short lines, like you'd tell a friend.]\n\n${A.mid}\n\n${A.close}`,
+   x:`${first}\n\n${A.mid}\n\n${A.close}`};
+}
 const TOPIC_PTS={
  music:["Post the 15 seconds that shows your skill, not the whole song.","A cover with your own twist travels further than a perfect copy.","Show the practice, not just the performance. People follow progress.","Use the same intro sound every time so people recognise you.","Reply to comments with a short clip. It doubles your content for free."],
  makeup:["Show the before for 2 seconds. That's what makes people stay.","One product, three ways beats ten products once.","Say the price on screen. People save budget looks.","Film near a window. Natural light does more than any ring light.","Tell people what didn't work too. Honest reviews build trust fast."],
