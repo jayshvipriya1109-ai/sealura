@@ -239,8 +239,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .cmc button{display:inline-flex;align-items:center;gap:6px}.cmc button i{width:14px;height:14px;border-radius:50%;border:1px solid #0003;display:inline-block}
 #fbbox{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;justify-content:center}.fbin{background:var(--card);border:1.5px solid #3a3542;border-radius:20px;padding:18px;max-width:520px;width:100%;box-shadow:0 10px 40px #0008}.fbin h4{margin:0 0 10px}.fbin label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}.fbin textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
 .captx{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink);margin-top:14px}.capgrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.capchip{font:inherit;font-size:16px;font-weight:700;padding:12px 18px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
-.stepnav{position:sticky;top:0;z-index:30;display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 0 8px;background:var(--bg);scrollbar-width:none}.stepnav::-webkit-scrollbar{display:none}
-.stepnav button{font:inherit;font-size:14px;font-weight:700;white-space:nowrap;padding:9px 14px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
+#stepbar{position:sticky;top:68px;z-index:30;padding-top:0;padding-bottom:0}#stepbar:empty{display:none}.stepnav{z-index:30;display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 0 8px;background:var(--bg);scrollbar-width:none}.stepnav::-webkit-scrollbar{display:none}
+.stepnav button{flex:none;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;padding:9px 14px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
 .stephead{display:flex;gap:14px;align-items:center;margin:44px 0 16px;scroll-margin-top:70px}.stephead:first-of-type{margin-top:8px}.stephead>b{width:38px;height:38px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:900;flex:none}.stephead h3{margin:0;font-size:24px}.stephead p{margin:2px 0 0;color:var(--soft);font-size:14px}
 .tabgroup>small{display:block;font-weight:800;color:var(--soft);margin:16px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .mepost{white-space:pre-line;margin-top:16px;background:var(--bg);border-radius:16px;padding:18px;font-size:15px;line-height:1.55}
@@ -263,7 +263,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
     <div>
       <span class="pill"><i><b></b><b></b><b></b></i>For creators and brands</span>
       <h1>Find a niche that's <em>only yours.</em></h1>
-      <p>Thousands already do plain makeup, lip sync and music. Tell us your personality, your style and your little quirks. We'll mix them into niches nobody else has, then write your hooks, scripts and captions.</p>
+      <p>Thousands already do plain makeup, lip sync and music. Tell us your personality, your life and your little quirks. We'll mix them into niches nobody else has, then write your hooks, scripts and captions.</p>
       <div class="row">
         <a class="btn red" href="#quiz">Find my niche, free</a>
         <a class="btn ghost" href="#how">How it works</a>
@@ -287,6 +287,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
     <div class="qcard" id="qcard"></div>
   </div>
 </section>
+
+<div id="stepbar" class="wrap"></div>
 
 <section id="results">
   <div class="wrap" id="rwrap"></div>
@@ -504,7 +506,7 @@ function save(){window.claude?.hot?.snapshot?.(()=>S);LAST_AT=Date.now();const p
  try{localStorage.setItem(LSK,JSON.stringify(p))}catch(e){}
  if(DBREF){clearTimeout(dbT);dbT=setTimeout(()=>{DBREF.set({j:JSON.stringify(p),at:p.at}).catch(()=>{})},900)}}
 function applySaved(p){if(!p||!p.s||!p.s.a)return false;S=Object.assign(fresh(),p.s);if(p.me&&Array.isArray(p.me.topics))ME=Object.assign({},ME_DEFAULT,p.me);LAST_AT=p.at||0;return true}
-function editAns(){S.done=false;S.step=0;$("results").classList.remove("on");$("studio").classList.remove("on");$("tools").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()}
+function editAns(){S.done=false;S.step=0;$("stepbar").innerHTML="";$("results").classList.remove("on");$("studio").classList.remove("on");$("tools").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()}
 const MOOD={quietCurator:["#9d8cff","#c9bdff","#2e2550"],calmExplainer:["#3fbfcf","#93e6e4","#173c44"],storyteller:["#ff6fd8","#ffb3e6","#4a1f3d"],sparkHost:["#ff5c7a","#ff8fb1","#5a2236"],voiceBehind:["#3ecf8e","#a6f0c6","#163f2c"],biz:["#4d8bff","#9cc0ff","#1c2c55"]};
 const AURA=["#ff5c7a","#ff8fb1","#9d8cff","#3fbfcf","#3ecf8e","#ffd23f","#4d8bff","#c86bfa","#ff6fd8","#7ae582","#5ee7ff","#b8a6ff"];
 function auraColors(){if(!S.mode)return [];const out=[];QS().forEach((q,qi)=>{if(!q||q.text||!q.o)return;const v=S.a[q.id];const ks=Array.isArray(v)?v:v?[v]:[];
@@ -556,6 +558,8 @@ function drawQ(){
 
 /* ---------- personal results ---------- */
 function personaKey(a){
+  if(a.vibe==="bubbly"||a.vibe==="bold")return a.camera==="no"?"voiceBehind":"sparkHost";
+  if(a.vibe==="shy")return a.camera==="love"?"calmExplainer":"quietCurator";
   if(a.energy==="intro")return a.camera==="no"?"quietCurator":"calmExplainer";
   if(a.energy==="extro")return a.camera==="no"?"voiceBehind":"sparkHost";
   return a.camera==="no"?"quietCurator":"storyteller";
@@ -602,14 +606,14 @@ function nicheInfo(c){
   return {N,n,A,B,title,score,label};
 }
 function drawR(){
-  paint();$("studio").classList.remove("on");$("tools").classList.remove("on");
+  paint();$("studio").classList.remove("on");$("tools").classList.remove("on");$("stepbar").innerHTML="";
   if(S.mode==="biz")return drawBiz();
   if(S.mode==="founder")return drawFounder();
   const a=S.a,p=PERSONAS[personaKey(a)];
   S.niches=makeNiches(a,S.seed);
   const r=$("results");r.classList.add("on");
+  $("stepbar").innerHTML=`<nav class="stepnav" aria-label="Sealura steps">${[["st1","About you"],["st2","Today's post"],["st3","Your niche"],["st4","Ideas and scripts"],["st5","Captions"],["st6","Creator tools"]].map((x,i)=>`<button data-jump="${x[0]}">${i+1}. ${x[1]}</button>`).join("")}</nav>`;
   $("rwrap").innerHTML=`
-  <nav class="stepnav" aria-label="Sealura steps">${[["st1","About you"],["st2","Today's post"],["st3","Your niche"],["st4","Ideas and scripts"],["st5","Captions"],["st6","Creator tools"]].map((x,i)=>`<button data-jump="${x[0]}">${i+1}. ${x[1]}</button>`).join("")}</nav>
   <div class="stephead" id="st1"><b>1</b><div><h3>About you</h3><p>Your creator type and your aura.</p></div></div>
   <div class="persona"><div><span class="tag">Your creator type</span><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>
   <div class="racts" style="margin-top:0"><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
@@ -659,10 +663,10 @@ function drawR(){
   ${wantsPals()?`<div class="box meprof" id="cmbox">${cmHtml()}</div><div class="box meprof"><h4>Or pick a whole palette</h4><p>For your outfits, makeup looks and even your thumbnails. Stick to one palette for a few weeks and people start to recognise your posts.</p>
    <div class="pals">${palsFor().map(k=>{const [n,cs,tip]=PALS[k];return `<div class="pal"><div class="sw">${cs.map(x=>`<i style="background:${x}" title="${x}"></i>`).join("")}</div><b>${esc(n)}</b><p>${esc(tip)}</p><small>${cs.join("  ")}</small></div>`}).join("")}</div></div>`:""}
 `;
-  $("retake").onclick=()=>{S=fresh();r.classList.remove("on");$("studio").classList.remove("on");tl.classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};
+  $("retake").onclick=()=>{S=fresh();r.classList.remove("on");$("studio").classList.remove("on");tl.classList.remove("on");$("stepbar").innerHTML="";drawQ();save();$("quiz").scrollIntoView()};
   $("editans").onclick=editAns;
   ftWire();
-  r.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{const j=b.dataset.jump;
+  $("stepbar").querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{const j=b.dataset.jump;
     if((j==="st4"||j==="st5")&&S.pick<0){$("st3").scrollIntoView({behavior:"smooth"});return}
     if(j==="st4"||j==="st5"){S.tab=j==="st5"?"captions":"ideas";drawStudio();save();$("st4").scrollIntoView({behavior:"smooth"});return}
     const el=$(j);if(el)el.scrollIntoView({behavior:"smooth"})});
@@ -1229,7 +1233,7 @@ function drawStudio(){
       <ul class="script">${d.s.map((x,j)=>`<li><b>${esc(P.lab[j])}</b><span>${esc(x)}</span></li>`).join("")}</ul>
       <p style="margin-top:8px">${esc(P.fmt)} ${esc(P.tip||SHOOT[c.st])}${c.sig&&pk!=="linkedin"?` Put ${esc(c.sig)} in the first frame so people know it's you.`:""}</p>
       <div class="cap" style="white-space:pre-line"><b>${pk==="youtube"?"Title and description":pk==="linkedin"?"Post text":pk==="x"?"Thread":"Caption"}:</b> ${esc(caption(c,d,pk))}</div>
-      <p class="ex"><b>Short captions:</b> ${genzCaps(capKw(d.t,c),a.vibe,3).map(esc).join("  ·  ")}</p>
+      <p class="ex"><b>Short captions:</b> ${genzCaps(capKw("",c),a.vibe,3).map(esc).join("  ·  ")}</p>
       <button class="btn ghost mini" data-copy="${S.off+i}">Copy script and caption</button> ${pk==="linkedin"?`<button class="btn red mini" data-post="${S.off+i}">${S.post===S.off+i?"Hide my post":"Write my post"}</button>`:""} <button class="btn ghost mini" aria-pressed="false" data-say="${esc(`${d.t}. ${d.h} ${d.s.join(" ")}`)}">Read aloud</button>
       ${pk==="linkedin"&&S.post===S.off+i?`<div class="cap" style="white-space:pre-line;margin-top:14px"><b>Your LinkedIn post, ready to paste</b>
 ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S.off+i}">Copy post</button>`:""}</div></div>`).join("")}</div>
