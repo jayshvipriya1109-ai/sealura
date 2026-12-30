@@ -614,6 +614,7 @@ function drawR(){
    <div class="mepost"><b>As an X post</b> (fill in the brackets)\n${esc(tp.x)}</div><button class="btn ghost mini" data-tqcopy="x">Copy X post</button>`:""}</div>`})()}
   ${wantsPals()?`<div class="box meprof" id="cmbox">${cmHtml()}</div><div class="box meprof"><h4>Or pick a whole palette</h4><p>For your outfits, makeup looks and even your thumbnails. Stick to one palette for a few weeks and people start to recognise your posts.</p>
    <div class="pals">${palsFor().map(k=>{const [n,cs,tip]=PALS[k];return `<div class="pal"><div class="sw">${cs.map(x=>`<i style="background:${x}" title="${x}"></i>`).join("")}</div><b>${esc(n)}</b><p>${esc(tip)}</p><small>${cs.join("  ")}</small></div>`}).join("")}</div></div>`:""}
+  ${ftHtml()}
   ${(()=>{const au=auraColors();const pos=["20% 20%","80% 15%","50% 55%","15% 85%","85% 80%","50% 100%"];
    const bg=au.slice(0,6).map((x,i)=>`radial-gradient(circle at ${pos[i]},${x} 0,transparent 55%)`).join(",");
    const x0=nicheInfo(S.niches[0]);
@@ -643,6 +644,7 @@ function drawR(){
   <p class="lead" style="margin-top:14px;font-size:14px">The crowd meter is our guess from how common each mix is, not a live count.</p>`;
   $("retake").onclick=()=>{S=fresh();r.classList.remove("on");$("studio").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};
   $("editans").onclick=editAns;
+  ftWire();
   r.querySelectorAll("[data-cmc]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{f:b.dataset.cmc,s:null});drawR();save()});
   r.querySelectorAll("[data-cms]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{s:b.dataset.cms});drawR();save()});
   r.querySelectorAll("[data-cmp]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{p:b.dataset.cmp});drawR();save()});
@@ -1080,6 +1082,43 @@ function fbMaybe(){const f=fbState();if(f.shown||f.uses!==2||!S.done)return;if(!
        window.claude.use("db").then(db=>db.doc(DBPRE+"/fb"+Date.now()).set({stars,text:t.slice(0,400),at:Date.now()})).then(done).catch(()=>{m.textContent="That didn't send. Please try again."})}
      else if(FB_URL){fetch(FB_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({stars:String(stars),text:t.slice(0,400)})}).then(done).catch(()=>{m.textContent="That didn't send. Please try again."})}};
   };draw()}
+let FT=null;
+function ftLum([r,g,b]){const f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+function ftCR(a,b){const A=ftLum(a),B=ftLum(b);return (Math.max(A,B)+.05)/(Math.min(A,B)+.05)}
+function ftHsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,s,l]}
+function ftRgb(h,s,l){const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return [f(0),f(8),f(4)].map(v=>Math.round(v*255))}
+const ftHex=c=>"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+function ftFromPixels(d,w,h){const n=w*h,bins={},L=new Array(n);let sr=0,sg=0,sb=0,edge=0,ec=0;
+  for(let i=0;i<n;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];sr+=r;sg+=g;sb+=b;L[i]=ftLum([r,g,b]);const k=(r>>5)<<6|(g>>5)<<3|(b>>5);const o=bins[k]||(bins[k]={n:0,r:0,g:0,b:0});o.n++;o.r+=r;o.g+=g;o.b+=b}
+  for(let y=0;y<h;y++)for(let x=0;x<w-1;x++){edge+=Math.abs(L[y*w+x]-L[y*w+x+1]);ec++}
+  const avg=[sr/n,sg/n,sb/n].map(Math.round),mean=L.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(L.reduce((a,b)=>a+(b-mean)**2,0)/n),ed=edge/ec;
+  const dom=Object.values(bins).sort((a,b)=>b.n-a.n).slice(0,4).map(o=>[o.r/o.n,o.g/o.n,o.b/o.n].map(Math.round));
+  const dark=ftLum(avg)<.18,busy=sd>.2||ed>.07;
+  const worst=c=>busy?ftCR(c,avg):Math.min(ftCR(c,avg),...dom.slice(0,3).map(x=>ftCR(c,x))),need=busy?3:4.5;
+  const tune=(h,s)=>{let best=null,bc=0;for(let i=0;i<=(busy?12:20);i++){const l=dark?.6+i*.02:.4-i*.02;const c=ftRgb(h,s,l),w=worst(c);if(w>=need)return c;if(w>bc){bc=w;best=c}}return best};
+  const plain=ftCR([255,255,255],avg)>=ftCR([17,17,17],avg)?[255,255,255]:[17,17,17];
+  const dh=ftHsl(dom[0]);const pop=tune((dh[0]+180)%360,.8);const tint=tune(dh[0],Math.max(.35,Math.min(.6,dh[1])));
+  const sug=[["Clean and easy to read",plain],["Pop colour",pop],["Matches your scene",tint]].map(([n,c])=>({n,hex:ftHex(c),c,cr:worst(c)}));
+  return {avg,dom,dark,busy,sd,ed,sug}}
+
+function ftNote(a){const best=Math.max(...a.sug.map(s=>s.cr));
+  if(a.busy)return "Your background is busy, so text can get lost. Add a thin outline or a soft shadow (the previews have one), or put the text on a see-through dark or light box.";
+  if(best<4.5)return "Your background has light and dark parts, so no single colour is safe everywhere. Put the text on a soft box, or move it to the calmest part of the photo.";
+  return a.dark?"Your background is dark, so light text reads best. No outline needed.":"Your background is light, so dark or deep colours read best. No outline needed.";}
+function ftScore(cr,busy){if(busy)return cr>=3?"Easy to read with the outline":"Readable only with the outline or a box";return cr>=7?"Very easy to read":cr>=4.5?"Easy to read":cr>=3?"Okay for big text only":"Hard to read here"}
+function ftHtml(){return `<div class="box meprof" id="ftbox"><h4>Font colour from your background</h4>
+  <p>Add a photo or screenshot of your video background. Sealura picks text colours that stand out on it. Your photo stays on your device. Nothing is uploaded.</p>
+  <label class="btn red" style="display:inline-flex;cursor:pointer;margin-top:12px">Choose a photo<input type="file" id="ftfile" accept="image/*" style="display:none"></label><span id="ftmsg" aria-live="polite" style="margin-left:12px;font-weight:700"></span>
+  ${FT&&FT.a?`<p class="ex"><b>Main colours in your photo:</b></p><div class="pal" style="padding:10px;margin-top:6px"><div class="sw" style="height:28px;margin:0">${FT.a.dom.map(c=>`<i style="background:${ftHex(c)}"></i>`).join("")}</div></div>
+  <div class="pals">${FT.a.sug.map((s,i)=>`<div class="pal"><canvas id="ftc${i}" width="480" height="270" style="width:100%;border-radius:12px;display:block;margin-bottom:10px"></canvas><b>${esc(s.n)}</b><p><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${s.hex};vertical-align:middle;border:1px solid #0004"></span> ${s.hex}. ${esc(ftScore(s.cr,FT.a.busy))}.</p></div>`).join("")}</div>
+  <p class="ex"><b>Tip:</b> ${esc(ftNote(FT.a))}</p>`:""}</div>`}
+function ftPaint(){if(!FT||!FT.bmp||!FT.a)return;FT.a.sug.forEach((s,i)=>{const cv=document.getElementById("ftc"+i);if(!cv||!cv.getContext)return;const x=cv.getContext("2d"),W=cv.width,H=cv.height,b=FT.bmp,sc=Math.max(W/b.width,H/b.height),w=b.width*sc,h=b.height*sc;
+  x.drawImage(b,(W-w)/2,(H-h)/2,w,h);x.font="800 42px system-ui, sans-serif";x.textAlign="center";x.textBaseline="middle";
+  const shade=ftLum(s.c)>.5?"rgba(0,0,0,.65)":"rgba(255,255,255,.7)";if(FT.a.busy){x.lineWidth=5;x.strokeStyle=shade;x.lineJoin="round";x.shadowColor=shade;x.shadowBlur=10;x.strokeText("Your text here",W/2,H/2)}
+  x.shadowBlur=0;x.fillStyle=s.hex;x.fillText("Your text here",W/2,H/2)})}
+function ftWire(){const f=document.getElementById("ftfile");if(!f)return;f.onchange=async()=>{const file=f.files&&f.files[0],m=document.getElementById("ftmsg");if(!file)return;
+  m.textContent="Reading your photo...";try{const bmp=await createImageBitmap(file);const c=document.createElement("canvas"),w=64,h=Math.max(16,Math.round(64*bmp.height/bmp.width));c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(bmp,0,0,w,h);
+   FT={bmp,a:ftFromPixels(x.getImageData(0,0,w,h).data,w,h)};const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}}catch(e){m.textContent="Couldn't read that photo. Try a JPG or PNG."}};ftPaint()}
 const TOPIC_PTS={
  music:["Post the 15 seconds that shows your skill, not the whole song.","A cover with your own twist travels further than a perfect copy.","Show the practice, not just the performance. People follow progress.","Use the same intro sound every time so people recognise you.","Reply to comments with a short clip. It doubles your content for free."],
  makeup:["Show the before for 2 seconds. That's what makes people stay.","One product, three ways beats ten products once.","Say the price on screen. People save budget looks.","Film near a window. Natural light does more than any ring light.","Tell people what didn't work too. Honest reviews build trust fast."],
