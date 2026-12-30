@@ -243,6 +243,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .stepnav button{flex:none;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;padding:9px 14px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
 .stephead{display:flex;gap:14px;align-items:center;margin:44px 0 16px;scroll-margin-top:70px}.stephead:first-of-type{margin-top:8px}.stephead>b{width:38px;height:38px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:900;flex:none}.stephead h3{margin:0;font-size:24px}.stephead p{margin:2px 0 0;color:var(--soft);font-size:14px}
 .tabgroup>small{display:block;font-weight:800;color:var(--soft);margin:16px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.pmpick{text-align:left;font:inherit;color:var(--ink);border:1.5px solid #3a3542;cursor:pointer}.pmpick[aria-pressed=true]{border-color:var(--coral)}
 .mepost{white-space:pre-line;margin-top:16px;background:var(--bg);border-radius:16px;padding:18px;font-size:15px;line-height:1.55}
 </style>
 </head>
@@ -425,6 +426,7 @@ const PERSONAS={
  calmExplainer:["The Calm Explainer","You think before you speak, which makes you great at clear, useful videos. Your calm style feels trustworthy, so people come back to learn from you."],
  storyteller:["The Relatable Storyteller","You can be loud or quiet depending on the room, and that makes you relatable. Real stories from your life will be your strongest content."],
  sparkHost:["The Spark Host","You bring energy into every room. Fast, chatty videos and talking to people on camera come naturally to you."],
+ boldVoice:["The Bold Opinion","You say what others only think. Hot takes, honest reviews and straight-to-camera opinions are where you shine."],
  voiceBehind:["The Voice Behind the Scenes","You love people and ideas, but not the camera on your face. Voiceovers and behind-the-scenes clips let your personality shine without it."]
 };
 const SHOOT={
@@ -507,7 +509,7 @@ function save(){window.claude?.hot?.snapshot?.(()=>S);LAST_AT=Date.now();const p
  if(DBREF){clearTimeout(dbT);dbT=setTimeout(()=>{DBREF.set({j:JSON.stringify(p),at:p.at}).catch(()=>{})},900)}}
 function applySaved(p){if(!p||!p.s||!p.s.a)return false;S=Object.assign(fresh(),p.s);if(p.me&&Array.isArray(p.me.topics))ME=Object.assign({},ME_DEFAULT,p.me);LAST_AT=p.at||0;return true}
 function editAns(){S.done=false;S.step=0;$("stepbar").innerHTML="";$("results").classList.remove("on");$("studio").classList.remove("on");$("tools").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()}
-const MOOD={quietCurator:["#9d8cff","#c9bdff","#2e2550"],calmExplainer:["#3fbfcf","#93e6e4","#173c44"],storyteller:["#ff6fd8","#ffb3e6","#4a1f3d"],sparkHost:["#ff5c7a","#ff8fb1","#5a2236"],voiceBehind:["#3ecf8e","#a6f0c6","#163f2c"],biz:["#4d8bff","#9cc0ff","#1c2c55"]};
+const MOOD={boldVoice:["#ff7a59","#ffc2a8","#4a2416"],quietCurator:["#9d8cff","#c9bdff","#2e2550"],calmExplainer:["#3fbfcf","#93e6e4","#173c44"],storyteller:["#ff6fd8","#ffb3e6","#4a1f3d"],sparkHost:["#ff5c7a","#ff8fb1","#5a2236"],voiceBehind:["#3ecf8e","#a6f0c6","#163f2c"],biz:["#4d8bff","#9cc0ff","#1c2c55"]};
 const AURA=["#ff5c7a","#ff8fb1","#9d8cff","#3fbfcf","#3ecf8e","#ffd23f","#4d8bff","#c86bfa","#ff6fd8","#7ae582","#5ee7ff","#b8a6ff"];
 function auraColors(){if(!S.mode)return [];const out=[];QS().forEach((q,qi)=>{if(!q||q.text||!q.o)return;const v=S.a[q.id];const ks=Array.isArray(v)?v:v?[v]:[];
   ks.forEach(k=>{const oi=q.o.findIndex(o=>o[0]===k);if(oi>=0)out.push(AURA[(qi*5+oi*3)%AURA.length])})});return out}
@@ -548,7 +550,7 @@ function drawQ(){
   c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;
     if(q.multi){let arr=S.a[q.id]||[];arr=arr.includes(k)?arr.filter(x=>x!==k):arr.length<q.multi?[...arr,k]:arr;S.a[q.id]=arr;drawQ();}
-    else{S.a[q.id]=k;S.step++;drawQ();}
+    else{S.a[q.id]=k;if(q.id==="vibe"||q.id==="camera")delete S.a.persona;S.step++;drawQ();}
     save();
   });
   const t=$("tx_"+q.id);if(t)t.oninput=()=>{S.a[q.id]=t.value;save()};
@@ -558,7 +560,10 @@ function drawQ(){
 
 /* ---------- personal results ---------- */
 function personaKey(a){
-  if(a.vibe==="bubbly"||a.vibe==="bold")return a.camera==="no"?"voiceBehind":"sparkHost";
+  if(a.persona&&PERSONAS[a.persona])return a.persona;
+  if(a.vibe==="bold")return "boldVoice";
+  if(a.vibe==="bubbly")return a.camera==="no"?"voiceBehind":"sparkHost";
+  if(a.vibe==="calm")return "calmExplainer";
   if(a.vibe==="shy")return a.camera==="love"?"calmExplainer":"quietCurator";
   if(a.energy==="intro")return a.camera==="no"?"quietCurator":"calmExplainer";
   if(a.energy==="extro")return a.camera==="no"?"voiceBehind":"sparkHost";
@@ -615,8 +620,9 @@ function drawR(){
   $("stepbar").innerHTML=`<nav class="stepnav" aria-label="Sealura steps">${[["st1","About you"],["st2","Today's post"],["st3","Your niche"],["st4","Ideas and scripts"],["st5","Captions"],["st6","Creator tools"]].map((x,i)=>`<button data-jump="${x[0]}">${i+1}. ${x[1]}</button>`).join("")}</nav>`;
   $("rwrap").innerHTML=`
   <div class="stephead" id="st1"><b>1</b><div><h3>About you</h3><p>Your creator type and your aura.</p></div></div>
-  <div class="persona"><div><span class="tag">Your creator type</span><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>
-  <div class="racts" style="margin-top:0"><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
+  <div class="persona"><div><span class="tag">Here's what we think you are</span><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>
+  <div class="racts" style="margin-top:0"><button class="btn red" id="notme">${S.pmOpen?"Close":"Not me? Change it"}</button><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
+  ${S.pmOpen?`<div class="box meprof"><h4>Which one sounds more like you?</h4><p>Pick the one that fits. Your ideas and filming tips change to match.</p><div class="pals">${Object.keys(PERSONAS).map(k=>`<button class="pal pmpick" data-pm="${k}" aria-pressed="${personaKey(a)===k}"><b>${esc(PERSONAS[k][0])}</b><p>${esc(PERSONAS[k][1])}</p></button>`).join("")}</div></div>`:""}
   ${(()=>{const au=auraColors();const pos=["20% 20%","80% 15%","50% 55%","15% 85%","85% 80%","50% 100%"];
    const bg=au.slice(0,6).map((x,i)=>`radial-gradient(circle at ${pos[i]},${x} 0,transparent 55%)`).join(",");
    const x0=nicheInfo(S.niches[0]);
@@ -665,6 +671,8 @@ function drawR(){
 `;
   $("retake").onclick=()=>{S=fresh();r.classList.remove("on");$("studio").classList.remove("on");tl.classList.remove("on");$("stepbar").innerHTML="";drawQ();save();$("quiz").scrollIntoView()};
   $("editans").onclick=editAns;
+  $("notme").onclick=()=>{S.pmOpen=!S.pmOpen;drawR()};
+  r.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const k=b.dataset.pm;S.a.persona=k;const v={quietCurator:"shy",calmExplainer:"calm",sparkHost:"bubbly",boldVoice:"bold"}[k];if(v)S.a.vibe=v;if(k==="voiceBehind")S.a.camera="no";S.pmOpen=false;drawR();save();$("st1").scrollIntoView({behavior:"smooth"})});
   ftWire();
   $("stepbar").querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{const j=b.dataset.jump;
     if((j==="st4"||j==="st5")&&S.pick<0){$("st3").scrollIntoView({behavior:"smooth"});return}
