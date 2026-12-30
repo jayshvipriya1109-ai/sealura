@@ -239,7 +239,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .cmc button{display:inline-flex;align-items:center;gap:6px}.cmc button i{width:14px;height:14px;border-radius:50%;border:1px solid #0003;display:inline-block}
 #fbbox{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;justify-content:center}.fbin{background:var(--card);border:1.5px solid #3a3542;border-radius:20px;padding:18px;max-width:520px;width:100%;box-shadow:0 10px 40px #0008}.fbin h4{margin:0 0 10px}.fbin label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}.fbin textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
 .captx{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink);margin-top:14px}.capgrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.capchip{font:inherit;font-size:16px;font-weight:700;padding:12px 18px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
-.qcard input#langname{width:100%;font:inherit;font-size:16px;padding:14px 18px;border-radius:16px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
+.qcard input#nm,.qcard input#langname{width:100%;font:inherit;font-size:16px;padding:14px 18px;border-radius:16px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
 #stepbar{position:sticky;top:68px;z-index:30;padding-top:0;padding-bottom:0}#stepbar:empty{display:none}.stepnav{z-index:30;display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 0 8px;background:var(--bg);scrollbar-width:none}.stepnav::-webkit-scrollbar{display:none}
 .stepnav button{flex:none;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;padding:9px 14px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
 .stephead{display:flex;gap:14px;align-items:center;margin:44px 0 16px;scroll-margin-top:70px}.stephead:first-of-type{margin-top:8px}.stephead>b{width:38px;height:38px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:900;flex:none}.stephead h3{margin:0;font-size:24px}.stephead p{margin:2px 0 0;color:var(--soft);font-size:14px}
@@ -535,14 +535,21 @@ const DROP_ME=["style","sig","voice","age","time"],LOOKS=["style","sig"];
 const QS=()=>S.mode==="biz"?BQ:S.mode==="founder"?FQ.filter(q=>q&&!LOOKS.includes(q.id)):PQ.filter(q=>!DROP_ME.includes(q.id));
 
 /* ---------- quiz ---------- */
+const NMK="sealura-name";
+function myName(){try{return String(localStorage.getItem(NMK)||"").trim().slice(0,30)}catch(e){return ""}}
+function sendName(){const n=myName();if(!n||!SHEET_URL)return;try{if(localStorage.getItem(NMK+"-sent")===n)return;localStorage.setItem(NMK+"-sent",n)}catch(e){}
+  try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"name",name:n})}).catch(()=>{})}catch(e){}}
+function hiName(){const n=myName();return n?`Hi ${cap(n)}! `:""}
 function drawQ(){
   paint();const c=$("qcard");
   if(!S.mode){
-    c.innerHTML=`<div class="qn">First, what brings you here?</div><h3>I want content for...</h3><p class="hint">You can switch any time.</p>
+    const nm=myName();
+    c.innerHTML=`<div class="qn">${nm?`Hi ${esc(cap(nm))}!`:"Hi there!"} What should I call you?</div><input type="text" id="nm" maxlength="30" autocomplete="given-name" value="${esc(nm)}" placeholder="Your first name" aria-label="Your first name"><p class="hint" style="margin:6px 0 18px;font-size:13px">${SHEET_URL?"Your first name is saved on this device and sent to Sealura's maker, so she can see who visited.":"Only saved on this device."}</p><div class="qn">First, what brings you here?</div><h3>I want content for...</h3><p class="hint">You can switch any time.</p>
     <div class="modes"><button class="opt" data-m="me"><strong>Me</strong>I want to start creating and find a niche that's mine.<span>For creators</span></button>
     <button class="opt" data-m="biz"><strong>My business</strong>I want marketing, ads and content for my startup or shop.<span>For brands</span></button>
     <button class="opt" data-m="founder" style="background:var(--p3)"><strong>Both</strong>I'm a founder growing my own name and my startup, on my own.<span>Founder mode</span></button></div>`;
-    c.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.step=0;S.a=S.mode==="biz"?{cust:[]}:S.mode==="founder"?{interests:["business"],sig:[],quirks:[],cust:[]}:{interests:[],sig:[],quirks:[]};drawQ();save()});
+    const ni=$("nm");if(ni)ni.oninput=()=>{try{localStorage.setItem(NMK,ni.value.trim().slice(0,30))}catch(e){}const qn=c.querySelector(".qn");const v=ni.value.trim();if(qn)qn.textContent=(v?`Hi ${cap(v.slice(0,30))}!`:"Hi there!")+" What should I call you?"};
+    c.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{sendName();S.mode=b.dataset.m;S.step=0;S.a=S.mode==="biz"?{cust:[]}:S.mode==="founder"?{interests:["business"],sig:[],quirks:[],cust:[]}:{interests:[],sig:[],quirks:[]};drawQ();save()});
     return;
   }
   const Qs=QS();if(S.step>=Qs.length)S.step=Qs.length-1;
@@ -555,7 +562,7 @@ function drawQ(){
   const ok=q.text||(q.multi?(v||[]).length>0:!!v);
   c.innerHTML=`<div class="bar"><b style="width:${pct}%"></b></div>
   <div class="aura" aria-label="Your aura so far">${auraColors().map(x=>`<i style="background:${x};color:${x}"></i>`).join("")}</div>
-  <div class="qn">Question ${S.step+1} of ${Qs.length}</div>
+  <div class="qn">${S.step===0&&myName()?`${esc(hiName())}`:""}Question ${S.step+1} of ${Qs.length}</div>
   <h3>${esc(q.q)}</h3><p class="hint">${esc(q.hint||"Pick one.")}</p>${body}
   <div class="nav2"><button class="btn ghost" id="back">Back</button>
   <button class="btn red" id="next" ${ok?"":"disabled"}>${S.step===Qs.length-1?(S.mode==="me"?"Show my niches":"Make my plan"):"Next"}</button></div>`;
@@ -634,7 +641,7 @@ function drawR(){
   const r=$("results");r.classList.add("on");
   $("stepbar").innerHTML=`<nav class="stepnav" aria-label="Sealura steps">${[["st1","About you"],["st2","Today's post"],["st3","Your niche"],["st4","Ideas and scripts"],["st5","Captions"],["st6","Creator tools"]].map((x,i)=>`<button data-jump="${x[0]}">${i+1}. ${x[1]}</button>`).join("")}</nav>`;
   $("rwrap").innerHTML=`
-  <div class="stephead" id="st1"><b>1</b><div><h3>About you</h3><p>Your creator type and your aura.</p></div></div>
+  <div class="stephead" id="st1"><b>1</b><div><h3>${myName()?`Hi ${esc(cap(myName()))}! This is you`:"About you"}</h3><p>Your creator type and your aura.</p></div></div>
   <div class="persona"><div><span class="tag">Your word, based on your answers</span><h3>${esc(p[0])}</h3>${(()=>{const i=p[1].indexOf(". ");return `<p style="font-style:italic;font-weight:600;margin-bottom:6px">${esc(p[1].slice(0,i+1))}</p><p>${esc(p[1].slice(i+2))}</p>`})()}</div>
   <div class="racts" style="margin-top:0"><button class="btn red" id="notme">${S.pmOpen?"Close":"Not me? Change it"}</button><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
   ${S.pmOpen?`<div class="box meprof"><h4>Which one sounds more like you?</h4><p>Here's what we think you are, but you know yourself best. Pick the word that fits, and your ideas and filming tips change to match.</p><div class="pals">${Object.keys(PERSONAS).map(k=>`<button class="pal pmpick" data-pm="${k}" aria-pressed="${personaKey(a)===k}"><b>${esc(PERSONAS[k][0])}</b><p>${esc(PERSONAS[k][1])}</p></button>`).join("")}</div></div>`:""}
@@ -1166,7 +1173,9 @@ function cmHtml(){const q=Object.assign({f:"red",p:"top"},S.cm||{});if(S.cm&&!S.
   <div class="pal"><div class="sw"><i style="background:${CDB.gold[1]}"></i><i style="background:${b[1]}"></i>${wm?`<i style="background:${CDB[wm][1]}"></i>`:""}</div><b>Finish the look</b><p><b>Accessories:</b> ${esc(m.acc)}</p><p><b>Makeup:</b> ${esc(m.mk)}</p>${wm?`<p><b>Its opposite on the colour wheel:</b> ${esc(CDB[wm][0].toLowerCase())}. A small touch of it, like earrings or a bag, makes ${esc(b[0].toLowerCase())} pop.</p>`:""}</div></div>
   <p class="ex"><b>Did you know?</b> ${esc(m.h)}</p>
   <p class="ex">Film tip: show the outfit with each match in 3 quick cuts and ask "Which one would you wear?" People love to vote.</p>`}
-const FB_URL="";
+/* Paste the Google Apps Script web app address between the quotes to send names and feedback to the private Google Sheet. */
+const SHEET_URL="";
+const FB_URL=SHEET_URL;
 function fbState(){try{return JSON.parse(localStorage.getItem("sealura-fb"))||{uses:0,shown:false}}catch(e){return {uses:0,shown:false}}}
 function fbKeep(x){try{localStorage.setItem("sealura-fb",JSON.stringify(x))}catch(e){}}
 function fbCanSend(){return !!(FB_URL||(typeof DBREF!=="undefined"&&DBREF))}
@@ -1175,14 +1184,14 @@ function fbMaybe(){const f=fbState();if(f.shown||f.uses!==2||!S.done)return;if(!
   let stars=0;const draw=()=>{el.innerHTML=`<div class="fbin" role="dialog" aria-label="Quick feedback"><h4>Quick question: is Sealura helping?</h4>
    <div class="mechips">${[1,2,3,4,5].map(n=>`<button data-fbs="${n}" aria-pressed="${stars===n}">${n} ${"★".repeat(n)}</button>`).join("")}</div>
    <label for="fbtx">What would make it better for you?</label><textarea id="fbtx" maxlength="400" rows="3" placeholder="Anything at all"></textarea>
-   <div class="racts" style="margin-top:12px"><button class="btn red" id="fbsend">Send</button><button class="btn ghost" id="fbno">Not now</button><span id="fbmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div></div>`;
+   <div class="racts" style="margin-top:12px"><button class="btn red" id="fbsend">Send</button><button class="btn ghost" id="fbno">Not now</button><span id="fbmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div><p class="hint" style="margin:10px 0 0;font-size:13px">Your rating, your words and your first name are saved for Sealura's maker to read.</p></div>`;
    el.querySelectorAll("[data-fbs]").forEach(b=>b.onclick=()=>{const t=$("fbtx").value;stars=+b.dataset.fbs;draw();$("fbtx").value=t});
    $("fbno").onclick=()=>el.remove();
    $("fbsend").onclick=()=>{const t=$("fbtx").value.trim(),m=$("fbmsg");if(!stars&&!t){m.textContent="Pick a rating or write a line first.";return}
      const done=()=>{el.innerHTML=`<div class="fbin"><h4>Thank you!</h4><p>That really helps.</p></div>`;setTimeout(()=>el.remove(),2500)};
      if(DBREF&&DBPRE){
        window.claude.use("db").then(db=>db.doc(DBPRE+"/fb"+Date.now()).set({stars,text:t.slice(0,400),at:Date.now()})).then(done).catch(()=>{m.textContent="That didn't send. Please try again."})}
-     else if(FB_URL){fetch(FB_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({stars:String(stars),text:t.slice(0,400)})}).then(done).catch(()=>{m.textContent="That didn't send. Please try again."})}};
+     else if(FB_URL){fetch(FB_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"feedback",name:myName(),stars,text:t.slice(0,400)})}).then(done).catch(()=>{m.textContent="That didn't send. Please try again."})}};
   };draw()}
 let FT=null;
 function ftLum([r,g,b]){const f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)}
@@ -1576,7 +1585,7 @@ function drawBiz(){
   const hooks=[`POV: you just found the ${noun} everyone will talk about.`,`3 reasons people switch to us${diff?`, and number 1 is ${diff}`:""}.`,`Don't buy another ${noun} until you see this.`,`This is how much we care about ${bt[1].split(",")[0]}.`,`Rate this out of 10, honestly.`,`We tried something no other ${noun} here does.`];
   const r=$("results");r.classList.add("on");
   $("rwrap").innerHTML=`
-  <div class="persona"><div><span class="tag">Your marketing plan</span><h3>Growing your ${esc(noun)}</h3><p>Your customers care about ${esc(bt[1])}. ${esc(TONE[a.tone]||TONE.friendly)}</p></div>
+  <div class="persona"><div><span class="tag">${esc(hiName())}Your marketing plan</span><h3>Growing your ${esc(noun)}</h3><p>Your customers care about ${esc(bt[1])}. ${esc(TONE[a.tone]||TONE.friendly)}</p></div>
   <div class="racts" style="margin-top:0"><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
   <h3 class="rh">Who to target</h3>
   <div class="grid3">${custs.map(c=>`<div class="box"><h4>${esc(c[0])}</h4><p>Cares about: ${esc(c[1])}.<br>Find them on: ${esc(c[2])}.</p></div>`).join("")}</div>
@@ -1654,7 +1663,7 @@ function drawFounder(){
   const obj={idea:"Leads, to collect waitlist sign-ups",new:"Traffic to your page or app",grow:"Sales"}[a.stage]||"Traffic";
   const r=$("results");r.classList.add("on");
   $("rwrap").innerHTML=`
-  <div class="persona"><div><span class="tag">Founder mode</span><h3>${esc(p[0])}, building ${esc(sn)}</h3><p>${esc(what||"Your startup profile is saved. Every post below mixes your personality with your startup.")}</p></div>
+  <div class="persona"><div><span class="tag">${esc(hiName())}Founder mode</span><h3>${esc(p[0])}, building ${esc(sn)}</h3><p>${esc(what||"Your startup profile is saved. Every post below mixes your personality with your startup.")}</p></div>
   <div class="racts" style="margin-top:0"><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
   <h3 class="rh">Your week: 3 personal, 2 startup</h3>
   <p class="lead" style="margin:0">Personal posts build trust in you. Startup posts turn that trust into users. Written for ${esc(P.name)}. ${esc(PLAT[pk]||"")}</p>
@@ -1690,6 +1699,10 @@ function start(d){
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
+</script>
+<script>
+/* Visitor counter (GoatCounter: no cookies, no personal data). Put the site code here once the account exists. */
+(function(){const GC_CODE="";if(!GC_CODE)return;const s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.dataset.goatcounter="https://"+GC_CODE+".goatcounter.com/count";document.body.appendChild(s)})();
 </script>
 </body>
 </html>
