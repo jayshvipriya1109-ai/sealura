@@ -239,6 +239,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .cmc button{display:inline-flex;align-items:center;gap:6px}.cmc button i{width:14px;height:14px;border-radius:50%;border:1px solid #0003;display:inline-block}
 #fbbox{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;justify-content:center}.fbin{background:var(--card);border:1.5px solid #3a3542;border-radius:20px;padding:18px;max-width:520px;width:100%;box-shadow:0 10px 40px #0008}.fbin h4{margin:0 0 10px}.fbin label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}.fbin textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
 .captx{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink);margin-top:14px}.capgrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.capchip{font:inherit;font-size:16px;font-weight:700;padding:12px 18px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
+.qcard input#langname{width:100%;font:inherit;font-size:16px;padding:14px 18px;border-radius:16px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
 #stepbar{position:sticky;top:68px;z-index:30;padding-top:0;padding-bottom:0}#stepbar:empty{display:none}.stepnav{z-index:30;display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 0 8px;background:var(--bg);scrollbar-width:none}.stepnav::-webkit-scrollbar{display:none}
 .stepnav button{flex:none;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;padding:9px 14px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
 .stephead{display:flex;gap:14px;align-items:center;margin:44px 0 16px;scroll-margin-top:70px}.stephead:first-of-type{margin-top:8px}.stephead>b{width:38px;height:38px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:900;flex:none}.stephead h3{margin:0;font-size:24px}.stephead p{margin:2px 0 0;color:var(--soft);font-size:14px}
@@ -420,7 +421,8 @@ const TW={
   hinglish:T((N,n)=>`Hinglish ${n}`,"Hinglish","I talk in Hinglish","Hinglish speakers","a Hinglish speaker"),
   regional:T((N,n)=>`${N} in my mother tongue`,"Mother tongue","I speak my mother tongue","people who speak my language","a proud mother-tongue speaker")}
 };
-const tw=key=>{const [c,v]=key.split(":");return TW[c]&&TW[c][v]};
+const tw=key=>{const [c,v]=key.split(":");const o=TW[c]&&TW[c][v];const LN=(S&&S.a&&S.a.lang==="regional"&&S.a.langname||"").trim().slice(0,30);
+  if(key==="lang:regional"&&o&&LN){const L=cap(LN);return Object.assign({},o,{t:(N,n)=>`${N} in ${L}`,tag:L,why:`I speak ${L}`,aud:`${L} speakers`,self:`a proud ${L} speaker`})}return o};
 const PERSONAS={
  quietCurator:["The Enigma","An enigma is a mystery people can't stop wondering about. You notice details others miss and you'd rather let your work speak. Faceless, aesthetic content suits you, and calm creators build very loyal followers."],
  calmExplainer:["The Oracle","In Greek myths, people travelled to the Oracle for wise answers. You think before you speak, which makes you great at clear, useful videos. Your calm style feels trustworthy, so people come back to learn from you."],
@@ -529,7 +531,7 @@ function paint(){const r=document.documentElement.style,gs=S.done?0:!S.mode?1:Ma
   const au=auraColors(),c1=au.length>=2?au[0]:m[0],c2=au.length>=2?au[Math.floor(au.length/2)]:m[1],c3=au.length>=3?au[au.length-1]:c2;
   ["--coral","--blue","--red","--blush"].forEach(v=>r.setProperty(v,c1));r.setProperty("--orange",c2);
   r.setProperty("--grad",`linear-gradient(120deg,${c1},${c2},${c3})`);r.setProperty("--hero",m[2]);}
-const DROP_ME=["style","sig","voice","lang","age","time"],LOOKS=["style","sig"];
+const DROP_ME=["style","sig","voice","age","time"],LOOKS=["style","sig"];
 const QS=()=>S.mode==="biz"?BQ:S.mode==="founder"?FQ.filter(q=>q&&!LOOKS.includes(q.id)):PQ.filter(q=>!DROP_ME.includes(q.id));
 
 /* ---------- quiz ---------- */
@@ -549,7 +551,7 @@ function drawQ(){
   let body;
   if(q.text){body=`<textarea id="tx_${q.id}" maxlength="200" rows="3" placeholder="Type here, or skip">${esc(v||"")}</textarea><p class="hint" style="margin:8px 0 0;font-size:13px">Up to 200 characters.</p>`;}
   else{body=`<div class="opts">${q.o.map(([k,t,s])=>{const on=q.multi?(v||[]).includes(k):v===k;
-      return `<button class="opt" data-k="${k}" aria-pressed="${on}">${esc(t)}${s?`<span>${esc(s)}</span>`:""}</button>`}).join("")}</div>`;}
+      return `<button class="opt" data-k="${k}" aria-pressed="${on}">${esc(t)}${s?`<span>${esc(s)}</span>`:""}</button>`}).join("")}</div>${q.id==="lang"&&v==="regional"?`<label for="langname" class="hint" style="display:block;margin:14px 0 6px;font-weight:700">Which language exactly?</label><input type="text" id="langname" maxlength="30" value="${esc(S.a.langname||"")}" placeholder="For example: Bhojpuri, Bengali, Tamil">`:""}`;}
   const ok=q.text||(q.multi?(v||[]).length>0:!!v);
   c.innerHTML=`<div class="bar"><b style="width:${pct}%"></b></div>
   <div class="aura" aria-label="Your aura so far">${auraColors().map(x=>`<i style="background:${x};color:${x}"></i>`).join("")}</div>
@@ -560,10 +562,11 @@ function drawQ(){
   c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;
     if(q.multi){let arr=S.a[q.id]||[];arr=arr.includes(k)?arr.filter(x=>x!==k):arr.length<q.multi?[...arr,k]:arr;S.a[q.id]=arr;drawQ();}
-    else{S.a[q.id]=k;if(q.id==="vibe"||q.id==="camera")delete S.a.persona;S.step++;drawQ();}
+    else{S.a[q.id]=k;if(q.id==="vibe"||q.id==="camera")delete S.a.persona;if(!(q.id==="lang"&&k==="regional"))S.step++;drawQ();if(q.id==="lang"&&k==="regional"){const ln=$("langname");if(ln&&ln.focus)ln.focus()}}
     save();
   });
   const t=$("tx_"+q.id);if(t)t.oninput=()=>{S.a[q.id]=t.value;save()};
+  const ln=$("langname");if(ln)ln.oninput=()=>{S.a.langname=ln.value;save()};
   $("back").onclick=()=>{if(S.step>0)S.step--;else S.mode=null;drawQ();save()};
   $("next").onclick=()=>{if(S.step<Qs.length-1){S.step++;drawQ();}else{S.done=true;S.pick=-1;S.seed=0;drawR();$("results").scrollIntoView();}save()};
 }
@@ -1179,7 +1182,7 @@ function genzCaps(kw,vibe,n){const k=kw.replace(/\s+/g,"");const base=[`${k}core
   const V={shy:["quietly here","soft hours","lowkey proud","small wins only"],calm:["slow and steady","note to self","small things","one day at a time"],bubbly:["obsessed, sorry","it's giving "+kw,"cannot stop talking about this","bestie, look"],bold:["said what i said","not sorry","main character behaviour","hot take incoming"]}[vibe]||["vibes only","just me","this one's real"];
   const out=[];for(let i=0;out.length<n;i++){const s=i%3===2?V[(i/3|0)%V.length]:base[i%base.length];if(!out.includes(s))out.push(s);if(i>40)break}return out}
 const capSlug=x=>"#"+String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,28);
-function capTags(kw,c){const t=[capSlug(kw),c?capSlug(c.n):"",c&&c.A?capSlug(c.A.tag):"","#genz","#aesthetic","#reelsindia"].filter((x,i,a)=>x&&x!=="#"&&a.indexOf(x)===i);return t.slice(0,6).join(" ")}
+function capTags(kw,c){const t=[capSlug(kw),S.a&&S.a.lang==="regional"&&(S.a.langname||"").trim()?capSlug(S.a.langname.trim()):"",c?capSlug(c.n):"",c&&c.A?capSlug(c.A.tag):"","#genz","#aesthetic","#reelsindia"].filter((x,i,a)=>x&&x!=="#"&&a.indexOf(x)===i);return t.slice(0,6).join(" ")}
 const TOPIC_PTS={
  music:["Post the 15 seconds that shows your skill, not the whole song.","A cover with your own twist travels further than a perfect copy.","Show the practice, not just the performance. People follow progress.","Use the same intro sound every time so people recognise you.","Reply to comments with a short clip. It doubles your content for free."],
  makeup:["Show the before for 2 seconds. That's what makes people stay.","One product, three ways beats ten products once.","Say the price on screen. People save budget looks.","Film near a window. Natural light does more than any ring light.","Tell people what didn't work too. Honest reviews build trust fast."],
@@ -1249,6 +1252,7 @@ function drawStudio(){
       <div class="ideas">${five.map((d,i)=>`<div class="idea"><div class="n">${i+1}</div><div><h4>${esc(d.t)}</h4>
       <div class="hook"><b>Hook:</b> “${esc(d.h)}”</div>
       ${d.ex?`<p class="ex"><b>Real-life example:</b> ${esc(d.ex)}</p>`:""}
+      ${a.lang==="regional"&&(a.langname||"").trim()?`<p class="ex"><b>Language:</b> Say it in ${esc(cap(a.langname.trim()))}, and add English subtitles so more people can follow along.</p>`:""}
       ${a.vibe&&VIBE_FILM[a.vibe]?`<p class="ex"><b>Film it your way:</b> ${esc(VIBE_FILM[a.vibe])}</p>`:""}
       <ul class="script">${d.s.map((x,j)=>`<li><b>${esc(P.lab[j])}</b><span>${esc(x)}</span></li>`).join("")}</ul>
       <p style="margin-top:8px">${esc(P.fmt)} ${esc(P.tip||SHOOT[c.st])}${c.sig&&pk!=="linkedin"?` Put ${esc(c.sig)} in the first frame so people know it's you.`:""}</p>
