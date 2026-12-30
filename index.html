@@ -606,12 +606,13 @@ function drawR(){
    <div class="sw">${au.slice(0,8).map(x=>`<i style="background:${x}"></i>`).join("")}</div></div>
    <div class="racts"><button class="btn red" id="copyaura">Copy my aura</button><span id="auramsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
    <p class="lead" style="margin:10px 0 0;font-size:13px">Take a screenshot of your aura card to post it on your story. Comparing auras with friends is coming soon.</p>`})()}
-  <div class="box meprof"><h4>Write a LinkedIn post that gets comments</h4>
+  <div class="box meprof"><h4>Write a LinkedIn or X post that gets comments</h4>
   <p>Sharp takes on products, marketing, brands and the place you're from. Sealura writes the ideas, so it's not just your words repeated. Your phone number and email are never added.</p>
   <label for="mefrom">Where I'm from</label><input id="mefrom" maxlength="40" value="${esc(ME.from||"")}" placeholder="Your city">
   <label>What I want to post about</label><div class="mechips">${ME_TOPICS.map(([k,t])=>`<button data-metopic="${k}" aria-pressed="${(ME.topics||[]).includes(k)}">${esc(t)}</button>`).join("")}</div>
-  <div class="racts" style="margin-top:16px"><button class="btn red" id="mewrite">${ME.shown?"Write another one":"Write my LinkedIn post"}</button>${ME.shown?`<button class="btn sun" id="mecopy">Copy post</button>`:""}<span id="memsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
-  ${ME.shown?`<div class="mepost">${esc(takePost(ME.k||0))}</div>`:""}</div>
+  <label>Post for</label><div class="mechips"><button data-mepl="li" aria-pressed="${ME.pl!=="x"}">LinkedIn</button><button data-mepl="x" aria-pressed="${ME.pl==="x"}">X</button></div>
+  <div class="racts" style="margin-top:16px"><button class="btn red" id="mewrite">${ME.shown?"Write another one":ME.pl==="x"?"Write my X post":"Write my LinkedIn post"}</button>${ME.shown?`<button class="btn sun" id="mecopy">Copy post</button>${ME.pl==="x"?`<button class="btn ghost" id="mecopyth">Copy as a thread</button>`:""}`:""}<span id="memsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
+  ${ME.shown?(ME.pl==="x"?`<div class="mepost">${esc(xPost(ME.k||0))}</div><p class="ex">${xPost(ME.k||0).length} of 280 characters. Want more room? Here it is as a short thread:</p><div class="mepost">${esc(xThread(ME.k||0))}</div>`:`<div class="mepost">${esc(takePost(ME.k||0))}</div>`):""}</div>
   <h3 class="rh">${S.niches.length} niches made only from you</h3>
   <p class="lead" style="margin:0">Each one mixes what you love with what makes you different. ${UNLOCKED?"Pick the one that feels most like you.":"Your first niche is free to explore."}</p>
   ${(()=>{const card=(c,i)=>{const x=nicheInfo(c);return `<div class="niche${S.pick===i?" on":""}">
@@ -629,7 +630,10 @@ function drawR(){
   $("mefrom").onchange=()=>{ME.from=$("mefrom").value.trim();keepMe();drawR();save()};
   r.querySelectorAll("[data-metopic]").forEach(b=>b.onclick=()=>{const k=b.dataset.metopic,t=ME.topics||[];ME.topics=t.includes(k)?t.filter(x=>x!==k):[...t,k];keepMe();drawR();save()});
   $("mewrite").onclick=()=>{if(ME.shown)ME.k=(ME.k||0)+1;ME.shown=true;keepMe();drawR();save()};
-  const mc=$("mecopy");if(mc)mc.onclick=()=>{const m=$("memsg"),t=takePost(ME.k||0);if(!navigator.clipboard){m.textContent="Couldn't copy here. Select the text instead.";return}
+  r.querySelectorAll("[data-mepl]").forEach(b=>b.onclick=()=>{ME.pl=b.dataset.mepl;keepMe();drawR();save()});
+  const mt=$("mecopyth");if(mt)mt.onclick=()=>{const m=$("memsg");if(!navigator.clipboard){m.textContent="Couldn't copy here. Select the text instead.";return}
+    navigator.clipboard.writeText(xThread(ME.k||0).replace(/\n\n---\n\n/g,"\n\n")).then(()=>m.textContent="Thread copied.").catch(()=>m.textContent="Couldn't copy here. Select the text instead.")};
+  const mc=$("mecopy");if(mc)mc.onclick=()=>{const m=$("memsg"),t=ME.pl==="x"?xPost(ME.k||0):takePost(ME.k||0);if(!navigator.clipboard){m.textContent="Couldn't copy here. Select the text instead.";return}
     navigator.clipboard.writeText(t).then(()=>m.textContent="Copied.").catch(()=>m.textContent="Couldn't copy here. Select the text instead.")};
   const ca=$("copyaura");if(ca)ca.onclick=()=>{const t=`My Sealura aura: ${p[0]}. My niche: ${nicheInfo(S.niches[0]).title}. Find yours on Sealura.`;
     const m=$("auramsg");if(!navigator.clipboard){m.textContent="Couldn't copy here. Take a screenshot instead.";return}
@@ -912,6 +916,34 @@ const TAKES=[
 ];
 function takePool(){const ts=(ME.topics&&ME.topics.length?ME.topics:ME_DEFAULT.topics),g=ts.map(t=>TAKES.filter(x=>x.tg===t&&(!x.j||isJsr()))),out=[];for(let i=0;g.some(x=>x[i]);i++)g.forEach(x=>{if(x[i])out.push(x[i])});return out}
 function takePost(k){const P=takePool(),L=P.length?P:TAKES.filter(x=>!x.j),x=L[((k%L.length)+L.length)%L.length];return [...x.t(ME),"",x.h].join("\n")}
+const XS=["UPI didn't win because of features. It won because it had fewer steps. Scan, amount, PIN, done.\n\nEvery extra screen in your app is a reason to quit.\n\nWhich app has the smoothest flow you've used?",
+"Zepto and Blinkit aren't really selling 10-minute delivery.\n\nThey're selling the end of planning. Nobody makes a grocery list anymore.\n\nDo you still plan your groceries?",
+"Hot take: most apps don't need more features. They need one thing done so well you'd miss it.\n\nAdding feels like progress. Deleting usually is.\n\nWhat would you delete from an app you use daily?",
+"Amul was doing meme marketing before memes existed.\n\nSame girl, same style, reacting to the news for decades. No hard sell.\n\nWhich Amul topical do you still remember?",
+"₹999 says 'deal'. ₹1,000 says 'premium'.\n\nThat 1 rupee isn't about money. It's about what your price says about your brand.\n\nWhich would you trust more for a serum?",
+"Most brands don't have a reach problem. They have a 'why should I care' problem.\n\nBoosting a weak first line just makes it fail louder.\n\nBest ad you remember from this year?",
+"CRED's ads made no sense, and that was the strategy. Rahul Dravid as 'Indiranagar ka gunda' got talked about for free.\n\nBut do you remember what the app does?\n\nMemorable or clear: which wins?",
+"You don't pay ₹250 for café coffee. You pay for the seat, the vibe and the photo.\n\nFeatures get copied. Feelings don't.\n\nWhich brand do you pay extra for, just for how it feels?",
+"Growing up in Jamshedpur taught me brand trust better than any class. For a lot of us, 'Tata' just meant it'll be done right.\n\nNo ads. Just showing up for the city for decades.\n\nWhich brand do you trust for what it does?",
+"The best CRM in Jamshedpur is a WhatsApp group.\n\nNew stock on status, orders by voice note, delivery by evening. No app, no ads.\n\nEver bought something because a shop's status caught your eye?",
+M=>`Some of the best business lessons aren't in big cities. They're in towns like ${M.from||"mine"}, where word of mouth travels in a day and the owner's name is the brand.\n\nWhich hometown brand should all of India know?`,
+"A big brand needs ads to feel human. A local shop just needs the owner saying 'aap ke liye special rakha hai'.\n\nPeople don't follow shops. They follow people.\n\nWhich local shop do you keep going back to?",
+"Unpopular opinion: a small shop needs a Google Maps listing before a website.\n\nCorrect hours, 10 real photos, a few honest reviews. All free.\n\nShop owners, what brings you the most new customers?",
+"The startups that last often launch to one small group, not everyone.\n\nYou can talk to every user and fix things in days.\n\nIf you launched tomorrow, who would you start with?",
+"A startup's first marketing hire is its onboarding screen.\n\nYou can pay to bring people in. You can't pay them to stay.\n\nBest app onboarding you've seen?"];
+TAKES.forEach((t,i)=>{t.x=XS[i]});
+function takeAt(k){const P=takePool(),L=P.length?P:TAKES.filter(x=>!x.j);return L[((k%L.length)+L.length)%L.length]}
+function xPost(k){const x=takeAt(k),v=typeof x.x==="function"?x.x(ME):x.x;return v}
+function xThread(k){const x=takeAt(k),lines=x.t(ME),chunks=[];let cur=[];
+  lines.forEach(l=>{if(l===""){if(cur.length){chunks.push(cur.join("\n"));cur=[]}}else cur.push(l)});if(cur.length)chunks.push(cur.join("\n"));
+  const tw=[];chunks.forEach(ch=>{const last=tw[tw.length-1];if(last&&last.length+ch.length+2<=250&&tw.length>0&&!/\?$/.test(ch))tw[tw.length-1]=last+"\n\n"+ch;else tw.push(ch)});
+  return tw.map((t,i)=>`${i+1}/ ${t}`).join("\n\n---\n\n")}
+const TODAY_X=[t=>`Okay, ${t}. Not what I expected at all.\n\n[The one moment that surprised you, in one line.]\n\nHas this ever happened to you?`,
+ t=>`Honest thoughts on ${t}: [your take in one line].\n\nAgree or disagree?`,
+ t=>`${cap(t)} taught me 3 things:\n\n1. [first one]\n2. [second one]\n3. [the personal one]\n\nWhich one hits closest?`,
+ t=>`Today: ${t}.\n\nThe part nobody sees: [one honest line].`,
+ t=>`Need your help. ${cap(t)}.\n\n[Option A] or [option B]? Be honest.`];
+function todayX(t,i){t=(t||"").trim().replace(/[.!?]+$/,"");if(!t)return "";const l=t.charAt(0).toLowerCase()+t.slice(1);return TODAY_X[i%TODAY_X.length](l)}
 const TOPIC_PTS={
  music:["Post the 15 seconds that shows your skill, not the whole song.","A cover with your own twist travels further than a perfect copy.","Show the practice, not just the performance. People follow progress.","Use the same intro sound every time so people recognise you.","Reply to comments with a short clip. It doubles your content for free."],
  makeup:["Show the before for 2 seconds. That's what makes people stay.","One product, three ways beats ten products once.","Say the price on screen. People save budget looks.","Film near a window. Natural light does more than any ring light.","Tell people what didn't work too. Honest reviews build trust fast."],
@@ -975,7 +1007,8 @@ function drawStudio(){
       <div class="hook"><b>Say this first:</b> “${esc(d.h)}”</div>
       <ul class="script">${d.s.map((x,j)=>`<li><b>${esc(P.lab[j])}</b><span>${esc(x)}</span></li>`).join("")}</ul>
       <div class="cap" style="white-space:pre-line"><b>${pk==="youtube"?"Title and description":pk==="linkedin"?"Post text":pk==="x"?"Thread":"Caption"}:</b> ${esc(caption(c,d,pk))}</div>
-      <button class="btn ghost mini" data-tcopy="${i}">Copy this idea</button></div></div>`).join("")}</div>`:""}</div>
+      <div class="cap" style="white-space:pre-line;margin-top:10px"><b>X post (fill in the brackets):</b> ${esc(todayX(S.today,i))}</div>
+      <button class="btn ghost mini" data-tcopy="${i}">Copy this idea</button> <button class="btn ghost mini" data-txcopy="${i}">Copy X post</button></div></div>`).join("")}</div>`:""}</div>
       <h3 class="rh" style="margin-top:26px">More ideas made for you</h3>
       <div class="ideas">${five.map((d,i)=>`<div class="idea"><div class="n">${i+1}</div><div><h4>${esc(d.t)}</h4>
       <div class="hook"><b>Hook:</b> “${esc(d.h)}”</div>
@@ -1137,6 +1170,7 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
   const tg=$("todaygo");if(tg){const tx=$("todaytx");tx.oninput=()=>{S.today=tx.value};
     tg.onclick=()=>{S.today=tx.value;S.todayOn=!!S.today.trim();drawStudio();save()};
     const tcl=$("todayclear");if(tcl)tcl.onclick=()=>{S.today="";S.todayOn=false;drawStudio();save()};
+    st.querySelectorAll("[data-txcopy]").forEach(b=>b.onclick=()=>copy(todayX(S.today,+b.dataset.txcopy)));
     st.querySelectorAll("[data-tcopy]").forEach(b=>b.onclick=()=>{const d=todayIdeas(c,S.today)[+b.dataset.tcopy];if(!d)return;
       copy(`${d.t} (${P.name})\nSay this first: ${d.h}\n${P.lab[0]}: ${d.s[0]}\n${P.lab[1]}: ${d.s[1]}\n${P.lab[2]}: ${d.s[2]}\n\n${caption(c,d,pk)}`)})}
   st.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const d=all[(+b.dataset.copy)%all.length];
