@@ -116,8 +116,8 @@ section h2{font-size:clamp(36px,5.6vw,62px);line-height:.98;margin-bottom:14px}
 .modes .opt span{margin-top:14px;color:#fff;font-weight:800;display:inline-block;background:#141218;border-radius:999px;padding:3px 12px}
 
 /* results */
-#results,#studio{display:none;padding-top:48px}
-#results.on,#studio.on{display:block;animation:rise .5s ease both}
+#results,#studio,#tools{display:none;padding-top:48px}
+#results.on,#studio.on,#tools.on{display:block;animation:rise .5s ease both}
 .persona{position:relative;overflow:hidden;background:var(--grad);color:#1a0c10;border-radius:28px;padding:32px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center}
 @media(max-width:600px){.persona{grid-template-columns:minmax(0,1fr);padding:24px}}
 .tag{display:inline-block;color:#fff!important;background:#141218!important;border-radius:999px;padding:4px 12px;font-weight:800;font-size:12px}
@@ -238,6 +238,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}.pal{background:var(--bg);border-radius:16px;padding:14px}.pal .sw{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-bottom:10px}.pal .sw i{flex:1}.pal p{font-size:14px;margin:6px 0}.pal small{font-size:11px;color:var(--soft);letter-spacing:.5px}
 .cmc button{display:inline-flex;align-items:center;gap:6px}.cmc button i{width:14px;height:14px;border-radius:50%;border:1px solid #0003;display:inline-block}
 #fbbox{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;justify-content:center}.fbin{background:var(--card);border:1.5px solid #3a3542;border-radius:20px;padding:18px;max-width:520px;width:100%;box-shadow:0 10px 40px #0008}.fbin h4{margin:0 0 10px}.fbin label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}.fbin textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
+.captx{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink);margin-top:14px}.capgrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.capchip{font:inherit;font-size:16px;font-weight:700;padding:12px 18px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
+.stepnav{position:sticky;top:0;z-index:30;display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 0 8px;background:var(--bg);scrollbar-width:none}.stepnav::-webkit-scrollbar{display:none}
+.stepnav button{font:inherit;font-size:14px;font-weight:700;white-space:nowrap;padding:9px 14px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
+.stephead{display:flex;gap:14px;align-items:center;margin:44px 0 16px;scroll-margin-top:70px}.stephead:first-of-type{margin-top:8px}.stephead>b{width:38px;height:38px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:900;flex:none}.stephead h3{margin:0;font-size:24px}.stephead p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.tabgroup>small{display:block;font-weight:800;color:var(--soft);margin:16px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .mepost{white-space:pre-line;margin-top:16px;background:var(--bg);border-radius:16px;padding:18px;font-size:15px;line-height:1.55}
 </style>
 </head>
@@ -291,6 +296,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
   <div class="wrap" id="swrap"></div>
 </section>
 
+<section id="tools">
+  <div class="wrap" id="twrap"></div>
+</section>
+
 <section id="how">
   <div class="wrap">
     <h2 class="rv">How Sealura works</h2>
@@ -324,6 +333,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 /* ---------- questions ---------- */
 const PQ=[
  {id:"energy",q:"After a long day, what recharges you?",o:[["intro","Quiet time alone","Books, music, my room"],["ambi","A bit of both","Depends on the day"],["extro","Being with people","Calls, plans, going out"]]},
+ {id:"vibe",q:"How do you come across when you talk to people?",o:[["shy","Shy at first","I warm up slowly"],["calm","Calm and thoughtful","I like explaining things"],["bubbly","Bubbly and chatty","I talk a lot, and fast"],["bold","Super confident","I'll say it to anyone"]]},
  {id:"camera",q:"How do you feel about showing your face on camera?",o:[["love","Love it","I'm comfortable on camera"],["practice","Okay with practice","Nervous, but willing"],["no","I'd rather not","Keep my face off screen"]]},
  {id:"voice",q:"And talking out loud in videos?",o:[["talk","Happy to talk","I like explaining things"],["vo","Voiceover is fine","Recorded after, not live"],["text","Text on screen only","No talking at all"]]},
  {id:"interests",q:"What could you talk about for hours?",hint:"Pick up to 3.",multi:3,o:[["music","Music and singing"],["makeup","Makeup and skincare"],["dance","Dance"],["fashion","Fashion"],["food","Food and cooking"],["tech","Tech and AI"],["career","College and careers"],["finance","Money and saving"],["fitness","Fitness"],["travel","Travel"],["study","Books and study"],["comedy","Comedy and everyday life"],["business","Business and startups"],["marketing","Marketing and growth"],["branding","Personal branding"],["selfgrowth","Productivity and self-growth"],["art","Art and DIY"],["home","Home and family"],["pets","Pets"],["gaming","Gaming"]]},
@@ -489,12 +499,12 @@ function keepTrack(){try{localStorage.setItem("idiora-track",JSON.stringify(S.tr
 const fresh=()=>({mode:null,step:0,a:{},done:false,seed:0,pick:-1,tab:"ideas",off:0,plat:null,track:loadTrack(),streak:loadStreak()});
 let S=fresh();
 const LSK="sealura-state";let DBREF=null,DBPRE="",dbT=0,LAST_AT=0;
-function persistable(){const o={};["mode","step","a","done","seed","pick","tab","off","plat","mood","foff","today","todayOn","tq","cm"].forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return o}
+function persistable(){const o={};["mode","step","a","done","seed","pick","tab","off","plat","mood","foff","today","todayOn","tq","cm","moodT","capT"].forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return o}
 function save(){window.claude?.hot?.snapshot?.(()=>S);LAST_AT=Date.now();const p={s:persistable(),me:ME,at:LAST_AT};
  try{localStorage.setItem(LSK,JSON.stringify(p))}catch(e){}
  if(DBREF){clearTimeout(dbT);dbT=setTimeout(()=>{DBREF.set({j:JSON.stringify(p),at:p.at}).catch(()=>{})},900)}}
 function applySaved(p){if(!p||!p.s||!p.s.a)return false;S=Object.assign(fresh(),p.s);if(p.me&&Array.isArray(p.me.topics))ME=Object.assign({},ME_DEFAULT,p.me);LAST_AT=p.at||0;return true}
-function editAns(){S.done=false;S.step=0;$("results").classList.remove("on");$("studio").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()}
+function editAns(){S.done=false;S.step=0;$("results").classList.remove("on");$("studio").classList.remove("on");$("tools").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()}
 const MOOD={quietCurator:["#9d8cff","#c9bdff","#2e2550"],calmExplainer:["#3fbfcf","#93e6e4","#173c44"],storyteller:["#ff6fd8","#ffb3e6","#4a1f3d"],sparkHost:["#ff5c7a","#ff8fb1","#5a2236"],voiceBehind:["#3ecf8e","#a6f0c6","#163f2c"],biz:["#4d8bff","#9cc0ff","#1c2c55"]};
 const AURA=["#ff5c7a","#ff8fb1","#9d8cff","#3fbfcf","#3ecf8e","#ffd23f","#4d8bff","#c86bfa","#ff6fd8","#7ae582","#5ee7ff","#b8a6ff"];
 function auraColors(){if(!S.mode)return [];const out=[];QS().forEach((q,qi)=>{if(!q||q.text||!q.o)return;const v=S.a[q.id];const ks=Array.isArray(v)?v:v?[v]:[];
@@ -592,15 +602,26 @@ function nicheInfo(c){
   return {N,n,A,B,title,score,label};
 }
 function drawR(){
-  paint();$("studio").classList.remove("on");
+  paint();$("studio").classList.remove("on");$("tools").classList.remove("on");
   if(S.mode==="biz")return drawBiz();
   if(S.mode==="founder")return drawFounder();
   const a=S.a,p=PERSONAS[personaKey(a)];
   S.niches=makeNiches(a,S.seed);
   const r=$("results");r.classList.add("on");
   $("rwrap").innerHTML=`
+  <nav class="stepnav" aria-label="Sealura steps">${[["st1","About you"],["st2","Today's post"],["st3","Your niche"],["st4","Ideas and scripts"],["st5","Captions"],["st6","Creator tools"]].map((x,i)=>`<button data-jump="${x[0]}">${i+1}. ${x[1]}</button>`).join("")}</nav>
+  <div class="stephead" id="st1"><b>1</b><div><h3>About you</h3><p>Your creator type and your aura.</p></div></div>
   <div class="persona"><div><span class="tag">Your creator type</span><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>
   <div class="racts" style="margin-top:0"><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
+  ${(()=>{const au=auraColors();const pos=["20% 20%","80% 15%","50% 55%","15% 85%","85% 80%","50% 100%"];
+   const bg=au.slice(0,6).map((x,i)=>`radial-gradient(circle at ${pos[i]},${x} 0,transparent 55%)`).join(",");
+   const x0=nicheInfo(S.niches[0]);
+   return `<h3 class="rh">Your aura</h3><p class="lead" style="margin:0">Made from your answers. No two people get the same one.</p>
+   <div class="auracard" id="aurac"><div class="blob" style="background:${bg}"></div><small>My Sealura aura</small><h4>${esc(p[0])}</h4><p style="margin:0;font-weight:600">${esc(x0.title)}</p>
+   <div class="sw">${au.slice(0,8).map(x=>`<i style="background:${x}"></i>`).join("")}</div></div>
+   <div class="racts"><button class="btn red" id="copyaura">Copy my aura</button><span id="auramsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
+   <p class="lead" style="margin:10px 0 0;font-size:13px">Take a screenshot of your aura card to post it on your story. Comparing auras with friends is coming soon.</p>`})()}
+  <div class="stephead" id="st2"><b>2</b><div><h3>Today's post</h3><p>Not sure what to post? Start here.</p></div></div>
   ${(()=>{const q=S.tq||{},tp=q.done?tqPost(q):null;
    return `<div class="box meprof tqbox"><h4>What should I post today?</h4>
    <p>Answer 3 quick questions about your day. Sealura gives you one post, with the first line already written.</p>
@@ -612,24 +633,7 @@ function drawR(){
    <div class="mepost"><b>As a reel or short</b>\n${tp.video.map((x,i)=>`${i+1}. ${esc(x)}`).join("\n")}</div>
    <div class="mepost"><b>As a LinkedIn post</b> (fill in the brackets)\n${esc(tp.li)}</div><button class="btn ghost mini" data-tqcopy="li">Copy LinkedIn post</button>
    <div class="mepost"><b>As an X post</b> (fill in the brackets)\n${esc(tp.x)}</div><button class="btn ghost mini" data-tqcopy="x">Copy X post</button>`:""}</div>`})()}
-  ${wantsPals()?`<div class="box meprof" id="cmbox">${cmHtml()}</div><div class="box meprof"><h4>Or pick a whole palette</h4><p>For your outfits, makeup looks and even your thumbnails. Stick to one palette for a few weeks and people start to recognise your posts.</p>
-   <div class="pals">${palsFor().map(k=>{const [n,cs,tip]=PALS[k];return `<div class="pal"><div class="sw">${cs.map(x=>`<i style="background:${x}" title="${x}"></i>`).join("")}</div><b>${esc(n)}</b><p>${esc(tip)}</p><small>${cs.join("  ")}</small></div>`}).join("")}</div></div>`:""}
-  ${ftHtml()}
-  ${(()=>{const au=auraColors();const pos=["20% 20%","80% 15%","50% 55%","15% 85%","85% 80%","50% 100%"];
-   const bg=au.slice(0,6).map((x,i)=>`radial-gradient(circle at ${pos[i]},${x} 0,transparent 55%)`).join(",");
-   const x0=nicheInfo(S.niches[0]);
-   return `<h3 class="rh">Your aura</h3><p class="lead" style="margin:0">Made from your answers. No two people get the same one.</p>
-   <div class="auracard" id="aurac"><div class="blob" style="background:${bg}"></div><small>My Sealura aura</small><h4>${esc(p[0])}</h4><p style="margin:0;font-weight:600">${esc(x0.title)}</p>
-   <div class="sw">${au.slice(0,8).map(x=>`<i style="background:${x}"></i>`).join("")}</div></div>
-   <div class="racts"><button class="btn red" id="copyaura">Copy my aura</button><span id="auramsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
-   <p class="lead" style="margin:10px 0 0;font-size:13px">Take a screenshot of your aura card to post it on your story. Comparing auras with friends is coming soon.</p>`})()}
-  <div class="box meprof"><h4>Write a LinkedIn or X post that gets comments</h4>
-  <p>Sharp takes on products, marketing, brands and the place you're from. Sealura writes the ideas, so it's not just your words repeated. Your phone number and email are never added.</p>
-  <label for="mefrom">Where I'm from</label><input id="mefrom" maxlength="40" value="${esc(ME.from||"")}" placeholder="Your city">
-  <label>What I want to post about</label><div class="mechips">${ME_TOPICS.map(([k,t])=>`<button data-metopic="${k}" aria-pressed="${(ME.topics||[]).includes(k)}">${esc(t)}</button>`).join("")}</div>
-  <label>Post for</label><div class="mechips"><button data-mepl="li" aria-pressed="${ME.pl!=="x"}">LinkedIn</button><button data-mepl="x" aria-pressed="${ME.pl==="x"}">X</button></div>
-  <div class="racts" style="margin-top:16px"><button class="btn red" id="mewrite">${ME.shown?"Write another one":ME.pl==="x"?"Write my X post":"Write my LinkedIn post"}</button>${ME.shown?`<button class="btn sun" id="mecopy">Copy post</button>${ME.pl==="x"?`<button class="btn ghost" id="mecopyth">Copy as a thread</button>`:""}`:""}<span id="memsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
-  ${ME.shown?(ME.pl==="x"?`<div class="mepost">${esc(xPost(ME.k||0))}</div><p class="ex">${xPost(ME.k||0).length} of 280 characters. Want more room? Here it is as a short thread:</p><div class="mepost">${esc(xThread(ME.k||0))}</div>`:`<div class="mepost">${esc(takePost(ME.k||0))}</div>`):""}</div>
+  <div class="stephead" id="st3"><b>3</b><div><h3>Your niche</h3><p>Pick the one that feels most like you. Your ideas, scripts and captions come next.</p></div></div>
   <h3 class="rh">${S.niches.length} niches made only from you</h3>
   <p class="lead" style="margin:0">Each one mixes what you love with what makes you different. ${UNLOCKED?"Pick the one that feels most like you.":"Your first niche is free to explore."}</p>
   ${(()=>{const card=(c,i)=>{const x=nicheInfo(c);return `<div class="niche${S.pick===i?" on":""}">
@@ -642,12 +646,29 @@ function drawR(){
    return `<div class="niches">${card(S.niches[0],0)}</div>${S.niches.length>1?`<div class="locked"><div class="blur niches" aria-hidden="true" style="margin-top:0">${S.niches.slice(1).map((c,i)=>card(c,i+1)).join("")}</div>
     <div class="over"><div><h4>${S.niches.length-1} more niches made from you</h4><p>See all five, with ideas, scripts and captions for every one.</p>${UNLOCK_BTN}</div></div></div>`:""}`})()}
   <p class="lead" style="margin-top:14px;font-size:14px">The crowd meter is our guess from how common each mix is, not a live count.</p>`;
-  $("retake").onclick=()=>{S=fresh();r.classList.remove("on");$("studio").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};
+  const tl=$("tools");tl.classList.add("on");$("twrap").innerHTML=`
+  <div class="stephead" id="st6"><b>6</b><div><h3>Creator tools</h3><p>Extra help for posts, text and outfits.</p></div></div>
+  <div class="box meprof"><h4>Write a LinkedIn or X post that gets comments</h4>
+  <p>Sharp takes on products, marketing, brands and the place you're from. Sealura writes the ideas, so it's not just your words repeated. Your phone number and email are never added.</p>
+  <label for="mefrom">Where I'm from</label><input id="mefrom" maxlength="40" value="${esc(ME.from||"")}" placeholder="Your city">
+  <label>What I want to post about</label><div class="mechips">${ME_TOPICS.map(([k,t])=>`<button data-metopic="${k}" aria-pressed="${(ME.topics||[]).includes(k)}">${esc(t)}</button>`).join("")}</div>
+  <label>Post for</label><div class="mechips"><button data-mepl="li" aria-pressed="${ME.pl!=="x"}">LinkedIn</button><button data-mepl="x" aria-pressed="${ME.pl==="x"}">X</button></div>
+  <div class="racts" style="margin-top:16px"><button class="btn red" id="mewrite">${ME.shown?"Write another one":ME.pl==="x"?"Write my X post":"Write my LinkedIn post"}</button>${ME.shown?`<button class="btn sun" id="mecopy">Copy post</button>${ME.pl==="x"?`<button class="btn ghost" id="mecopyth">Copy as a thread</button>`:""}`:""}<span id="memsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
+  ${ME.shown?(ME.pl==="x"?`<div class="mepost">${esc(xPost(ME.k||0))}</div><p class="ex">${xPost(ME.k||0).length} of 280 characters. Want more room? Here it is as a short thread:</p><div class="mepost">${esc(xThread(ME.k||0))}</div>`:`<div class="mepost">${esc(takePost(ME.k||0))}</div>`):""}</div>
+  ${ftHtml()}
+  ${wantsPals()?`<div class="box meprof" id="cmbox">${cmHtml()}</div><div class="box meprof"><h4>Or pick a whole palette</h4><p>For your outfits, makeup looks and even your thumbnails. Stick to one palette for a few weeks and people start to recognise your posts.</p>
+   <div class="pals">${palsFor().map(k=>{const [n,cs,tip]=PALS[k];return `<div class="pal"><div class="sw">${cs.map(x=>`<i style="background:${x}" title="${x}"></i>`).join("")}</div><b>${esc(n)}</b><p>${esc(tip)}</p><small>${cs.join("  ")}</small></div>`}).join("")}</div></div>`:""}
+`;
+  $("retake").onclick=()=>{S=fresh();r.classList.remove("on");$("studio").classList.remove("on");tl.classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};
   $("editans").onclick=editAns;
   ftWire();
-  r.querySelectorAll("[data-cmc]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{f:b.dataset.cmc,s:null});drawR();save()});
-  r.querySelectorAll("[data-cms]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{s:b.dataset.cms});drawR();save()});
-  r.querySelectorAll("[data-cmp]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{p:b.dataset.cmp});drawR();save()});
+  r.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{const j=b.dataset.jump;
+    if((j==="st4"||j==="st5")&&S.pick<0){$("st3").scrollIntoView({behavior:"smooth"});return}
+    if(j==="st4"||j==="st5"){S.tab=j==="st5"?"captions":"ideas";drawStudio();save();$("st4").scrollIntoView({behavior:"smooth"});return}
+    const el=$(j);if(el)el.scrollIntoView({behavior:"smooth"})});
+  tl.querySelectorAll("[data-cmc]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{f:b.dataset.cmc,s:null});drawR();save()});
+  tl.querySelectorAll("[data-cms]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{s:b.dataset.cms});drawR();save()});
+  tl.querySelectorAll("[data-cmp]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{p:b.dataset.cmp});drawR();save()});
   {const tw=$("tqwhat");if(tw){tw.oninput=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value})};
    r.querySelectorAll("[data-tqfeel]").forEach(b=>b.onclick=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value,feel:b.dataset.tqfeel});drawR();save()});
    r.querySelectorAll("[data-tqaim]").forEach(b=>b.onclick=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value,aim:b.dataset.tqaim});drawR();save()});
@@ -657,9 +678,9 @@ function drawR(){
     if(!navigator.clipboard){m.textContent="Couldn't copy here. Select the text instead.";return}
     navigator.clipboard.writeText(t).then(()=>m.textContent="Copied.").catch(()=>m.textContent="Couldn't copy here. Select the text instead.")})}}
   $("mefrom").onchange=()=>{ME.from=$("mefrom").value.trim();keepMe();drawR();save()};
-  r.querySelectorAll("[data-metopic]").forEach(b=>b.onclick=()=>{const k=b.dataset.metopic,t=ME.topics||[];ME.topics=t.includes(k)?t.filter(x=>x!==k):[...t,k];keepMe();drawR();save()});
+  tl.querySelectorAll("[data-metopic]").forEach(b=>b.onclick=()=>{const k=b.dataset.metopic,t=ME.topics||[];ME.topics=t.includes(k)?t.filter(x=>x!==k):[...t,k];keepMe();drawR();save()});
   $("mewrite").onclick=()=>{if(ME.shown)ME.k=(ME.k||0)+1;ME.shown=true;keepMe();drawR();save()};
-  r.querySelectorAll("[data-mepl]").forEach(b=>b.onclick=()=>{ME.pl=b.dataset.mepl;keepMe();drawR();save()});
+  tl.querySelectorAll("[data-mepl]").forEach(b=>b.onclick=()=>{ME.pl=b.dataset.mepl;keepMe();drawR();save()});
   const mt=$("mecopyth");if(mt)mt.onclick=()=>{const m=$("memsg");if(!navigator.clipboard){m.textContent="Couldn't copy here. Select the text instead.";return}
     navigator.clipboard.writeText(xThread(ME.k||0).replace(/\n\n---\n\n/g,"\n\n")).then(()=>m.textContent="Thread copied.").catch(()=>m.textContent="Couldn't copy here. Select the text instead.")};
   const mc=$("mecopy");if(mc)mc.onclick=()=>{const m=$("memsg"),t=ME.pl==="x"?xPost(ME.k||0):takePost(ME.k||0);if(!navigator.clipboard){m.textContent="Couldn't copy here. Select the text instead.";return}
@@ -786,6 +807,10 @@ const GEN_IDEAS=[c=>I(`${cap(c.n)} myths, busted`,`3 things everyone believes ab
  c=>I(`I tried ${c.n} for 7 days`,`I did ${c.n} every day for a week. Day 1.`,"Show where you start, honestly.","Show the moment you nearly quit.","Ask people to follow for day 7."),
  c=>I(`Rating ${c.n} tips from the internet`,`I tested the most viral ${c.n} tips so you don't have to.`,"Try 3 viral tips on camera.","Rate each out of 10, honestly.","Ask which tip to test next.")];
 const TWIST_IDEAS={
+ "vibe:bubbly":c=>I(`30 seconds of me talking about ${c.n}`,`Okay, I need to talk about ${c.n} for 30 seconds without stopping.`,"Talk fast, straight to the camera. Don't script it.","Add one funny side comment as text on screen.","End with: tell me I'm not the only one."),
+ "vibe:shy":c=>I(`A quiet ${c.n} video, no talking`,`No talking today. Just ${c.n}, the way I like it.`,"Soft clips with calm music. Text on screen tells the story.","Add one honest line as text near the end.","Ask a simple question in the caption, not in the video."),
+ "vibe:bold":c=>I(`My unpopular opinion on ${c.n}`,`Unpopular opinion: most ${c.n} advice is wrong.`,"Say the opinion in the first second.","Give your one real reason, from your own life.","Ask: agree or disagree? Let them fight it out in the comments."),
+ "vibe:calm":c=>I(`${cap(c.n)}, explained simply`,`${cap(c.n)}, explained like you're 10.`,"Pick one thing people find confusing.","Explain it slowly with one everyday example.","Ask what people want explained next."),
  "quirks:night":c=>I(`A 2 AM ${c.n} session`,`It's 2 AM and I'm doing ${c.n} again.`,"Film with lamp light only. The mood is the hook.","Share the one thing you only figure out at night.","Ask: who else is awake right now?"),
  "quirks:overthink":c=>I(`I overthought ${c.n} so you don't have to`,`I spent 3 hours overthinking ${c.n}. Here's the 30-second version.`,"List the 5 questions your brain asked, fast.","Give the one answer that actually mattered.","Ask people to send you something to overthink next."),
  "quirks:budget":c=>I(`${cap(c.n)} for under ₹500`,`I did ${c.n} for a whole week with ₹500.`,"Show the budget on screen and what you bought.","Show the clever swap that saved the most.","Ask what people would spend ₹500 on."),
@@ -817,7 +842,7 @@ function ideasFor(c){
   const a=S.a||{},seen=new Set(),add=(arr,f)=>{if(!f)return;const d=f(c);if(d&&!seen.has(d.t)){seen.add(d.t);arr.push(d)}};
   const topic=[],twist=[],trend=[],old=[];
   (TOPIC_IDEAS[c.k]||GEN_IDEAS).forEach((f,i)=>{add(topic,f);const d=topic[topic.length-1];if(d&&!d.ex&&TOPIC_EX[c.k])d.ex=TOPIC_EX[c.k][i]});
-  const keys=[c.ak,c.bk,...(a.quirks||[]).map(k=>"quirks:"+k),...(a.sig||[]).map(k=>"sig:"+k),a.life&&"life:"+a.life,a.place&&"place:"+a.place,a.camera==="no"&&"camera:no"].filter(Boolean);
+  const keys=[a.vibe&&"vibe:"+a.vibe,c.ak,c.bk,...(a.quirks||[]).map(k=>"quirks:"+k),...(a.sig||[]).map(k=>"sig:"+k),a.life&&"life:"+a.life,a.place&&"place:"+a.place,a.camera==="no"&&"camera:no"].filter(Boolean);
   keys.forEach(k=>{const n=twist.length;add(twist,TWIST_IDEAS[k]);if(twist.length>n&&TWIST_EX[k])twist[n].ex=TWIST_EX[k](c)});
   TREND_IDEAS.forEach((f,i)=>{const n=trend.length;add(trend,f);if(trend.length>n)trend[n].ex=TREND_EX[i](c)});
   IDEA_T.forEach(f=>add(old,f));
@@ -857,6 +882,10 @@ const TOPIC_EX={
  gaming:["Like dying 3 times in the tutorial and then finally getting the hang of it.","Like the games you played on your cousin's PC, ranked from good to legendary.","Like the honest first hour of a new game: confused, lost, then hooked."]
 };
 const TWIST_EX={
+ "vibe:bubbly":c=>`Like a selfie video in your room, talking about the last thing in ${c.n} that made you go "wait, what?"`,
+ "vibe:shy":c=>`Like your hands, your desk and your chai, filmed from above, with three lines of text.`,
+ "vibe:bold":c=>`Like sitting in your car and saying the one ${c.n} opinion your friends always argue with.`,
+ "vibe:calm":c=>`Like explaining one ${c.n} idea to your younger cousin, with one example from your day.`,
  "quirks:night":c=>`Like sitting on your bed at 2 AM with one lamp on, sharing the ${c.n} thought that kept you up.`,
  "quirks:overthink":c=>`Like the 5 questions you really asked yourself before your last ${c.n} decision, read out fast.`,
  "quirks:budget":c=>`Like a week of ${c.n} with every rupee written on a sticky note.`,
@@ -1119,6 +1148,14 @@ function ftPaint(){if(!FT||!FT.bmp||!FT.a)return;FT.a.sug.forEach((s,i)=>{const 
 function ftWire(){const f=document.getElementById("ftfile");if(!f)return;f.onchange=async()=>{const file=f.files&&f.files[0],m=document.getElementById("ftmsg");if(!file)return;
   m.textContent="Reading your photo...";try{const bmp=await createImageBitmap(file);const c=document.createElement("canvas"),w=64,h=Math.max(16,Math.round(64*bmp.height/bmp.width));c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(bmp,0,0,w,h);
    FT={bmp,a:ftFromPixels(x.getImageData(0,0,w,h).data,w,h)};const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}}catch(e){m.textContent="Couldn't read that photo. Try a JPG or PNG."}};ftPaint()}
+const VIBE_FILM={shy:"Film it as a voiceover over clips of your hands, your desk or your day. Your face is optional.",calm:"Talk slowly to the camera like you're explaining it to a friend. Add text on screen for the key line.",bubbly:"Talk straight to the camera, fast and chatty, like a call with your best friend. Don't over-script it.",bold:"Say your opinion in the first second, look right into the lens, and don't soften it."};
+const STOPW=new Set("the a an and or but to of in on at for with my your our is was are were be been i me we you it this that today about from just very really so some new first".split(" "));
+function capKw(t,c){const w=String(t||"").toLowerCase().replace(/[^a-z\u00C0-\u024F ]+/g," ").split(/\s+/).filter(x=>x.length>2&&!STOPW.has(x));if(w.length)return w.sort((a,b)=>b.length-a.length)[0];return String((c&&c.n)||"life").split(" ")[0].toLowerCase()}
+function genzCaps(kw,vibe,n){const k=kw.replace(/\s+/g,"");const base=[`${k}core`,`in my ${kw} era`,`${kw} szn`,`${kw}, unfiltered`,`main character ${kw}`,`${kw} >>>`,`lowkey ${kw} diaries`,`plot twist: ${kw}`,`${kw} but make it me`,`core memory`,`soft launch`,`no thoughts, just ${kw}`];
+  const V={shy:["quietly here","soft hours","lowkey proud","small wins only"],calm:["slow and steady","note to self","small things","one day at a time"],bubbly:["obsessed, sorry","it's giving "+kw,"cannot stop talking about this","bestie, look"],bold:["said what i said","not sorry","main character behaviour","hot take incoming"]}[vibe]||["vibes only","just me","this one's real"];
+  const out=[];for(let i=0;out.length<n;i++){const s=i%3===2?V[(i/3|0)%V.length]:base[i%base.length];if(!out.includes(s))out.push(s);if(i>40)break}return out}
+const capSlug=x=>"#"+String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,28);
+function capTags(kw,c){const t=[capSlug(kw),c?capSlug(c.n):"",c&&c.A?capSlug(c.A.tag):"","#genz","#aesthetic","#reelsindia"].filter((x,i,a)=>x&&x!=="#"&&a.indexOf(x)===i);return t.slice(0,6).join(" ")}
 const TOPIC_PTS={
  music:["Post the 15 seconds that shows your skill, not the whole song.","A cover with your own twist travels further than a perfect copy.","Show the practice, not just the performance. People follow progress.","Use the same intro sound every time so people recognise you.","Reply to comments with a short clip. It doubles your content for free."],
  makeup:["Show the before for 2 seconds. That's what makes people stay.","One product, three ways beats ten products once.","Say the price on screen. People save budget looks.","Film near a window. Natural light does more than any ring light.","Tell people what didn't work too. Honest reviews build trust fast."],
@@ -1170,7 +1207,7 @@ function drawStudio(){
   const c=ctx(),a=S.a,st=$("studio");st.classList.add("on");
   const pk=S.plat||a.platform||"reels",P=PLATS[pk]||PLATS.reels;
   const all=ideasFor(c),five=[0,1,2,3,4].slice(0,UNLOCKED?5:2).map(i=>all[(S.off+i)%all.length]);
-  const tabs=[["ideas","Ideas and scripts"],["mood","Today's mood"],["hooks","Hooks"],["grow","Grow and ads"],["track","Track growth"],["streak","30-day streak"],["trends","Trend radar"],["collab","Collab match"],["deals","Brand deals"]];
+  const tabs=[["ideas","Ideas and scripts"],["captions","Captions"],["mood","Today's mood"],["hooks","Hooks"],["grow","Grow and ads"],["track","Track growth"],["streak","30-day streak"],["trends","Trend radar"],["collab","Collab match"],["deals","Brand deals"]];
   let body="";
   if(S.tab==="ideas"){
     const td=todayIdeas(c,S.todayOn?S.today:"");
@@ -1188,9 +1225,11 @@ function drawStudio(){
       <div class="ideas">${five.map((d,i)=>`<div class="idea"><div class="n">${i+1}</div><div><h4>${esc(d.t)}</h4>
       <div class="hook"><b>Hook:</b> “${esc(d.h)}”</div>
       ${d.ex?`<p class="ex"><b>Real-life example:</b> ${esc(d.ex)}</p>`:""}
+      ${a.vibe&&VIBE_FILM[a.vibe]?`<p class="ex"><b>Film it your way:</b> ${esc(VIBE_FILM[a.vibe])}</p>`:""}
       <ul class="script">${d.s.map((x,j)=>`<li><b>${esc(P.lab[j])}</b><span>${esc(x)}</span></li>`).join("")}</ul>
       <p style="margin-top:8px">${esc(P.fmt)} ${esc(P.tip||SHOOT[c.st])}${c.sig&&pk!=="linkedin"?` Put ${esc(c.sig)} in the first frame so people know it's you.`:""}</p>
       <div class="cap" style="white-space:pre-line"><b>${pk==="youtube"?"Title and description":pk==="linkedin"?"Post text":pk==="x"?"Thread":"Caption"}:</b> ${esc(caption(c,d,pk))}</div>
+      <p class="ex"><b>Short captions:</b> ${genzCaps(capKw(d.t,c),a.vibe,3).map(esc).join("  ·  ")}</p>
       <button class="btn ghost mini" data-copy="${S.off+i}">Copy script and caption</button> ${pk==="linkedin"?`<button class="btn red mini" data-post="${S.off+i}">${S.post===S.off+i?"Hide my post":"Write my post"}</button>`:""} <button class="btn ghost mini" aria-pressed="false" data-say="${esc(`${d.t}. ${d.h} ${d.s.join(" ")}`)}">Read aloud</button>
       ${pk==="linkedin"&&S.post===S.off+i?`<div class="cap" style="white-space:pre-line;margin-top:14px"><b>Your LinkedIn post, ready to paste</b>
 ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S.off+i}">Copy post</button>`:""}</div></div>`).join("")}</div>
@@ -1202,6 +1241,15 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
     <ol class="hooklist">${hooksFor(c).slice(0,UNLOCKED?10:3).map(h=>`<li>${esc(h)}</li>`).join("")}</ol>
     ${UNLOCKED?"":`<div class="locked"><div class="blur" aria-hidden="true">${hooksFor(c).slice(3,6).map(h=>`<div>${esc(h)}</div>`).join("")}</div><div class="over"><div><h4>7 more hooks for this niche</h4>${UNLOCK_BTN}</div></div></div>`}
     <div class="racts"><button class="btn red" id="copyhooks">Copy these hooks</button><span id="copied" aria-live="polite"></span></div>`;
+  }else if(S.tab==="captions"){
+    const t=(S.capT!==undefined?S.capT:S.today)||"",kw=capKw(t,c),cs=genzCaps(kw,a.vibe,9);
+    body=`<h3 class="rh" style="margin-top:20px">Captions that sound like you</h3>
+    <p class="lead" style="margin:0">Short, aesthetic and easy to copy. Tell us what your post is about, or leave it empty for captions about your niche.</p>
+    <textarea id="captx" maxlength="200" rows="2" class="captx" placeholder="For example: my first café job, a Sunday reset, my new kurta">${esc(t)}</textarea>
+    <div class="racts" style="margin-top:12px"><button class="btn red" id="capgo">Write my captions</button><span id="capmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div>
+    <div class="capgrid">${cs.map((x,i)=>`<button class="capchip" data-capc="${i}">${esc(x)}</button>`).join("")}</div>
+    <p class="ex"><b>Hashtags:</b> ${esc(capTags(kw,c))} <button class="btn ghost mini" id="captags" style="margin:0 0 0 8px">Copy hashtags</button></p>
+    <p class="ex">Tap a caption to copy it. Pair one caption with the hashtags and you're done.</p>`;
   }else if(S.tab==="mood"){
     const tk=dkey(new Date()),cur=S.mood&&S.mood.d===tk?S.mood.m:null;
     const MO=[["low","Low"],["tired","Tired"],["okay","Okay"],["good","Good"],["great","Fired up"]];
@@ -1216,9 +1264,14 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
       <div class="idea"><div><span class="tag">Low effort</span><h4 style="margin-top:10px">Answer one comment</h4><p>Pick one question from a follower and reply in under a minute.</p></div></div></div>`;}
     else if(cur){const tr=weekTrends();sug=`<div class="ideas">${tr.slice(0,2).map(t=>`<div class="idea"><div><span class="tag">${esc(t[0])}</span><h4 style="margin-top:10px">${esc(t[2](c))}</h4><p>Big energy today. Use it on a trend.</p></div></div>`).join("")}
       <div class="idea"><div><span class="tag">Go big</span><h4 style="margin-top:10px">Film 3 videos in one go</h4><p>Batch them now and post them on your slower days.</p></div></div></div>`;}
+    const mt=todayIdeas(c,S.moodT||""),pickI=cur==="low"||cur==="tired"?[1,3]:cur==="okay"?[0,2]:cur?[0,4,2]:[0,1,2];
+    const mIdeas=mt.length?`<h3 class="rh" style="margin-top:22px">Ideas for "${esc(S.moodT)}"</h3><div class="ideas">${pickI.map((k,i)=>{const d=mt[k];return `<div class="idea"><div class="n">${i+1}</div><div><h4>${esc(d.t)}</h4><div class="hook"><b>Say this first:</b> “${esc(d.h)}”</div><ul class="script">${d.s.map((x,j)=>`<li><b>${esc(P.lab[j])}</b><span>${esc(x)}</span></li>`).join("")}</ul>${a.vibe&&VIBE_FILM[a.vibe]?`<p class="ex"><b>Film it your way:</b> ${esc(VIBE_FILM[a.vibe])}</p>`:""}<p class="ex"><b>Short captions:</b> ${genzCaps(capKw(S.moodT,c),a.vibe,3).map(esc).join("  ·  ")}</p></div></div>`}).join("")}</div>`:"";
     body=`<h3 class="rh" style="margin-top:20px">How are you feeling today?</h3>
     <p class="lead" style="margin:0">Not every day is a happy day, and your content doesn't have to be either. Pick your mood and we'll suggest something that fits.</p>
-    <div class="mood">${MO.map(m=>`<button data-mood="${m[0]}" aria-pressed="${cur===m[0]}">${m[1]}</button>`).join("")}</div>${sug}`;
+    <div class="mood">${MO.map(m=>`<button data-mood="${m[0]}" aria-pressed="${cur===m[0]}">${m[1]}</button>`).join("")}</div>
+    <div class="box today" style="margin-top:16px"><h4>Got an idea already? Tell us what your video is about</h4><p>Optional. Sealura builds ideas around it that fit today's mood.</p>
+    <textarea id="moodtx" maxlength="200" rows="2" placeholder="For example: trying a new café, my study routine">${esc(S.moodT||"")}</textarea>
+    <div class="racts" style="margin-top:12px"><button class="btn red" id="moodgo">Build ideas around this</button></div></div>${mIdeas}${mt.length?"":sug}`;
   }else if(S.tab==="collab"){
     const lg=(S.track&&S.track.log)||[],fl=lg.length?lg[lg.length-1].n:0;
     const range=fl?`${Math.max(0,Math.round(fl*0.6)).toLocaleString("en-IN")} to ${Math.round(fl*1.5+50).toLocaleString("en-IN")} followers`:"a similar number of followers";
@@ -1321,14 +1374,20 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
      <dt>Boost</dt><dd>If LinkedIn shows a Boost button under a post that did well, start with a small amount for a few days</dd>
     </dl></div>`}`;
   }
-  $("swrap").innerHTML=`<span class="tag" style="display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px">Your niche</span>
+  $("swrap").innerHTML=`<div class="stephead" id="st4"><b>4</b><div><h3>Make your content</h3><p>Ideas and scripts first, then captions, then tools to grow.</p></div></div>
+   <span class="tag" style="display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px">Your niche</span>
    <h2 style="margin-top:10px">${esc(c.title)}</h2>
    <p class="lead" style="margin:0">Bio idea: ${esc(c.title)} for ${esc(c.aud)}. New videos every week.</p>
    <p class="qn" style="margin:22px 0 0">Writing for</p><div class="tabs" role="tablist" aria-label="Platform">${Object.keys(PLATS).filter(k=>!PLATS[k].biz).map(k=>`<button role="tab" aria-selected="${pk===k}" data-plat="${k}">${esc(PLATS[k].name)}</button>`).join("")}</div>
-   <div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${S.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>${body}`;
+   ${[["Make your video",["ideas","captions","mood","hooks","trends"]],["Grow your page",["grow","track","streak","collab","deals"]]].map(([g,ks])=>`<div class="tabgroup"><small>${g}</small><div class="tabs" role="tablist">${tabs.filter(t=>ks.includes(t[0])).map(t=>`<button role="tab" aria-selected="${S.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div></div>`).join("")}${body}
+   ${S.tab==="ideas"?`<div class="racts"><button class="btn red" data-tab="captions">Next: write my captions</button></div>`:S.tab==="captions"?`<div class="racts"><button class="btn ghost" data-tab="ideas">Back to ideas and scripts</button></div>`:""}`;
   st.querySelectorAll("[data-plat]").forEach(b=>b.onclick=()=>{S.plat=b.dataset.plat;drawStudio();save()});
-  st.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;drawStudio();save()});
-  st.querySelectorAll("[data-mood]").forEach(b=>b.onclick=()=>{S.mood={d:dkey(new Date()),m:b.dataset.mood};drawStudio();save()});
+  st.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;drawStudio();save();const h=$("st4");if(h&&b.closest&&b.closest(".racts"))h.scrollIntoView({behavior:"smooth"})});
+  st.querySelectorAll("[data-mood]").forEach(b=>b.onclick=()=>{const mx=$("moodtx");if(mx)S.moodT=mx.value;S.mood={d:dkey(new Date()),m:b.dataset.mood};drawStudio();save()});
+  {const mg=$("moodgo");if(mg)mg.onclick=()=>{S.moodT=$("moodtx").value.trim();drawStudio();save()}}
+  {const cg=$("capgo");if(cg){const cx=$("captx");cg.onclick=()=>{S.capT=cx.value.trim();drawStudio();save()};
+    st.querySelectorAll("[data-capc]").forEach(b=>b.onclick=()=>copy(b.textContent));
+    $("captags").onclick=()=>copy(capTags(capKw((S.capT!==undefined?S.capT:S.today)||"",c),c))}}
   const ci=$("checkin");if(ci)ci.onclick=()=>{const v=($("plink").value||"").trim();
     if(!/^https?:\/\/\S+\.\S+/.test(v)){const m=$("cimsg");if(m)m.textContent="Paste the full link to your post, starting with https://";return}
     S.streak.days[dkey(new Date())]=v.slice(0,300);keepStreak();drawStudio();save()};
