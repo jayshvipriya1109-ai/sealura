@@ -427,7 +427,16 @@ const PERSONAS={
  storyteller:["The Bard","Bard is the old word for a storyteller, and Shakespeare was called the Bard. You can be loud or quiet depending on the room, and that makes you relatable. Real stories from your life will be your strongest content."],
  sparkHost:["The Catalyst","A catalyst is the spark that makes things happen faster. You bring energy into every room. Fast, chatty videos and talking to people on camera come naturally to you."],
  boldVoice:["The Maverick","A maverick is someone who refuses to follow the herd. You say what others only think. Hot takes, honest reviews and straight-to-camera opinions are where you shine."],
- voiceBehind:["The Phantom","Like the Phantom of the Opera, you're the voice everyone hears but rarely sees. You love people and ideas, but not the camera on your face. Voiceovers and behind-the-scenes clips let your personality shine without it."]
+ voiceBehind:["The Phantom","Like the Phantom of the Opera, you're the voice everyone hears but rarely sees. You love people and ideas, but not the camera on your face. Voiceovers and behind-the-scenes clips let your personality shine without it."],
+ hamlet:["The Hamlet","Hamlet is Shakespeare's prince who thinks about everything twice. You overthink, and that's a gift on camera. Honest, inside-my-head videos make people feel seen."],
+ nocturne:["The Nocturne","A nocturne is a dreamy piece of music written for the night. You come alive when everyone else is asleep. Late-night, cosy, slow videos are your thing."],
+ architect:["The Architect","An architect plans every detail before anything gets built. You love lists, systems and getting things in order. Step-by-step, save-this-for-later content suits you."],
+ hustler:["The Hustler","A hustler always finds a way to get more out of less. You love a budget hack and a smart shortcut. Money-saving finds and cheap swaps will get you shares."],
+ protagonist:["The Protagonist","The protagonist is the main character every story follows. You tell stories like a drama, and people can't look away. Storytimes with big reactions are where you win."],
+ alchemist:["The Alchemist","Alchemists mixed strange things together, hoping to make gold. You try everything once. Experiments, challenges and I-tried-it videos keep people coming back to see what's next."],
+ wildcard:["The Wildcard","A wildcard is the card that can change the whole game at the last second. You do everything last minute and somehow pull it off. Chaotic, real, unplanned videos feel just like you."],
+ jester:["The Jester","In Shakespeare's plays, the jester was the funny one who also told the truth. You see the joke in everyday life. Relatable skits and funny takes are your strongest content."],
+ muse:["The Muse","In Greek myths, the Muses inspired poets, singers and artists. You create things, and your work makes others want to create too. Process videos and finished pieces both work for you."]
 };
 const SHOOT={
  face:"Talk straight to the camera. Say the hook in the first 2 seconds.",
@@ -509,7 +518,7 @@ function save(){window.claude?.hot?.snapshot?.(()=>S);LAST_AT=Date.now();const p
  if(DBREF){clearTimeout(dbT);dbT=setTimeout(()=>{DBREF.set({j:JSON.stringify(p),at:p.at}).catch(()=>{})},900)}}
 function applySaved(p){if(!p||!p.s||!p.s.a)return false;S=Object.assign(fresh(),p.s);if(p.me&&Array.isArray(p.me.topics))ME=Object.assign({},ME_DEFAULT,p.me);LAST_AT=p.at||0;return true}
 function editAns(){S.done=false;S.step=0;$("stepbar").innerHTML="";$("results").classList.remove("on");$("studio").classList.remove("on");$("tools").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()}
-const MOOD={boldVoice:["#ff7a59","#ffc2a8","#4a2416"],quietCurator:["#9d8cff","#c9bdff","#2e2550"],calmExplainer:["#3fbfcf","#93e6e4","#173c44"],storyteller:["#ff6fd8","#ffb3e6","#4a1f3d"],sparkHost:["#ff5c7a","#ff8fb1","#5a2236"],voiceBehind:["#3ecf8e","#a6f0c6","#163f2c"],biz:["#4d8bff","#9cc0ff","#1c2c55"]};
+const MOOD={boldVoice:["#ff7a59","#ffc2a8","#4a2416"],quietCurator:["#9d8cff","#c9bdff","#2e2550"],calmExplainer:["#3fbfcf","#93e6e4","#173c44"],storyteller:["#ff6fd8","#ffb3e6","#4a1f3d"],sparkHost:["#ff5c7a","#ff8fb1","#5a2236"],voiceBehind:["#3ecf8e","#a6f0c6","#163f2c"],hamlet:["#b8a6ff","#e0d6ff","#2a2440"],nocturne:["#5e7bff","#a9b8ff","#141a3d"],architect:["#5ee7ff","#b4f3ff","#14363f"],hustler:["#ffd23f","#ffe9a0","#3f3412"],protagonist:["#ff6fd8","#ffb3e6","#4a1f3d"],alchemist:["#7ae582","#c3f5c7","#1c3a20"],wildcard:["#ff7a59","#ffc2a8","#4a2416"],jester:["#ffd23f","#ff8fb1","#45331a"],muse:["#c86bfa","#e6b8ff","#35184a"],biz:["#4d8bff","#9cc0ff","#1c2c55"]};
 const AURA=["#ff5c7a","#ff8fb1","#9d8cff","#3fbfcf","#3ecf8e","#ffd23f","#4d8bff","#c86bfa","#ff6fd8","#7ae582","#5ee7ff","#b8a6ff"];
 function auraColors(){if(!S.mode)return [];const out=[];QS().forEach((q,qi)=>{if(!q||q.text||!q.o)return;const v=S.a[q.id];const ks=Array.isArray(v)?v:v?[v]:[];
   ks.forEach(k=>{const oi=q.o.findIndex(o=>o[0]===k);if(oi>=0)out.push(AURA[(qi*5+oi*3)%AURA.length])})});return out}
@@ -562,6 +571,8 @@ function drawQ(){
 function personaKey(a){
   if(a.persona&&PERSONAS[a.persona])return a.persona;
   if(a.vibe==="bold")return "boldVoice";
+  if(a.camera!=="no"){const QK={overthink:"hamlet",night:"nocturne",organised:"architect",budget:"hustler",drama:"protagonist",curious:"alchemist",lastmin:"wildcard"},q=(a.quirks||[]).find(x=>QK[x]),ints=a.interests||[];
+   if(q)return QK[q];if(ints.includes("comedy"))return "jester";if(ints.some(x=>["art","music","dance"].includes(x)))return "muse";}
   if(a.vibe==="bubbly")return a.camera==="no"?"voiceBehind":"sparkHost";
   if(a.vibe==="calm")return "calmExplainer";
   if(a.vibe==="shy")return a.camera==="love"?"calmExplainer":"quietCurator";
