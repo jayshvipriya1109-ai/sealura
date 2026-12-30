@@ -356,7 +356,7 @@ const FOPT=[...PQ.find(q=>q.id==="platform").o,["facebook","Facebook","Pages and
 const BQ=[
  {id:"btype",q:"What kind of business is it?",o:[["food","Food, café or bakery"],["fashion","Clothing or jewellery brand"],["beauty","Salon or beauty brand"],["tech","App or tech startup"],["saas","SaaS or software product","Tools sold by subscription"],["ai","AI tool or product"],["health","Gym, yoga or wellness studio"],["edu","Coaching or courses"],["service","Local service"],["d2c","Product sold online"],["b2b","Services for other businesses"]]},
  {id:"stage",q:"Where is it right now?",o:[["idea","Just an idea","Not launched yet"],["new","Just launched","Under a year old"],["grow","Growing","Customers are coming in"]]},
- {id:"cust",q:"Who are your customers?",hint:"Pick up to 2.",multi:2,o:[["stu","Students, 16 to 22"],["yp","Young professionals, 23 to 30"],["par","Parents and families, 30 to 45"],["sen","45 and above"],["biz","Other businesses"]]},
+ {id:"cust",q:"Who are your customers?",hint:"Pick up to 2.",multi:2,o:[["stu","Students, 16 to 22"],["yp","Young professionals, 23 to 30"],["par","Parents and families, 30 to 45"],["sen","45 and above"],["biz","Other businesses"],["all","All of the above","Every age group, and businesses too"]]},
  {id:"reach",q:"Where are your customers?",o:[["local","In my city"],["state","Across my state"],["india","All over India"],["world","Around the world"]]},
  {id:"goal",q:"What do you want most from marketing?",o:[["aware","More people knowing us"],["leads","Enquiries and leads"],["sales","Online sales"],["installs","App installs or sign-ups"],["walkin","People walking into the shop"]]},
  {id:"budget",q:"Monthly ad budget?",o:[["s","Under ₹5,000"],["m","₹5,000 to ₹20,000"],["l","More than ₹20,000"]]},
@@ -481,6 +481,7 @@ const LOC={small:"Your state and the cities near you",big:"Your city",moved:"You
 /* ---------- business data ---------- */
 const BT={food:["café","fresh food, taste and a cosy spot","Foodies, Restaurants, Coffee"],fashion:["clothing brand","looking good without overspending","Fashion, Online shopping, Jewellery"],beauty:["beauty brand","feeling confident and cared for","Beauty, Skincare, Hair care"],tech:["app","saving time and solving a daily problem","Technology, Mobile apps, Productivity"],saas:["tool","saving time with software that just works","Software, Business software, Productivity"],ai:["AI tool","getting more done with less effort","Artificial intelligence, Technology, Productivity"],health:["studio","feeling fit, healthy and looked after","Fitness, Health and wellness, Yoga"],edu:["course","getting ahead in studies or career","Education, Online learning, Exams"],service:["service","getting a job done well and on time","Home services, Local business"],d2c:["product","a better product delivered home","Online shopping, Lifestyle"],b2b:["company","growing their own business","Small business, Entrepreneurship, Marketing"]};
 const CUST={stu:["Students, 16 to 22","Price, trends and what friends use","Instagram Reels, YouTube Shorts"],yp:["Young professionals, 23 to 30","Saving time, looking good, small treats","Instagram, LinkedIn"],par:["Parents and families, 30 to 45","Trust, value for money, family","Facebook, Instagram, WhatsApp"],sen:["45 and above","Trust, simplicity, word of mouth","Facebook, WhatsApp, YouTube"],biz:["Other business owners","Results, time saved, proof","LinkedIn, Instagram"]};
+const custKeys=c=>!c||!c.length?["yp"]:c.includes("all")?["stu","yp","par","sen","biz"]:c;
 const OBJ={aware:"Awareness",leads:"Leads (an instant form on Meta)",sales:"Sales",installs:"App promotion",walkin:"Awareness, shown only near your shop"};
 const BUD={s:"About ₹100 to ₹150 a day. One audience, 2 different ads, run for 7 days, keep the winner.",m:"About ₹300 to ₹600 a day. One ad set per audience, 3 ads each. Move money to the best one every week.",l:"Put about 70% on your best audience and ad, and keep 30% for testing new hooks every week."};
 const TONE={friendly:"Talk like a friend: first names, warm words, real faces.",premium:"Keep it calm and classy: clean shots, few words, slow music.",funny:"Lead with a joke or meme format, then show the product.",expert:"Lead with a useful fact or tip, then show why you're the expert."};
@@ -1438,7 +1439,7 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
 /* ---------- business results ---------- */
 function drawBiz(){
   const a=S.a,bt=BT[a.btype]||BT.d2c,noun=bt[0],diff=(a.diff||"").trim();
-  const custs=(a.cust&&a.cust.length?a.cust:["yp"]).map(k=>CUST[k]);
+  const custs=custKeys(a.cust).map(k=>CUST[k]);
   const offer={idea:"We're launching soon. Want first access?",new:"Our first 50 customers get something special.",grow:"Our best-seller, explained in 15 seconds."}[a.stage]||"Our best-seller, explained in 15 seconds.";
   const ideas=[
    ["Behind the scenes",`You've never seen how a ${noun} like ours really works.`,"Film the making, packing or setup in 5 fast clips."],
@@ -1505,7 +1506,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(
 function drawFounder(){
   const a=S.a,bt=BT[a.btype]||BT.d2c,noun=bt[0],p=PERSONAS[personaKey(a)];
   const sn=(a.sname||"").trim()||"my startup",what=(a.what||"").trim();
-  const cust=(a.cust&&a.cust.length?a.cust:["yp"]).map(k=>CUST[k]);
+  const cust=custKeys(a.cust).map(k=>CUST[k]);
   const keys=twistKeys(a).filter(k=>tw(k).t),A=tw(keys[0]||"energy:ambi");
   const self=A.self||"a solo founder",tag=A.tag.toLowerCase(),aud=cust[0][0].toLowerCase();
   const pk=a.platform||"reels",P=PLATS[pk]||PLATS.reels;
