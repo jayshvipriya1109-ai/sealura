@@ -237,6 +237,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .tqbox{margin-top:0;margin-bottom:22px}.tqbox textarea{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink);resize:vertical}
 .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}.pal{background:var(--bg);border-radius:16px;padding:14px}.pal .sw{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-bottom:10px}.pal .sw i{flex:1}.pal p{font-size:14px;margin:6px 0}.pal small{font-size:11px;color:var(--soft);letter-spacing:.5px}
 .cmc button{display:inline-flex;align-items:center;gap:6px}.cmc button i{width:14px;height:14px;border-radius:50%;border:1px solid #0003;display:inline-block}
+#fbbox{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;justify-content:center}.fbin{background:var(--card);border:1.5px solid #3a3542;border-radius:20px;padding:18px;max-width:520px;width:100%;box-shadow:0 10px 40px #0008}.fbin h4{margin:0 0 10px}.fbin label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}.fbin textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
 .mepost{white-space:pre-line;margin-top:16px;background:var(--bg);border-radius:16px;padding:18px;font-size:15px;line-height:1.55}
 </style>
 </head>
@@ -487,7 +488,7 @@ function streakInfo(){
 function keepTrack(){try{localStorage.setItem("idiora-track",JSON.stringify(S.track))}catch(e){}}
 const fresh=()=>({mode:null,step:0,a:{},done:false,seed:0,pick:-1,tab:"ideas",off:0,plat:null,track:loadTrack(),streak:loadStreak()});
 let S=fresh();
-const LSK="sealura-state";let DBREF=null,dbT=0,LAST_AT=0;
+const LSK="sealura-state";let DBREF=null,DBPRE="",dbT=0,LAST_AT=0;
 function persistable(){const o={};["mode","step","a","done","seed","pick","tab","off","plat","mood","foff","today","todayOn","tq","cm"].forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return o}
 function save(){window.claude?.hot?.snapshot?.(()=>S);LAST_AT=Date.now();const p={s:persistable(),me:ME,at:LAST_AT};
  try{localStorage.setItem(LSK,JSON.stringify(p))}catch(e){}
@@ -642,8 +643,9 @@ function drawR(){
   <p class="lead" style="margin-top:14px;font-size:14px">The crowd meter is our guess from how common each mix is, not a live count.</p>`;
   $("retake").onclick=()=>{S=fresh();r.classList.remove("on");$("studio").classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};
   $("editans").onclick=editAns;
-  r.querySelectorAll("[data-cmc]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({c:"red",p:"top"},S.cm,{c:b.dataset.cmc});drawR();save()});
-  r.querySelectorAll("[data-cmp]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({c:"red",p:"top"},S.cm,{p:b.dataset.cmp});drawR();save()});
+  r.querySelectorAll("[data-cmc]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{f:b.dataset.cmc,s:null});drawR();save()});
+  r.querySelectorAll("[data-cms]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{s:b.dataset.cms});drawR();save()});
+  r.querySelectorAll("[data-cmp]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{p:b.dataset.cmp});drawR();save()});
   {const tw=$("tqwhat");if(tw){tw.oninput=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value})};
    r.querySelectorAll("[data-tqfeel]").forEach(b=>b.onclick=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value,feel:b.dataset.tqfeel});drawR();save()});
    r.querySelectorAll("[data-tqaim]").forEach(b=>b.onclick=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value,aim:b.dataset.tqaim});drawR();save()});
@@ -1001,36 +1003,83 @@ function palsFor(){const a=S.a||{},q=a.quirks||[],o=[];const add=k=>{if(!o.inclu
   if(q.includes("budget"))add("earthy");if(q.includes("night"))add("night");if(q.includes("drama"))add("festive");if(q.includes("organised"))add("minimal");
   ["monsoon","earthy","pastel","oldmoney","festive","minimal"].forEach(add);return o.slice(0,4)}
 function wantsPals(){const a=S.a||{};return (a.interests||[]).some(k=>k==="fashion"||k==="makeup")||/fashion|makeup|beauty|style|outfit|skincare/i.test(a.own||"")}
-const CN={red:["Red","#C8102E"],pink:["Pink","#F4A6C1"],orange:["Orange","#E8702A"],yellow:["Yellow","#F2C230"],green:["Green","#2E8B57"],blue:["Royal blue","#1F4FD1"],navy:["Navy","#1F2A44"],purple:["Purple","#6A3D9A"],brown:["Brown","#7B4B2A"],beige:["Beige","#E8DCC4"],white:["White","#FFFFFF"],black:["Black","#111111"],grey:["Grey","#9E9E9E"],
- denim:["Denim blue","#3B5B8C"],mustard:["Mustard","#E1AD01"],olive:["Olive","#6B7A3A"],teal:["Teal","#1F7A7A"],cream:["Cream","#F4EBDD"],lightblue:["Light blue","#A9C7E8"],turquoise:["Turquoise","#2BB3B1"],rust:["Rust","#B7410E"],lilac:["Lilac","#C8A2C8"],gold:["Gold","#C9A227"]};
-const CM_BASE=["red","pink","orange","yellow","green","blue","navy","purple","brown","beige","white","black","grey"];
-const CM={
- red:{e:["denim","white","black"],ew:"Red stands out most against cool, plain colours, so jeans or white keep it the star.",b:["pink","mustard","olive"],bw:"Red with pink is a confident colour block. Keep it to two loud colours at once.",acc:"Gold jewellery, and a tan or black bag.",mk:"Match your lip to the red and keep the eyes simple."},
- pink:{e:["white","grey","denim"],ew:"Soft neutrals let pink look fresh, not sugary.",b:["red","olive","navy"],bw:"Navy or olive makes pink look grown-up.",acc:"Silver or pearls, and a white or nude bag.",mk:"A soft pink blush and a glossy lip."},
- orange:{e:["white","denim","navy"],ew:"Blue is orange's opposite on the colour wheel, so denim and navy calm it down.",b:["pink","teal","purple"],bw:"Orange with pink or teal looks bright and summery.",acc:"Gold hoops and tan sandals.",mk:"Peach blush and a nude-orange lip."},
- yellow:{e:["white","denim","grey"],ew:"Yellow is loud on its own, so plain colours keep it wearable.",b:["purple","blue","green"],bw:"Purple is yellow's opposite, so the pair really pops.",acc:"White sneakers and small gold earrings.",mk:"A warm bronze cheek and a coral lip."},
- green:{e:["beige","white","denim"],ew:"Earthy shades make green look calm and expensive.",b:["pink","mustard","navy"],bw:"Pink and green is a festive classic, great for weddings.",acc:"Gold jewellery and brown leather.",mk:"Bronze eyes and a brick or berry lip."},
- blue:{e:["white","beige","grey"],ew:"Royal blue is bold, so soft neutrals keep it clean.",b:["orange","yellow","pink"],bw:"Blue with orange or yellow is a fun opposite-colour combo.",acc:"Silver jewellery and white shoes.",mk:"A bright coral or pink lip."},
- navy:{e:["white","beige","lightblue"],ew:"Navy works like a softer black, so light colours look crisp beside it.",b:["red","mustard","pink"],bw:"Navy with red or mustard feels classic and confident.",acc:"Gold, and tan loafers or juttis.",mk:"A red lip for a classic look."},
- purple:{e:["black","grey","white"],ew:"Purple is rich, so plain colours let it shine.",b:["yellow","green","orange"],bw:"Yellow is purple's opposite, so a small yellow touch pops.",acc:"Silver jewellery and a black bag.",mk:"A plum lip and soft lilac eyeshadow."},
- brown:{e:["beige","cream","denim"],ew:"Brown with lighter browns looks warm and put together.",b:["turquoise","pink","olive"],bw:"Turquoise and brown is an old favourite that always looks fresh.",acc:"Gold and tortoiseshell sunglasses.",mk:"Brown lip liner and a nude lip."},
- beige:{e:["white","brown","black"],ew:"Beige is a base colour, so it goes with nearly every neutral.",b:["rust","olive","navy"],bw:"Rust or olive with beige gives a warm, earthy look.",acc:"Gold, and a tan bag.",mk:"Warm nude lips and a little bronzer."},
- white:{e:["denim","black","beige"],ew:"White goes with everything. Denim keeps it casual.",b:["red","blue","green"],bw:"White makes any bright colour look cleaner, so pick one and go bold.",acc:"Anything works. Try one statement piece.",mk:"Your outfit is plain, so try a bold lip."},
- black:{e:["white","grey","denim"],ew:"Black with white or grey always looks sharp.",b:["red","pink","mustard"],bw:"One bright colour on black looks striking.",acc:"Gold or silver, both work.",mk:"Winged liner and a red lip."},
- grey:{e:["white","black","navy"],ew:"Grey is quiet, so other neutrals keep it neat.",b:["pink","yellow","lilac"],bw:"Grey makes soft brights like pink or lilac look modern.",acc:"Silver jewellery.",mk:"A rosy blush and a pink lip."}
+const CDB={
+ cherry:["Cherry red","#C8102E"],brick:["Brick red","#9C3D2F"],maroon:["Maroon","#6D1A2A"],tomato:["Tomato red","#E5452F"],
+ rani:["Rani pink","#E0218A"],blush:["Blush pink","#F2C4CE"],dusty:["Dusty rose","#C98C94"],fuchsia:["Fuchsia","#D6247A"],
+ burnt:["Burnt orange","#CC5500"],peach:["Peach","#F6B38E"],coral:["Coral","#F26B5B"],terracotta:["Terracotta","#C0603B"],
+ haldi:["Haldi yellow","#F2B705"],butter:["Butter yellow","#F7E29C"],mustard:["Mustard","#D1A21F"],lemon:["Lemon","#F5E050"],
+ emerald:["Emerald","#0F7B5B"],sage:["Sage","#A3B18A"],olive:["Olive","#6B7A3A"],parrot:["Parrot green","#5CB531"],mint:["Mint","#B6E2C8"],bottle:["Bottle green","#1F4D3A"],
+ cobalt:["Cobalt blue","#1F4FD1"],powder:["Powder blue","#B9D3EE"],indigo:["Indigo","#2E3A87"],teal:["Teal","#1F7A7A"],peacock:["Peacock blue","#00687A"],sky:["Sky blue","#87BFE8"],
+ navy:["Navy","#1F2A44"],midnight:["Midnight blue","#141B33"],
+ lavender:["Lavender","#C3B1E1"],lilac:["Lilac","#C8A2C8"],plum:["Plum","#6A2C5E"],violet:["Violet","#6A3D9A"],wine:["Wine","#5E1A36"],
+ chocolate:["Chocolate brown","#4E2E1E"],tan:["Tan","#C69C6D"],camel:["Camel","#B6875A"],rust:["Rust","#B7410E"],coffee:["Coffee","#6F4E37"],
+ beige:["Beige","#E8DCC4"],cream:["Cream","#F4EBDD"],ivory:["Ivory","#FBF6EA"],
+ white:["White","#FFFFFF"],black:["Black","#111111"],charcoal:["Charcoal","#36393E"],grey:["Grey","#9E9E9E"],silver:["Silver grey","#C9CDD2"],
+ denim:["Denim blue","#3B5B8C"],gold:["Gold","#C9A227"],copper:["Copper","#B87333"]
 };
+const CFAM={red:["Red",["cherry","tomato","brick","maroon"]],pink:["Pink",["rani","fuchsia","blush","dusty"]],orange:["Orange",["burnt","coral","peach","terracotta"]],
+ yellow:["Yellow",["haldi","mustard","butter","lemon"]],green:["Green",["emerald","bottle","parrot","sage","olive","mint"]],blue:["Blue",["cobalt","indigo","peacock","teal","sky","powder"]],
+ navy:["Navy",["navy","midnight"]],purple:["Purple",["violet","plum","wine","lavender","lilac"]],brown:["Brown",["chocolate","coffee","rust","camel","tan"]],
+ beige:["Beige and cream",["beige","cream","ivory"]],white:["White",["white"]],black:["Black",["black","charcoal"]],grey:["Grey",["grey","silver","charcoal"]]};
+const CM={
+ red:{e:["denim","white","black"],ew:"Red stands out most next to calm, plain colours, so it stays the star.",b:["rani","mustard","bottle"],bw:"Red with rani pink is a confident colour block you see in Rajasthani bandhani. Bottle green is red's opposite on the wheel, so it glows.",u:["powder","lilac","camel"],uw:"Powder blue cools red down and makes it look fresh, not loud. Few people try it, so it gets noticed.",acc:"Gold jewellery for a desi look, silver for a cooler one. A tan or black bag.",mk:"Match the lip to the red, or skip lipstick and do a bold red only on the eyes.",h:"Red and gold is the classic Indian bridal pairing for a reason: both are warm and rich."},
+ pink:{e:["white","grey","denim"],ew:"Plain colours keep pink fresh, not sugary.",b:["burnt","cherry","emerald"],bw:"Rani pink with orange is a Rajasthani favourite. Emerald and pink sit opposite on the wheel.",u:["chocolate","rust","olive"],uw:"Chocolate brown makes pink look grown-up and expensive. It's a quiet combo most people never try.",acc:"Pearls or silver. A white, nude or tan bag.",mk:"A soft pink blush and a glossy lip.",h:"Pink and green contrast borders show up on many South Indian silk saris."},
+ orange:{e:["white","denim","navy"],ew:"Blue is orange's opposite, so denim and navy calm it down.",b:["rani","teal","violet"],bw:"Orange with pink or teal looks bright and summery, like a festival.",u:["lavender","powder","bottle"],uw:"Lavender and soft orange is a surprising pastel pair that looks gentle, not loud.",acc:"Gold hoops and tan sandals.",mk:"Peach blush and a nude-orange lip.",h:"Saffron and marigold orange are everywhere in Indian festivals and flowers."},
+ yellow:{e:["white","denim","grey"],ew:"Yellow is loud on its own, so plain colours keep it easy to wear.",b:["violet","cobalt","parrot"],bw:"Purple sits opposite yellow on the wheel, so the pair really pops.",u:["wine","charcoal","sky"],uw:"Wine with mustard or haldi is warm and moody, a great autumn or winter look.",acc:"White sneakers or kolhapuris, and small gold earrings.",mk:"A warm bronze cheek and a coral lip.",h:"Haldi yellow with green or pink is a haldi and mehendi favourite."},
+ green:{e:["beige","white","denim"],ew:"Earthy shades make green look calm and expensive.",b:["rani","mustard","cobalt"],bw:"Pink and green is a festive classic, great for weddings. Green with cobalt is a rich jewel-tone pair.",u:["lavender","coral","powder"],uw:"Green with lavender looks soft and fresh, like a garden. Most people never put them together.",acc:"Gold jewellery and brown leather.",mk:"Bronze eyes and a brick or berry lip.",h:"Emerald jewellery with green is a Mughal-era look you still see in bridal sets."},
+ blue:{e:["white","beige","grey"],ew:"Soft neutrals keep bright blue looking clean.",b:["burnt","haldi","rani"],bw:"Blue with orange or yellow is a fun opposite-colour combo.",u:["blush","emerald","camel"],uw:"Blue and green next to each other look rich, like a peacock feather. Blush pink softens strong blues.",acc:"Silver jewellery and white shoes.",mk:"A bright coral or pink lip.",h:"Indigo is one of India's oldest dyes. It pairs with madder red in Ajrakh block prints."},
+ navy:{e:["white","beige","powder"],ew:"Navy works like a softer black, so light colours look crisp beside it.",b:["cherry","mustard","rani"],bw:"Navy with red or mustard looks classic and confident.",u:["coral","sage","blush"],uw:"Navy and coral is warm and cool at once, and looks great in photos.",acc:"Gold, and tan loafers or juttis.",mk:"A red lip for a classic look.",h:"Navy and white stripes have been a sailor look for over a hundred years."},
+ purple:{e:["black","grey","white"],ew:"Purple is rich, so plain colours let it shine.",b:["haldi","emerald","burnt"],bw:"Yellow is purple's opposite, so even a small touch of it pops.",u:["olive","mustard","copper"],uw:"Purple with olive is an earthy, unusual combo that looks thought-through.",acc:"Silver jewellery and a black bag.",mk:"A plum lip and soft lilac eyeshadow.",h:"Purple was once a royal colour because the dye was so rare and costly."},
+ brown:{e:["beige","cream","denim"],ew:"Browns with lighter browns look warm and put together.",b:["teal","rani","olive"],bw:"Teal and brown is an old favourite that always looks fresh.",u:["sky","lilac","butter"],uw:"Sky blue makes brown look modern and light. Lilac does the same in a softer way.",acc:"Gold and tortoiseshell sunglasses.",mk:"Brown lip liner and a nude lip.",h:"Khadi and earthy hand-dyed browns are part of India's handloom story."},
+ beige:{e:["white","coffee","black"],ew:"Beige is a base colour, so it goes with nearly every neutral.",b:["rust","olive","navy"],bw:"Rust or olive with beige gives a warm, earthy look.",u:["cobalt","cherry","lavender"],uw:"One strong colour like cobalt on a beige outfit looks sharp and intentional.",acc:"Gold, and a tan bag.",mk:"Warm nude lips and a little bronzer.",h:"Chikankari is usually light thread on pale cloth, which is why it looks so soft."},
+ white:{e:["denim","black","beige"],ew:"White goes with everything. Denim keeps it casual.",b:["cherry","cobalt","emerald"],bw:"White makes any bright colour look cleaner, so pick one and go bold.",u:["butter","sage","lilac"],uw:"White with a pale colour like butter yellow or sage looks soft and expensive.",acc:"Anything works. Try one statement piece.",mk:"Your outfit is plain, so try a bold lip.",h:"Chikankari and all-white summer looks are a Lucknow classic."},
+ black:{e:["white","grey","denim"],ew:"Black with white or grey always looks sharp.",b:["cherry","rani","mustard"],bw:"One bright colour on black looks striking.",u:["copper","sage","lavender"],uw:"Copper or sage with black is softer than red and still stands out.",acc:"Gold or silver, both work.",mk:"Winged liner and a red lip.",h:"The little black dress has been a fashion staple for about a hundred years."},
+ grey:{e:["white","black","navy"],ew:"Grey is quiet, so other neutrals keep it neat.",b:["rani","haldi","cobalt"],bw:"Grey makes bright colours look calmer and more modern.",u:["butter","lilac","rust"],uw:"Grey with butter yellow is a soft, modern pair. Rust adds warmth.",acc:"Silver jewellery.",mk:"A rosy blush and a pink lip.",h:"Grey suits have been office wear for generations. Soft colours make them feel new."}
+};
+const CM_BASE=Object.keys(CFAM);
 const CM_PIECE=[["top","A top"],["bottom","Bottoms"],["kurta","A kurta or dress"]];
-function cmHtml(){const q=S.cm||{c:"red",p:"top"},m=CM[q.c]||CM.red,b=CN[q.c]||CN.red;
+function cmHx(h){h=h.slice(1);return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255)}
+function cmHsl(h){const [r,g,b]=cmHx(h),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,S=0;if(mx!==mn){const d=mx-mn;S=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return [H,S,l]}
+function wheelMate(h){const [H,S,L]=cmHsl(h);if(S<.15)return null;const t=(H+180)%360;let best=null,bd=1e9;
+  for(const [k,[n,x]] of Object.entries(CDB)){const [h2,s2,l2]=cmHsl(x);if(s2<.25)continue;const dh=Math.min(Math.abs(h2-t),360-Math.abs(h2-t));const d=dh*2+Math.abs(l2-L)*100;if(d<bd){bd=d;best=k}}return best}
+const FAMOF={};for(const f in CFAM)for(const x of CFAM[f][1])if(!FAMOF[x])FAMOF[x]=f;
+function cmRel(a,b){const [H,S,L]=cmHsl(a),[h2,s2,l2]=cmHsl(b),dh=Math.min(Math.abs(h2-H),360-Math.abs(h2-H)),dl=Math.abs(l2-L)*100;return {rel:(S<.15||s2<.15)?"N":dh<35?"A":dh>150?"C":dh>100?"T":"M",dl}}
+function cmFix(ks,sh){const base=CDB[sh][1],out=[];ks.forEach(k=>{let x=k;const r=cmRel(base,CDB[k][1]);
+  if(k===sh||((r.rel==="A"||r.rel==="M")&&r.dl<10)){const f=FAMOF[k];if(f){let best=null,bd=-1;CFAM[f][1].forEach(a=>{if(a===sh||out.includes(a))return;const d=cmRel(base,CDB[a][1]).dl;if(d>bd){bd=d;best=a}});if(best&&bd>=12)x=best}}
+  if(!out.includes(x))out.push(x)});return out}
+function cmHtml(){const q=Object.assign({f:"red",p:"top"},S.cm||{});if(S.cm&&!S.cm.f&&CFAM[S.cm.c])q.f=S.cm.c;const fam=CFAM[q.f]||CFAM.red,sh=fam[1].includes(q.s)?q.s:fam[1][0],m0=CM[q.f]||CM.red,b=CDB[sh],m=Object.assign({},m0,{e:cmFix(m0.e,sh),b:m0.b.filter(k=>k!==sh),u:cmFix(m0.u,sh)});
   const with_={top:"Bottoms or a jacket",bottom:"A top",kurta:"A dupatta, jacket or layer"}[q.p]||"Pair it with";
-  const sw=ks=>`<div class="sw"><i style="background:${b[1]}" title="${b[0]}"></i>${ks.map(k=>`<i style="background:${CN[k][1]}" title="${CN[k][0]}"></i>`).join("")}</div>`;
-  const nm=ks=>ks.map(k=>CN[k][0].toLowerCase()).join(", ");
-  return `<h4>What goes with my outfit?</h4><p>Pick the colour you want to wear, and Sealura shows what goes with it.</p>
+  const sw=ks=>`<div class="sw"><i style="background:${b[1]}" title="${esc(b[0])}"></i>${ks.map(k=>`<i style="background:${CDB[k][1]}" title="${esc(CDB[k][0])}"></i>`).join("")}</div>`;
+  const nm=ks=>{const n=ks.map(k=>CDB[k][0].toLowerCase());return n.slice(0,-1).join(", ")+" or "+n[n.length-1]};
+  const wm=wheelMate(b[1]);
+  return `<h4>What goes with my outfit?</h4><p>Pick the colour you want to wear. Sealura shows an easy match, a bold one, and a combo most people never think of.</p>
   <label>I want to wear</label><div class="mechips">${CM_PIECE.map(([k,t])=>`<button data-cmp="${k}" aria-pressed="${q.p===k}">${esc(t)}</button>`).join("")}</div>
-  <label>In this colour</label><div class="mechips cmc">${CM_BASE.map(k=>`<button data-cmc="${k}" aria-pressed="${q.c===k}"><i style="background:${CN[k][1]}"></i>${esc(CN[k][0])}</button>`).join("")}</div>
+  <label>Colour</label><div class="mechips cmc">${CM_BASE.map(k=>`<button data-cmc="${k}" aria-pressed="${q.f===k}"><i style="background:${CDB[CFAM[k][1][0]][1]}"></i>${esc(CFAM[k][0])}</button>`).join("")}</div>
+  ${fam[1].length>1?`<label>Which shade?</label><div class="mechips cmc">${fam[1].map(k=>`<button data-cms="${k}" aria-pressed="${sh===k}"><i style="background:${CDB[k][1]}"></i>${esc(CDB[k][0])}</button>`).join("")}</div>`:""}
   <div class="pals"><div class="pal">${sw(m.e)}<b>Easy match</b><p>${esc(with_)} in ${esc(nm(m.e))}. ${esc(m.ew)}</p></div>
   <div class="pal">${sw(m.b)}<b>Bold match</b><p>${esc(with_)} in ${esc(nm(m.b))}. ${esc(m.bw)}</p></div>
-  <div class="pal"><div class="sw"><i style="background:${CN.gold[1]}"></i><i style="background:${b[1]}"></i></div><b>Finish the look</b><p><b>Accessories:</b> ${esc(m.acc)}</p><p><b>Makeup:</b> ${esc(m.mk)}</p></div></div>
+  <div class="pal">${sw(m.u)}<b>One people don't think of</b><p>${esc(with_)} in ${esc(nm(m.u))}. ${esc(m.uw)}</p></div>
+  <div class="pal"><div class="sw"><i style="background:${CDB.gold[1]}"></i><i style="background:${b[1]}"></i>${wm?`<i style="background:${CDB[wm][1]}"></i>`:""}</div><b>Finish the look</b><p><b>Accessories:</b> ${esc(m.acc)}</p><p><b>Makeup:</b> ${esc(m.mk)}</p>${wm?`<p><b>Its opposite on the colour wheel:</b> ${esc(CDB[wm][0].toLowerCase())}. A small touch of it, like earrings or a bag, makes ${esc(b[0].toLowerCase())} pop.</p>`:""}</div></div>
+  <p class="ex"><b>Did you know?</b> ${esc(m.h)}</p>
   <p class="ex">Film tip: show the outfit with each match in 3 quick cuts and ask "Which one would you wear?" People love to vote.</p>`}
+const FB_URL="";
+function fbState(){try{return JSON.parse(localStorage.getItem("sealura-fb"))||{uses:0,shown:false}}catch(e){return {uses:0,shown:false}}}
+function fbKeep(x){try{localStorage.setItem("sealura-fb",JSON.stringify(x))}catch(e){}}
+function fbCanSend(){return !!(FB_URL||(typeof DBREF!=="undefined"&&DBREF))}
+function fbMaybe(){const f=fbState();if(f.shown||f.uses!==2||!S.done)return;if(!fbCanSend()){setTimeout(()=>{if(fbCanSend())fbMaybe()},4000);return}
+  f.shown=true;fbKeep(f);let el=document.getElementById("fbbox");if(!el){el=document.createElement("div");el.id="fbbox";document.body.appendChild(el)}
+  let stars=0;const draw=()=>{el.innerHTML=`<div class="fbin" role="dialog" aria-label="Quick feedback"><h4>Quick question: is Sealura helping?</h4>
+   <div class="mechips">${[1,2,3,4,5].map(n=>`<button data-fbs="${n}" aria-pressed="${stars===n}">${n} ${"★".repeat(n)}</button>`).join("")}</div>
+   <label for="fbtx">What would make it better for you?</label><textarea id="fbtx" maxlength="400" rows="3" placeholder="Anything at all"></textarea>
+   <div class="racts" style="margin-top:12px"><button class="btn red" id="fbsend">Send</button><button class="btn ghost" id="fbno">Not now</button><span id="fbmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div></div>`;
+   el.querySelectorAll("[data-fbs]").forEach(b=>b.onclick=()=>{const t=$("fbtx").value;stars=+b.dataset.fbs;draw();$("fbtx").value=t});
+   $("fbno").onclick=()=>el.remove();
+   $("fbsend").onclick=()=>{const t=$("fbtx").value.trim(),m=$("fbmsg");if(!stars&&!t){m.textContent="Pick a rating or write a line first.";return}
+     const done=()=>{el.innerHTML=`<div class="fbin"><h4>Thank you!</h4><p>That really helps.</p></div>`;setTimeout(()=>el.remove(),2500)};
+     if(DBREF&&DBPRE){
+       window.claude.use("db").then(db=>db.doc(DBPRE+"/fb"+Date.now()).set({stars,text:t.slice(0,400),at:Date.now()})).then(done).catch(()=>{m.textContent="That didn't send. Please try again."})}
+     else if(FB_URL){fetch(FB_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({stars:String(stars),text:t.slice(0,400)})}).then(done).catch(()=>{m.textContent="That didn't send. Please try again."})}};
+  };draw()}
 const TOPIC_PTS={
  music:["Post the 15 seconds that shows your skill, not the whole song.","A cover with your own twist travels further than a perfect copy.","Show the practice, not just the performance. People follow progress.","Use the same intro sound every time so people recognise you.","Reply to comments with a short clip. It doubles your content for free."],
  makeup:["Show the before for 2 seconds. That's what makes people stay.","One product, three ways beats ten products once.","Say the price on screen. People save budget looks.","Film near a window. Natural light does more than any ring light.","Tell people what didn't work too. Honest reviews build trust fast."],
@@ -1385,9 +1434,11 @@ function start(d){
   if(d&&d.a&&d.mode!==undefined){S=Object.assign(fresh(),d)}
   else{try{applySaved(JSON.parse(localStorage.getItem(LSK)))}catch(e){}}
   if(S.a&&S.mode!=="biz"){delete S.a.style;delete S.a.sig}
+  {const f=fbState();if(!f.shown){f.uses=(f.uses||0)+1;fbKeep(f)}}
   if(!S.track||!Array.isArray(S.track.log))S.track=loadTrack();
   if(!S.streak||!S.streak.days)S.streak=loadStreak();
   drawQ();if(S.done){drawR();setTimeout(()=>{try{$("results").scrollIntoView()}catch(e){}},60)}
+  setTimeout(fbMaybe,20000);
   /* answers are saved in this browser (localStorage) */
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
