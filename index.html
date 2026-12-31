@@ -1599,7 +1599,7 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
     <div class="box" style="margin-top:16px;background:var(--p6);color:#141218"><h4>Your collab card</h4><p style="color:#4a4550">${esc(c.title)} · ${esc(P.name)} · ${fl?esc(fl.toLocaleString("en-IN"))+" followers":"add your followers in Track growth"}</p></div>
     ${collabHtml(c,P,fl)}
     <p class="qn" style="margin-top:20px">Collab ideas to pitch</p>
-    <div class="ideas">${others.map(x=>`<div class="idea"><div><span class="tag">${esc(x.title)}</span><h4 style="margin-top:10px">Swap videos for a week</h4><div class="hook"><b>Collab idea</b>You try ${esc(x.n)} your way, they try ${esc(c.n)} their way, and you both post.</div><p>Similar size, nearby niche, different audience.</p></div></div>`).join("")}</div>
+    <div class="ideas">${others.map(x=>`<div class="idea"><div><span class="tag">${esc(x.title)}</span><h4 style="margin-top:10px">Swap videos for a week</h4><div class="hook"><b>Collab idea</b>${x.n===c.n?`You each film the same ${esc(c.n)} idea your own way, then post both and ask people to pick a side.`:`You try ${esc(x.n)} your way, they try ${esc(c.n)} their way, and you both post.`}</div><p>Pitch this to a creator who makes ${esc(x.title.toLowerCase())} videos.</p></div></div>`).join("")}</div>
     <p class="lead" style="margin:14px 0 0;font-size:13px">Use these when you message a match.</p>`;
   }else if(S.tab==="deals"){
     body=`<h3 class="rh" style="margin-top:20px">Brand deal board</h3>
