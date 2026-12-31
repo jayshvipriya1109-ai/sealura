@@ -654,6 +654,7 @@ function drawR(){
    <div class="racts"><button class="btn red" id="copyaura">Copy my aura</button><span id="auramsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
    <p class="lead" style="margin:10px 0 0;font-size:13px">Take a screenshot of your aura card to post it on your story. Comparing auras with friends is coming soon.</p>`})()}
   <div class="stephead" id="st2"><b>2</b><div><h3>Today's post</h3><p>Not sure what to post? Start here.</p></div></div>
+  ${(()=>{try{return spHtml(S.niches&&S.niches.length?{n:(nicheInfo(S.niches[Math.max(0,S.pick)])||{}).n||"content"}:{n:"content"})}catch(e){return ""}})()}
   ${(()=>{const q=S.tq||{},tp=q.done?tqPost(q):null;
    return `<div class="box meprof tqbox"><h4>What should I post today?</h4>
    <p>Answer 3 quick questions about your day. Sealura gives you one post, with the first line already written.</p>
@@ -1310,6 +1311,82 @@ function langCapsHtml(){const ul=userLang();if(!ul)return "";
   <h3 class="rh" style="margin-top:18px">Hooks in ${esc(ul.n)}</h3><div class="capgrid">${ul.L.h.map(x=>`<button class="capchip" data-lcopy="${esc(x)}">${esc(x)}</button>`).join("")}</div>
   <p class="ex">Tap any line to copy it. Say the hook in the first 2 seconds, then tell your story.</p>${ai}`}
 function langWire(root){root.querySelectorAll("[data-lcopy]").forEach(b=>b.onclick=()=>{const o=b.textContent;const ok=()=>{b.textContent="Copied";setTimeout(()=>{b.textContent=o},1200)};try{navigator.clipboard.writeText(b.dataset.lcopy).then(ok,()=>{})}catch(e){}})}
+/* Special days. Movable dates checked for 2027 (New Delhi panchang and state holiday lists); dates can differ by a day by state. */
+const SP_DATES={2027:{sankranti:"01-15",eid:"03-10",holi:"03-22",bakrid:"05-17",rakhi:"08-17",janmashtami:"08-25",ganesh:"09-04",navratri:"09-30",dussehra:"10-09",karwa:"10-18",diwali:"10-29",bhaidooj:"10-31",chhath:"11-04",gurpurab:"11-14"}};
+const SP_FIXED={newyear:"01-01",republic:"01-26",valentine:"02-14",women:"03-08",independence:"08-15",teachers:"09-05",children:"11-14",christmas:"12-25",nye:"12-31"};
+function nthSun(y,m,n){const d=new Date(y,m-1,1);const first=(7-d.getDay())%7+1;return `${String(m).padStart(2,"0")}-${String(first+7*(n-1)).padStart(2,"0")}`}
+const SP={
+ newyear:["New Year's Day",[c=>I("My one-word goal for this year","I picked one word for this year. Here's why.","Show the word written on paper or a mirror.","Say what it means for you in two lines.","Ask people to comment their word."),
+   c=>I(`A tiny ${c.n} promise for the year`,`One small ${c.n} thing I'll do every week this year.`,"Say the promise in one line.","Show the first try, today.","Ask people to hold you to it."),
+   c=>I("Last year in 10 seconds","My whole last year in 10 seconds.","Cut 10 quick clips from your gallery, one second each.","End on today's view.","Caption it with one honest line.")]],
+ sankranti:["Makar Sankranti",[c=>I("Kite day, my way","Kite day, but I've never flown one properly.","Show your first try, mistakes included.","Ask someone older for one tip.","Show your best flight."),
+   c=>I("Til-gud laddoos with mummy","Making til laddoos with my mom. Her rules only.","Show the ingredients and her one secret.","Film the rolling in close-up.","End with the first bite."),
+   c=>I("How my family does Sankranti","How my family does Sankranti vs how my friends do.","Show 3 things your family does.","Ask a friend to share theirs.","Ask people what they call this day.")]],
+ republic:["Republic Day",[c=>I("Things that make me proud of India","3 small things that make me proud to be Indian.","Show each one in 3 seconds: a street, a food, a person.","Say one line for each.","Ask people to add theirs."),
+   c=>I("Tricolour outfit, no costume","A tricolour outfit you can actually wear out.","Show 3 pieces in saffron, white and green.","Style them in a simple, everyday way.","Ask which look people would wear."),
+   c=>I(`${cap(c.n)}, Indian edition`,`${cap(c.n)}, but make it desi.`,"Pick one idea from your niche with an Indian twist.","Show it in 3 short steps.","Ask what desi twist to try next.")]],
+ valentine:["Valentine's Day",[c=>I("Valentine's for my family","My Valentine this year is my mom.","Plan a small surprise for a family member.","Film their reaction, with their OK.","Ask people who their Valentine is."),
+   c=>I("Self-love date","A full date, with myself.","Show 3 small things you do for yourself.","Say how it felt in one line.","Ask people what their self-love day looks like."),
+   c=>I("Gift ideas under ₹500","Valentine's gifts under ₹500 that don't look cheap.","Show 4 gifts with their prices.","Wrap one nicely on camera.","Ask which one people would want.")]],
+ eid:["Eid",[c=>I("Eid with my people","What Eid looks like in my home.","Show the morning: new clothes, the table, the hugs.","Share one family tradition.","Wish everyone Eid Mubarak at the end."),
+   c=>I("Sheer khurma, step by step","The sheer khurma my family makes every Eid.","Show the ingredients.","Cook it in quick steps.","End with serving it to family."),
+   c=>I("My friend teaches me Eid","My friend showed me their Eid. I loved it.","Show you learning one tradition.","Ask them what Eid means to them.","End with a shared meal.")]],
+ women:["Women's Day",[c=>I("The women who raised me","The women who made me who I am.","Show photos of 3 women in your life.","Say one thing you learned from each.","Ask people to tag a woman they love."),
+   c=>I("My mom's day, from 5 AM","Following my mom's day for 24 hours.","Show her morning, her work and her small breaks, with her OK.","Count what she did in one day.","Say thank you on camera."),
+   c=>I("Women in my city","I asked 3 women in my city one question.","Ask: what are you proud of this year?","Show their answers, with their OK.","End with your own answer.")]],
+ holi:["Holi",[c=>I("Holi skin and hair prep","Do this before Holi and thank me later.","Show oil on hair and skin, and old clothes ready.","Show the colours you'll use.","Show the after: how easily it washes off."),
+   c=>I("Holi in slow motion","Holi, but in slow motion.","Film colours thrown in slow motion.","Add soft music.","End on a colourful face, laughing."),
+   c=>I("Gujiya with nani","Making gujiya with nani. She has opinions.","Show the filling.","Film the folding, her way vs yours.","End with a taste test.")]],
+ bakrid:["Eid al-Adha",[c=>I("What this Eid means at home","What Eid al-Adha means in my home.","Show the morning and the family together.","Share one tradition in a sentence.","Wish everyone Eid Mubarak."),
+   c=>I("Eid outfit, three ways","One kurta, three Eid looks.","Show 3 ways to style it.","Add one accessory for each.","Ask which one people would wear.")]],
+ mother:["Mother's Day",[c=>I("My mom reacts to old photos","My mom reacts to her own old photos.","Show her 3 old photos.","Film her honest reactions.","Say thank you at the end."),
+   c=>I("Things my mom says","Things every Indian mom says.","Act out 4 lines your mom always says.","End with one thing you're grateful for.","Ask people to add their mom's line.")]],
+ friendship:["Friendship Day",[c=>I("How my best friend and I met","How my best friend and I met.","Tell the story in 3 lines.","Show an old photo and a new one.","Ask people to tag their best friend."),
+   c=>I("Friend vs friend challenge","Who knows me better?","Ask 2 friends the same 5 questions about you.","Show the funniest answers.","Reveal who won.")]],
+ father:["Father's Day",[c=>I("Dad's advice that stuck","The one piece of advice from my dad I still use.","Say the advice.","Tell when it helped you.","Ask people for their dad's best line."),
+   c=>I("Teaching my dad a trend","I taught my dad a trend. He nailed it.","Show the trend once.","Film his first try and his best try.","End on him doing it better than you.")]],
+ rakhi:["Raksha Bandhan",[c=>I("Rakhi gift reveal","What my brother gave me this Rakhi.","Show the wrapped gift.","Open it on camera.","Show your honest reaction."),
+   c=>I("Sibling roast","Things only my sibling knows about me.","Each says 3 funny facts about the other.","Keep it kind.","End with the rakhi tie."),
+   c=>I("Handmade rakhi","I made a rakhi at home in 10 minutes.","Show what you need.","Make it in 3 steps.","Tie it for the last shot.")]],
+ independence:["Independence Day",[c=>I("Freedom means","What freedom means to me, in one line.","Say your line.","Ask 3 people around you the same question, with their OK.","End with the flag or the sky."),
+   c=>I("Made in India picks","5 made-in-India things I use every day.","Show each one for 2 seconds.","Say why you like it.","Ask people for their favourite.")]],
+ janmashtami:["Janmashtami",[c=>I("Little Krishna dress-up","Dressing up the little one as Krishna.","Show the outfit and the flute.","Film the dress-up.","End on the cutest pose, with their parents' OK."),
+   c=>I("Makhan mishri at home","Making Krishna's favourite at home.","Show the ingredients.","Make it in 3 steps.","Show the plate for the puja.")]],
+ ganesh:["Ganesh Chaturthi",[c=>I("Bringing Bappa home","Bringing Bappa home this year.","Film the arrival.","Show the decoration in quick cuts.","End with the aarti."),
+   c=>I("Eco-friendly Ganpati decor","Ganpati decor with zero plastic.","Show the things you used: flowers, paper, clay.","Make one piece on camera.","Show the full setup.")]],
+ teachers:["Teachers' Day",[c=>I("The teacher I never thanked","To the teacher I never thanked.","Say their name and subject.","Share one thing they taught you.","Ask people to tag a teacher."),
+   c=>I("Teaching like my teachers","Imitating my school teachers.","Act out 3 teachers' famous lines.","Keep it kind and funny.","Ask people to share theirs.")]],
+ navratri:["Navratri",[c=>I("9 days, 9 colours","Navratri colour of the day, styled my way.","Show today's colour.","Style one simple outfit in it.","Ask people to post theirs."),
+   c=>I("Garba steps for beginners","Garba for people with two left feet.","Teach 2 easy steps slowly.","Do them together at normal speed.","Ask people to try and tag you.")]],
+ dussehra:["Dussehra",[c=>I("Bad habit I'm burning","The one habit I'm leaving behind this Dussehra.","Write it on paper.","Say why it has to go.","End with a fresh start shot."),
+   c=>I("Ravan dahan in my city","Dussehra in my city, from the crowd.","Film the crowd and the lights.","Show the moment the effigy burns, from a safe distance.","End with the walk home.")]],
+ karwa:["Karwa Chauth",[c=>I("Karwa Chauth from a daughter's view","Watching my mom keep Karwa Chauth.","Show her day, with her OK.","Show the moon moment.","Ask her what it means to her."),
+   c=>I("Mehendi in 10 minutes","Simple mehendi you can do yourself.","Show the design.","Apply it in fast forward.","Show the colour the next day.")]],
+ diwali:["Diwali",[c=>I("Diwali glow-up of my room","My room's Diwali glow-up, for under ₹500.","Show the room before.","Add lights, diyas and one rangoli.","Reveal the after with the lights off."),
+   c=>I("Rangoli in 5 minutes","A rangoli anyone can make in 5 minutes.","Show the colours and a simple tool.","Make it in fast forward.","Light diyas around it."),
+   c=>I("Diwali with my family","Our Diwali, in 30 seconds.","Show the morning cleaning, the puja and the sweets.","Add one family moment.","End with everyone in one frame.")]],
+ bhaidooj:["Bhai Dooj",[c=>I("Tilak and a tiny fight","Bhai Dooj at our home: tilak, gifts and one tiny fight.","Show the tilak.","Show the gift swap.","End with a hug, or a fight.")]],
+ chhath:["Chhath Puja",[c=>I("Chhath at the ghat","Chhath at the ghat, at sunrise.","Film the soft morning light and the diyas.","Show the offering, from a respectful distance.","Say one line on what it means."),
+   c=>I("Thekua with my family","Making thekua the way my family does.","Show the ingredients.","Show the shaping with the mould.","End with them ready for the puja.")]],
+ gurpurab:["Guru Nanak Jayanti",[c=>I("Langar, the kindest meal","What I learned at a langar.","Show the kitchen and volunteers, with their OK.","Share one line about serving everyone equally.","End with the meal.")]],
+ children:["Children's Day",[c=>I("Little me vs me now","Little me vs me now.","Show an old childhood photo.","Copy the pose today.","Say one thing little you would think."),
+   c=>I("Games we played as kids","Games every 90s and 2000s kid played.","Show 3 games in quick clips.","Play one with friends.","Ask which one people miss.")]],
+ christmas:["Christmas",[c=>I("Christmas on a budget","A Christmas corner for under ₹300.","Show what you bought.","Set it up in fast forward.","Reveal it with the lights on."),
+   c=>I("Plum cake at home","Plum cake without an oven.","Show the ingredients.","Bake it in a pressure cooker, step by step.","Show the first slice.")]],
+ nye:["New Year's Eve",[c=>I("This year in 3 photos","My year in 3 photos.","Show 3 photos that sum up your year.","Say one line for each.","Ask people to share their 3."),
+   c=>I("Countdown with my people","Midnight with my people.","Film the last 10 seconds.","Show the hugs and the noise.","End with one wish for next year.")]]
+};
+function spList(y){const L=[];const add=(k,md)=>{if(md&&SP[k])L.push({k,d:new Date(y,+md.slice(0,2)-1,+md.slice(3,5))})};
+  for(const k in SP_FIXED)add(k,SP_FIXED[k]);add("mother",nthSun(y,5,2));add("father",nthSun(y,6,3));add("friendship",nthSun(y,8,1));
+  const m=SP_DATES[y]||{};for(const k in m)add(k,m[k]);return L.sort((a,b)=>a.d-b.d)}
+function specialNow(now){const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());const L=[...spList(t.getFullYear()),...spList(t.getFullYear()+1)];
+  const days=x=>Math.round((x.d-t)/864e5);const up=L.filter(x=>days(x)>=0);const today=up.filter(x=>days(x)===0),soon=up.filter(x=>days(x)>0&&days(x)<=5),next=up.find(x=>days(x)>0);
+  return {today,soon,next,days}}
+function spHtml(c){const s=specialNow(new Date());const fmt=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+  const block=(x,lead)=>{const [nm,list]=SP[x.k];return `<div class="box meprof" style="margin-bottom:16px"><span class="tag">${esc(lead)}</span><h4 style="margin-top:10px">${esc(nm)} ideas</h4><div class="ideas">${list.map(f=>f(c)).map((d,i)=>`<div class="idea"><div class="n">${i+1}</div><div><h4>${esc(d.t)}</h4><div class="hook"><b>Hook:</b> “${esc(d.h)}”</div><ul class="script">${d.s.map(z=>`<li><span>${esc(z)}</span></li>`).join("")}</ul></div></div>`).join("")}</div></div>`};
+  if(s.today.length)return s.today.map(x=>block(x,"Today's special")).join("")+s.soon.slice(0,1).map(x=>block(x,`Coming up in ${s.days(x)} day${s.days(x)>1?"s":""}: ${fmt(x.d)}`)).join("");
+  if(s.soon.length)return block(s.soon[0],`Coming up in ${s.days(s.soon[0])} day${s.days(s.soon[0])>1?"s":""}: ${fmt(s.soon[0].d)}. Film it early`);
+  return s.next?`<p class="ex" style="margin:0 0 16px"><b>Next special day:</b> ${esc(SP[s.next.k][0])} on ${esc(fmt(s.next.d))}. Ideas for it show up here 5 days before.</p>`:""}
 const TOPIC_PTS={
  music:["Post the 15 seconds that shows your skill, not the whole song.","A cover with your own twist travels further than a perfect copy.","Show the practice, not just the performance. People follow progress.","Use the same intro sound every time so people recognise you.","Reply to comments with a short clip. It doubles your content for free."],
  makeup:["Show the before for 2 seconds. That's what makes people stay.","One product, three ways beats ten products once.","Say the price on screen. People save budget looks.","Film near a window. Natural light does more than any ring light.","Tell people what didn't work too. Honest reviews build trust fast."],
