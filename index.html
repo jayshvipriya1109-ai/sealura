@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#121016">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sealura">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>Sealura: a content niche that&#39;s only yours</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -237,6 +245,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .tqbox{margin-top:0;margin-bottom:22px}.tqbox textarea{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink);resize:vertical}
 .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}.pal{background:var(--bg);border-radius:16px;padding:14px}.pal .sw{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-bottom:10px}.pal .sw i{flex:1}.pal p{font-size:14px;margin:6px 0}.pal small{font-size:11px;color:var(--soft);letter-spacing:.5px}
 .cmc button{display:inline-flex;align-items:center;gap:6px}.cmc button i{width:14px;height:14px;border-radius:50%;border:1px solid #0003;display:inline-block}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(18,16,22,.96);border-top:1px solid #2e2a35;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}#bnav:empty{display:none}
+#bnav .bn{display:flex;max-width:560px;margin:0 auto;justify-content:space-around}
+#bnav button{flex:1;min-width:0;background:none;border:0;color:var(--mute);font:inherit;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:14px;cursor:pointer}
+#bnav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bnav button[aria-current="true"]{color:var(--ink);background:#2a2531}
+#bnav button:focus-visible{outline:2px solid var(--p1);outline-offset:2px}
+body.hasbnav{padding-bottom:84px}
+@keyframes sfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#swrap,#rwrap,#twrap{animation:sfade .28s ease}
+@media (display-mode: standalone){nav{padding-top:env(safe-area-inset-top)}nav .l{display:none}#how,#faq,footer{display:none}body.isdone .hero{display:none}#bnav{padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}}
+body.hasbnav #fbbox{bottom:84px}
 #fbbox{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;justify-content:center}.fbin{background:var(--card);border:1.5px solid #3a3542;border-radius:20px;padding:18px;max-width:520px;width:100%;box-shadow:0 10px 40px #0008}.fbin h4{margin:0 0 10px}.fbin label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}.fbin textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
 .captx{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink);margin-top:14px}.capgrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.capchip{font:inherit;font-size:16px;font-weight:700;padding:12px 18px;border-radius:999px;border:1.5px solid #3a3542;background:var(--card);color:var(--ink);cursor:pointer}
 .qcard input#nm,.qcard input#langname{width:100%;font:inherit;font-size:16px;padding:14px 18px;border-radius:16px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink)}
@@ -291,6 +309,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 </section>
 
 <div id="stepbar" class="wrap"></div>
+<nav id="bnav" aria-label="Sealura sections"></nav>
 
 <section id="results">
   <div class="wrap" id="rwrap"></div>
@@ -632,13 +651,22 @@ function nicheInfo(c){
   const label=score>=5?"Very few people do this":score>=4?"Not many people do this":"Less crowded than plain "+n;
   return {N,n,A,B,title,score,label};
 }
+const BN=[["st2","Today",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],["ideas","Ideas",'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'],["postbox","Post",'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'],["trends","Trends",'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'],["st6","Tools",'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.8-.7-.7-2.8z"/>']];
+let BN_ON="st2";
+function bnavDraw(show){const n=$("bnav");if(!n)return;try{document.body.classList.toggle("hasbnav",!!show);document.body.classList.toggle("isdone",!!show)}catch(e){}
+  if(!show){n.innerHTML="";return}
+  n.innerHTML=`<div class="bn">${BN.map(([k,l,ic])=>`<button data-bj="${k}" aria-current="${BN_ON===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join("")}</div>`;
+  n.querySelectorAll("[data-bj]").forEach(b=>b.onclick=()=>{const k=b.dataset.bj;BN_ON=k;n.querySelectorAll("[data-bj]").forEach(x=>x.setAttribute("aria-current",String(x===b)));
+    if(k==="ideas"||k==="trends"){if(S.pick<0){const h=$("st3");if(h)h.scrollIntoView({behavior:"smooth"});return}S.tab=k;drawStudio();save();const h=$("st4");if(h)h.scrollIntoView({behavior:"smooth"});return}
+    const el=$(k);if(el)el.scrollIntoView({behavior:"smooth"})})}
 function drawR(){
-  paint();$("studio").classList.remove("on");$("tools").classList.remove("on");$("stepbar").innerHTML="";
+  paint();bnavDraw(false);$("studio").classList.remove("on");$("tools").classList.remove("on");$("stepbar").innerHTML="";
   if(S.mode==="biz")return drawBiz();
   if(S.mode==="founder")return drawFounder();
   const a=S.a,p=PERSONAS[personaKey(a)];
   S.niches=makeNiches(a,S.seed);
   const r=$("results");r.classList.add("on");
+  bnavDraw(true);
   $("stepbar").innerHTML=`<nav class="stepnav" aria-label="Sealura steps">${[["st1","About you"],["st2","Today's post"],["st3","Your niche"],["st4","Ideas and scripts"],["st5","Captions"],["st6","Creator tools"]].map((x,i)=>`<button data-jump="${x[0]}">${i+1}. ${x[1]}</button>`).join("")}</nav>`;
   $("rwrap").innerHTML=`
   <div class="stephead" id="st1"><b>1</b><div><h3>${myName()?`Hi ${esc(cap(myName()))}! This is you`:"About you"}</h3><p>Your creator type and your aura.</p></div></div>
@@ -683,7 +711,7 @@ function drawR(){
   const tl=$("tools");tl.classList.add("on");$("twrap").innerHTML=`
   <div class="stephead" id="st6"><b>6</b><div><h3>Creator tools</h3><p>Extra help for posts, text and outfits.</p></div></div>
   ${kcHtml(null)}
-  <div class="box meprof"><h4>Write a LinkedIn or X post that gets comments</h4>
+  <div class="box meprof" id="postbox"><h4>Write a post for LinkedIn or X</h4>
   <p>Sharp takes on products, marketing, brands and the place you're from. Sealura writes the ideas, so it's not just your words repeated. Your phone number and email are never added.</p>
   <label for="mefrom">Where I'm from</label><input id="mefrom" maxlength="40" value="${esc(ME.from||"")}" placeholder="Your city">
   <label>What I want to post about</label><div class="mechips">${ME_TOPICS.map(([k,t])=>`<button data-metopic="${k}" aria-pressed="${(ME.topics||[]).includes(k)}">${esc(t)}</button>`).join("")}</div>
@@ -1866,6 +1894,8 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 }
 </script>
 <script>
+/* Works offline once opened: keeps a copy of the app on the phone. */
+if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 /* Visitor counter (GoatCounter: no cookies, no personal data). Put the site code here once the account exists. */
 (function(){const GC_CODE="";if(!GC_CODE)return;const s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.dataset.goatcounter="https://"+GC_CODE+".goatcounter.com/count";document.body.appendChild(s)})();
 </script>
