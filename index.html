@@ -652,7 +652,8 @@ function drawR(){
    <div class="auracard" id="aurac"><div class="blob" style="background:${bg}"></div><small>My Sealura aura</small><h4>${esc(p[0])}</h4><p style="margin:0;font-weight:600">${esc(x0.title)}</p>
    <div class="sw">${au.slice(0,8).map(x=>`<i style="background:${x}"></i>`).join("")}</div></div>
    <div class="racts"><button class="btn red" id="copyaura">Copy my aura</button><span id="auramsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
-   <p class="lead" style="margin:10px 0 0;font-size:13px">Take a screenshot of your aura card to post it on your story. Comparing auras with friends is coming soon.</p>`})()}
+   <div class="racts" style="margin-top:8px"><button class="btn ghost" id="shareaura">Compare with a friend</button><span id="shmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div>
+   <p class="lead" style="margin:10px 0 0;font-size:13px">Send your friend the link. When they finish the quiz, you both see how much your auras match. Screenshot your card to post it on your story.</p>${auraCompareHtml()}`})()}
   <div class="stephead" id="st2"><b>2</b><div><h3>Today's post</h3><p>Not sure what to post? Start here.</p></div></div>
   ${(()=>{try{return spHtml(S.niches&&S.niches.length?{n:(nicheInfo(S.niches[Math.max(0,S.pick)])||{}).n||"content"}:{n:"content"})}catch(e){return ""}})()}
   ${(()=>{const q=S.tq||{},tp=q.done?tqPost(q):null;
@@ -724,6 +725,9 @@ function drawR(){
   const ca=$("copyaura");if(ca)ca.onclick=()=>{const t=`My Sealura aura: ${p[0]}. My niche: ${nicheInfo(S.niches[0]).title}. Find yours on Sealura.`;
     const m=$("auramsg");if(!navigator.clipboard){m.textContent="Couldn't copy here. Take a screenshot instead.";return}
     navigator.clipboard.writeText(t).then(()=>m.textContent="Copied.").catch(()=>m.textContent="Couldn't copy here. Take a screenshot instead.")};
+  {const sh=$("shareaura");if(sh)sh.onclick=()=>{const l=auraLink(),m=$("shmsg"),t=`My Sealura aura is ${p[0]}. Take the quiz and see how much we match: ${l}`;
+    if(navigator.share){navigator.share({text:t}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>m.textContent="Link copied. Send it to a friend.").catch(()=>m.textContent="Couldn't copy here.")}else m.textContent="Couldn't copy here."};
+   const ac=$("auraclr");if(ac)ac.onclick=()=>{try{localStorage.removeItem("sealura-friend")}catch(e){}drawR()}}
   const mo=$("more");if(mo)mo.onclick=()=>{S.seed++;S.pick=-1;drawR();save()};
   r.querySelectorAll(UNLOCKED?"[data-pick]":".niches:not(.blur) [data-pick]").forEach(b=>b.onclick=()=>{S.pick=+b.dataset.pick;S.plat=null;S.off=0;S.tab="ideas";drawR();drawStudio();$("studio").scrollIntoView();save()});
   if(S.pick>=0)drawStudio();
@@ -1387,6 +1391,88 @@ function spHtml(c){const s=specialNow(new Date());const fmt=d=>d.toLocaleDateStr
   if(s.today.length)return s.today.map(x=>block(x,"Today's special")).join("")+s.soon.slice(0,1).map(x=>block(x,`Coming up in ${s.days(x)} day${s.days(x)>1?"s":""}: ${fmt(x.d)}`)).join("");
   if(s.soon.length)return block(s.soon[0],`Coming up in ${s.days(s.soon[0])} day${s.days(s.soon[0])>1?"s":""}: ${fmt(s.soon[0].d)}. Film it early`);
   return s.next?`<p class="ex" style="margin:0 0 16px"><b>Next special day:</b> ${esc(SP[s.next.k][0])} on ${esc(fmt(s.next.d))}. Ideas for it show up here 5 days before.</p>`:""}
+/* ---------- working model: sheet link, aura compare, collab, gigs, trends ---------- */
+const SHARE_BASE="https://jayshvipriya1109-ai.github.io/sealura/";
+function sheetPost(o){if(!SHEET_URL)return Promise.reject(new Error("off"));return fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)})}
+const SHEET_C={};
+function sheetList(kind){if(!SHEET_URL)return Promise.resolve(null);if(!SHEET_C[kind])SHEET_C[kind]=fetch(SHEET_URL+"?list="+kind).then(r=>r.json()).then(j=>Array.isArray(j)?j:[]).catch(()=>{delete SHEET_C[kind];return null});return SHEET_C[kind]}
+const cleanHandle=h=>{const x=String(h||"").trim().replace(/^@+/,"").replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/\/.*$/,"");return /^[A-Za-z0-9._]{1,30}$/.test(x)?x:""};
+const igLink=h=>{const x=cleanHandle(h);return x?`<a href="https://www.instagram.com/${x}/" target="_blank" rel="noopener">@${esc(x)}</a>`:""};
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+/* aura compare */
+const HEX=/^#[0-9a-fA-F]{6}$/;
+function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64d(s){s=String(s).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function auraCheck(o){if(!o||typeof o!=="object")return null;const str=(x,n)=>String(x==null?"":x).slice(0,n);
+  const c=(Array.isArray(o.c)?o.c:[]).filter(x=>HEX.test(String(x))).slice(0,6);if(c.length<2)return null;
+  const i=(Array.isArray(o.i)?o.i:[]).map(String).filter(k=>INT[k]).slice(0,5);
+  return {n:str(o.n,30),w:str(o.w,30),t:str(o.t,80),c,i,v:["shy","calm","bubbly","bold"].includes(o.v)?o.v:""}}
+function myAura(){const a=S.a||{},p=PERSONAS[personaKey(a)];let t="";try{t=nicheInfo(S.niches[0]).title}catch(e){}
+  return {n:myName(),w:p?p[0]:"",t,c:[...new Set(auraColors().filter(x=>HEX.test(x)))].slice(0,6),i:(a.interests||[]).slice(0,5),v:a.vibe||""}}
+function auraLink(){return SHARE_BASE+"#aura="+b64e(myAura())}
+(function(){try{const m=String(location.hash||"").match(/aura=([A-Za-z0-9_-]{10,1200})/);if(!m)return;const f=auraCheck(b64d(m[1]));if(f){lsSet("sealura-friend",f)}
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}catch(e){}})();
+function hueOf(h){const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return 0;
+  let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (x*60+360)%360}
+function auraMatch(A,B){const ia=new Set(A.i),ib=new Set(B.i),inter=[...ia].filter(k=>ib.has(k)),uni=new Set([...ia,...ib]).size||1;
+  const hd=A.c.map(x=>Math.min(...B.c.map(y=>{const d=Math.abs(hueOf(x)-hueOf(y));return Math.min(d,360-d)}))),avg=hd.reduce((s,x)=>s+x,0)/(hd.length||1);
+  const score=Math.round(35+inter.length/uni*35+(A.v&&A.v===B.v?10:A.v&&B.v?4:6)+Math.max(0,20-avg/4.5));return {score:Math.min(99,score),shared:inter}}
+function auraCompareHtml(){const f=lsGet("sealura-friend");const F=f&&auraCheck(f);if(!F||!S.done)return "";const M=myAura();if(M.c.length<2)return "";const m=auraMatch(M,F);const fn=F.n?cap(F.n):"Your friend";
+  const sw=c=>`<div class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join("")}</div>`;
+  const line=m.score>=80?"You two are a rare match.":m.score>=60?"Different enough to be fun, close enough to click.":"Total opposites, which makes the best collab videos.";
+  const idea=m.shared.length?`Make a reel together on ${INT[m.shared[0]][1]}, each doing it your own way.`:`Swap niches for a day: you try theirs, they try yours.`;
+  return `<div class="box meprof" id="auracmp" style="margin-top:16px"><h4>${esc(cap(M.n||"You"))} vs ${esc(fn)}: ${m.score}% match</h4><p>${esc(line)}</p>
+   <div class="pals"><div class="pal"><b>${esc(M.n?cap(M.n):"You")}: ${esc(M.w)}</b><p>${esc(M.t)}</p>${sw(M.c)}</div><div class="pal"><b>${esc(fn)}: ${esc(F.w)}</b><p>${esc(F.t)}</p>${sw(F.c)}</div></div>
+   ${m.shared.length?`<p class="ex"><b>You both love:</b> ${esc(m.shared.map(k=>INT[k][1]).join(", "))}</p>`:""}
+   <p class="ex"><b>Reel idea for you two:</b> ${esc(idea)} Start with “Our auras are ${m.score}% the same. Let's see.”</p>
+   <div class="racts"><button class="btn ghost mini" id="auraclr">Remove ${esc(fn)}'s aura</button></div></div>`}
+/* collab match */
+function collabHtml(c,P,fl){const me=lsGet("sealura-collab");
+  if(!SHEET_URL)return `<div class="box" style="margin-top:16px"><h4>Join the collab list</h4><p>${AI_OK?"In your own Sealura, the collab list lives on the public site. Open it there to join and see real matches.":"The collab list opens as soon as Sealura's maker connects it. Check back soon."}</p>${AI_OK?`<div class="racts"><a class="btn red" href="${SHARE_BASE}" target="_blank" rel="noopener">Open the public Sealura</a></div>`:""}</div>`;
+  if(!me)return `<div class="box meprof" style="margin-top:16px"><h4>Join the collab list</h4><p>Real creators who join show up here, matched by niche and size.</p>
+   <label for="cjh">Your Instagram handle</label><input id="cjh" maxlength="31" placeholder="@yourname" autocomplete="off">
+   <label for="cjc" style="margin-top:12px">Your city (optional)</label><input id="cjc" maxlength="30" placeholder="For example: Jamshedpur">
+   <div class="racts" style="margin-top:12px"><button class="btn red" id="cjgo">Join collab match</button><span id="cjmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div>
+   <p class="hint" style="margin:10px 0 0;font-size:13px">Your first name, handle, niche, city and follower count will be shown to other creators here and saved for Sealura's maker. To be removed, message Sealura's maker.</p></div>`;
+  return `<div class="box meprof" style="margin-top:16px"><h4>You're on the collab list as @${esc(me.h)}</h4><div id="cjlist"><p>Finding creators for you...</p></div></div>`}
+function collabScore(me,o,ints,fl){const oi=String(o.ints||"").split(",").map(s=>s.trim());let sc=0;const sh=ints.filter(k=>oi.includes(k));sc+=sh.length?20:0;if(o.niche&&o.niche!==me.niche)sc+=10;
+  const f=Number(o.followers)||0;if(fl&&f){const r=f/fl;sc+=r>=0.5&&r<=2?30:r>=0.25&&r<=4?15:0}else sc+=10;if(me.city&&o.city&&String(o.city).toLowerCase()===me.city.toLowerCase())sc+=15;return sc}
+function collabFill(c,ints,fl){const box=$("cjlist");const me=lsGet("sealura-collab");if(!box||!me||!me.h)return;
+  sheetList("collab").then(L=>{if(!$("cjlist"))return;if(L===null){box.innerHTML=`<p>Couldn't load the list just now. Check your internet and open this tab again.</p>`;return}
+   const others=L.filter(o=>cleanHandle(o.handle)&&cleanHandle(o.handle).toLowerCase()!==String(me.h).toLowerCase()).map(o=>[o,collabScore(me,o,ints,fl)]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+   if(!others.length){box.innerHTML=`<p>No other creators have joined yet. Share Sealura with a creator friend, and they'll show up here when they join.</p>`;return}
+   box.innerHTML=`<p>Message them on Instagram with your collab idea.</p><div class="ideas">${others.map(([o])=>{const f=Number(o.followers)||0;return `<div class="idea"><div><span class="tag">${esc(String(o.niche||"Creator").slice(0,60))}</span><h4 style="margin-top:10px">${esc(cap(String(o.name||"A creator").slice(0,30)))} ${igLink(o.handle)}</h4><p>${f?esc(f.toLocaleString("en-IN"))+" followers":"New creator"}${o.city?" · "+esc(String(o.city).slice(0,30)):""}</p><div class="hook"><b>Collab idea</b>You try their niche your way, they try ${esc(c.n)} their way, and you both post.</div></div></div>`}).join("")}</div>`})}
+/* brand deals */
+function dealsFill(c){const box=$("gglist");if(!box)return;sheetList("gig").then(L=>{if(!$("gglist"))return;
+  if(L===null){box.innerHTML=`<p>Couldn't load the deal board just now. Check your internet and open this tab again.</p>`;return}
+  const ints=(S.a.interests||[]).map(k=>INT[k]?INT[k][1]:k);const G=L.filter(g=>g&&g.brand).map(g=>[g,ints.some(k=>String(g.niche||"").toLowerCase().includes(k))?1:0]).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  if(!G.length){box.innerHTML=`<p>No live gigs yet. Brands can post one from "My business" on Sealura, and each one shows here once Sealura's maker checks it.</p>`;return}
+  box.innerHTML=`<div class="ideas">${G.map(([g,fit])=>`<div class="idea"><div>${fit?`<span class="tag">Fits your niche</span>`:""}<h4 style="margin-top:10px">${esc(String(g.brand).slice(0,40))} ${igLink(g.handle)}</h4><p>${esc(String(g.what||"").slice(0,200))}</p><div class="hook"><b>Pay (set by the brand)</b>${esc(String(g.pay||"Ask the brand").slice(0,40))}</div>
+   <label for="ap${+g.id}" style="margin-top:10px">One line on why you're a good fit</label><input id="ap${+g.id}" maxlength="200" placeholder="For example: I make 30-second recipe reels for students">
+   <div class="racts" style="margin-top:8px"><button class="btn red mini" data-apply="${+g.id}" data-brand="${esc(String(g.brand).slice(0,40))}">Apply</button><span id="apm${+g.id}" aria-live="polite" style="align-self:center;font-weight:700"></span></div></div></div>`).join("")}</div>
+   <p class="hint" style="margin:10px 0 0;font-size:13px">When you apply, your first name, Instagram handle and your line go to Sealura's maker, who passes them to the brand. You can also message the brand yourself.</p>`;
+  box.querySelectorAll("[data-apply]").forEach(b=>b.onclick=()=>{const id=b.dataset.apply,m=$("apm"+id),pt=($("ap"+id).value||"").trim(),dh=$("dh");const h=cleanHandle(dh?dh.value:"");if(h)lsSet("sealura-ig",h);
+   if(!h){m.textContent="Add your Instagram handle first.";return}if(!pt){m.textContent="Write one line first.";return}
+   m.textContent="Sending...";sheetPost({type:"apply",gig:id,brand:b.dataset.brand,name:myName(),handle:h,pitch:pt.slice(0,200)}).then(()=>{m.textContent="Sent. Good luck!";b.disabled=true}).catch(()=>{m.textContent="That didn't send. Try again."})})})}
+function gigFormHtml(){if(!SHEET_URL)return `<div class="box"><h4>Hire small creators</h4><p>${AI_OK?"Brands post gigs on the public Sealura.":"The deal board opens as soon as Sealura's maker connects it."}</p>${AI_OK?`<div class="racts"><a class="btn red mini" href="${SHARE_BASE}" target="_blank" rel="noopener">Open the public Sealura</a></div>`:""}</div>`;
+  return `<div class="box meprof"><h4>Hire small creators</h4><p>Post a paid gig. Creators whose niche fits see it on the deal board and apply.</p>
+  <label for="gb">Brand name</label><input id="gb" maxlength="40"><label for="gw" style="margin-top:10px">What do you want made?</label><input id="gw" maxlength="200" placeholder="For example: one 30-second reel trying our new chai">
+  <label for="gp" style="margin-top:10px">Pay</label><input id="gp" maxlength="40" placeholder="For example: ₹1,500 plus the product"><label for="gn" style="margin-top:10px">Which kind of creator?</label><input id="gn" maxlength="40" placeholder="For example: cooking, fashion">
+  <label for="gh" style="margin-top:10px">Your brand's Instagram handle</label><input id="gh" maxlength="31" placeholder="@yourbrand">
+  <div class="racts" style="margin-top:12px"><button class="btn red" id="ggo">Post my gig</button><span id="gmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div>
+  <p class="hint" style="margin:10px 0 0;font-size:13px">Your gig, brand name and Instagram handle are saved for Sealura's maker and shown on the deal board after she checks them.</p></div>`}
+function gigWire(){const g=$("ggo");if(!g)return;g.onclick=()=>{const v=id=>($(id).value||"").trim(),m=$("gmsg"),h=cleanHandle(v("gh"));
+  if(!v("gb")||!v("gw")){m.textContent="Add your brand name and what you want first.";return}if(!h){m.textContent="Add your brand's Instagram handle.";return}
+  m.textContent="Sending...";sheetPost({type:"gig",brand:v("gb"),what:v("gw"),pay:v("gp"),niche:v("gn"),handle:h}).then(()=>{m.textContent="Posted. It shows on the board once it's checked.";g.disabled=true}).catch(()=>{m.textContent="That didn't send. Try again."})}}
+/* trend radar: researched Jan 1, 2027 */
+const LIVE_TR={checked:"1 January 2027",src:"Tengi's trending Instagram audio list (updated 31 Dec 2026) and Later's Reels trends (updated 25 Dec 2026)",
+ audio:[["Dilruba Dilnasheen","Rito Riba, Siddhant Kaushal","A slow, cinematic look at a traditional outfit."],["Tu Mil Jaaye","Sachin-Jigar, Ed Sheeran, Arijit Singh","A soft montage of moments with someone you love."],["Kangana Tera Ni","Abeer Arora","Quick selfies and clips with your pet."],["Winter Mornings - December","Pritam, Mohit Chauhan","A cozy morning routine, rising fast."],["Human Nature","Michael Jackson","A night walk through your city, rising fast."],["Dilhaara","OutStation","A scenic travel montage, rising fast."]],
+ formats:[["Not right now, honey","Start on a cropped photo with “I don't think I look great in this photo”, then zoom out to the full picture."],["Had a bad day, maybe I should go for a walk","Turn a small bad moment into a funny cut to the thing that fixes it.",c=>`Make the fix something from ${c.n}.`],["Year recap scrapbook","Flip through scrapbook pages that open into clips from your year."],["What languages do you speak?","Ask the question, then answer with funny clips that show your personality."],["The sun is the same","Put an old photo next to a new one to show how a hobby grew into what you do now.",c=>`Show your ${c.n} start and where you are now.`]]};
+function liveTrendsHtml(c){return `<h3 class="rh" style="margin-top:24px">Trending right now on Reels</h3><p class="lead" style="margin:0;font-size:14px">Checked on ${esc(LIVE_TR.checked)}, from ${esc(LIVE_TR.src)}. This list doesn't update by itself, so check the date.</p>
+  <p class="qn" style="margin-top:16px">Trending audio</p><div class="ideas">${LIVE_TR.audio.map(x=>`<div class="idea"><div><h4>${esc(x[0])}</h4><p>${esc(x[1])}</p><div class="hook"><b>How people use it</b>${esc(x[2])}</div></div></div>`).join("")}</div>
+  <p class="qn" style="margin-top:16px">Trending formats</p><div class="ideas">${LIVE_TR.formats.map(x=>`<div class="idea"><div><h4>${esc(x[0])}</h4><p>${esc(x[1])}${x[2]?" "+esc(x[2](c)):""}</p></div></div>`).join("")}</div>
+  <p class="ex"><b>Hashtags:</b> ${esc(capTags(c.n,c))}. Use 3 to 5 that fit the video. Search the audio name in Instagram's audio search to use it.</p>`}
 const TOPIC_PTS={
  music:["Post the 15 seconds that shows your skill, not the whole song.","A cover with your own twist travels further than a perfect copy.","Show the practice, not just the performance. People follow progress.","Use the same intro sound every time so people recognise you.","Reply to comments with a short clip. It doubles your content for free."],
  makeup:["Show the before for 2 seconds. That's what makes people stay.","One product, three ways beats ten products once.","Say the price on screen. People save budget looks.","Film near a window. Natural light does more than any ring light.","Tell people what didn't work too. Honest reviews build trust fast."],
@@ -1511,17 +1597,14 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
     body=`<h3 class="rh" style="margin-top:20px">Collab match</h3>
     <p class="lead" style="margin:0">We'll pair you with creators in a nearby niche who have ${esc(range)}, so you grow each other's audience.</p>
     <div class="box" style="margin-top:16px;background:var(--p6);color:#141218"><h4>Your collab card</h4><p style="color:#4a4550">${esc(c.title)} · ${esc(P.name)} · ${fl?esc(fl.toLocaleString("en-IN"))+" followers":"add your followers in Track growth"}</p></div>
-    <p class="qn" style="margin-top:20px">Example matches</p>
+    ${collabHtml(c,P,fl)}
+    <p class="qn" style="margin-top:20px">Collab ideas to pitch</p>
     <div class="ideas">${others.map(x=>`<div class="idea"><div><span class="tag">${esc(x.title)}</span><h4 style="margin-top:10px">Swap videos for a week</h4><div class="hook"><b>Collab idea</b>You try ${esc(x.n)} your way, they try ${esc(c.n)} their way, and you both post.</div><p>Similar size, nearby niche, different audience.</p></div></div>`).join("")}</div>
-    <div class="racts"><button class="btn red" disabled>Join collab match: coming soon</button></div>
-    <p class="lead" style="margin:14px 0 0;font-size:13px">These are examples. Real matches start once Sealura has creator sign-ups.</p>`;
+    <p class="lead" style="margin:14px 0 0;font-size:13px">Use these when you message a match.</p>`;
   }else if(S.tab==="deals"){
-    const ints=a.interests||[],gs=GIGS.slice().sort((x,y)=>(y.k.some(k=>ints.includes(k))?1:0)-(x.k.some(k=>ints.includes(k))?1:0)).slice(0,4);
     body=`<h3 class="rh" style="margin-top:20px">Brand deal board</h3>
-    <p class="lead" style="margin:0">Businesses on Sealura post small paid gigs. When your niche fits, you get matched and can apply. Sealura takes a small commission on each deal.</p>
-    <p class="qn" style="margin-top:20px">Example listings, not real brands</p>
-    <div class="ideas">${gs.map(g=>{const fit=g.k.some(k=>ints.includes(k));return `<div class="idea"><div>${fit?`<span class="tag">Fits your niche</span>`:""}<h4 style="margin-top:10px">${esc(g.b)}</h4><p>${esc(g.g)}</p><div class="hook"><b>Pay</b>${esc(g.p)}</div><button class="btn ghost mini" disabled>Apply: coming soon</button></div></div>`}).join("")}</div>
-    <p class="lead" style="margin:14px 0 0;font-size:13px">Listings and pay here are examples only. Real gigs open once businesses join.</p>`;
+    <p class="lead" style="margin:0">Real paid gigs posted by businesses on Sealura. Apply to the ones that fit your niche.</p>
+    ${SHEET_URL?`<label for="dh" style="margin-top:16px">Your Instagram handle</label><input id="dh" maxlength="31" placeholder="@yourname" value="${esc((lsGet("sealura-collab")||{}).h||lsGet("sealura-ig")||"")}"><div id="gglist" style="margin-top:12px"><p>Loading gigs...</p></div>`:`<div class="box" style="margin-top:16px"><p>${AI_OK?"The deal board lives on the public Sealura. Open it there to see gigs and apply.":"The deal board opens as soon as Sealura's maker connects it. Check back soon."}</p>${AI_OK?`<div class="racts"><a class="btn red" href="${SHARE_BASE}" target="_blank" rel="noopener">Open the public Sealura</a></div>`:""}</div>`}`;
   }else if(S.tab==="trends"){
     const tr=weekTrends(),mon=addDays(new Date(),-((new Date().getDay()+6)%7));
     const card=t=>`<div class="idea"><div><span class="tag">${esc(t[0])}</span><h4 style="margin-top:10px">${esc(t[2](c))}</h4><p>${esc(t[1])} ${esc(P.fmt)}</p><div class="hook"><b>Your twist</b>Make it yours: ${esc(c.A.tag.toLowerCase())}${c.B?` and ${esc(c.B.tag.toLowerCase())}`:""}, so it doesn't look like everyone else's.</div></div></div>`;
@@ -1529,7 +1612,7 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
     <p class="lead" style="margin:0">Week of ${esc(mon.toLocaleDateString("en-IN",{day:"numeric",month:"short"}))}. Popular formats, twisted to fit "${esc(c.title)}" on ${esc(P.name)}, so you ride the trend without copying everyone.</p>
     <div class="ideas">${tr.slice(0,UNLOCKED?4:2).map(card).join("")}</div>
     ${UNLOCKED?"":`<div class="locked"><div class="blur" aria-hidden="true">${tr.slice(2).map(t=>`<div>${esc(t[0])}</div>`).join("")}</div><div class="over"><div><h4>2 more trends this week</h4><p>Get every trend, every week, with Creator Pro.</p><button class="btn red" disabled>Coming soon</button></div></div></div>`}
-    <p class="lead" style="margin:14px 0 0;font-size:13px">These are trend formats that keep working, refreshed each week. Live trending audio and hashtags are coming soon.</p>`;
+    <p class="lead" style="margin:14px 0 0;font-size:13px">These formats keep working and change each week.</p>${liveTrendsHtml(c)}`;
   }else if(S.tab==="streak"){
     const si=streakInfo(),tk=dkey(si.today),done=!!S.streak.days[tk];
     const cells=[...Array(30)].map((_,i)=>{const d=addDays(si.start,i),k=dkey(d);return `<span class="${S.streak.days[k]?"on":""} ${k===tk?"today":""}">${i+1}</span>`}).join("");
@@ -1621,6 +1704,11 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
     st.querySelectorAll("[data-capc]").forEach(b=>b.onclick=()=>copy(b.textContent));
     $("captags").onclick=()=>copy(capTags(capKw((S.capT!==undefined?S.capT:S.today)||"",c),c))}}
   langWire(st);
+  {const cj=$("cjgo");if(cj)cj.onclick=()=>{const m=$("cjmsg"),h=cleanHandle($("cjh").value),city=($("cjc").value||"").trim().slice(0,30);if(!h){m.textContent="Add your Instagram handle, like @yourname.";return}
+    const lg=(S.track&&S.track.log)||[],fl=lg.length?lg[lg.length-1].n:0;m.textContent="Joining...";
+    sheetPost({type:"collab",name:myName(),handle:h,niche:c.title,ints:(a.interests||[]).join(","),followers:fl,city}).then(()=>{lsSet("sealura-collab",{h,city,niche:c.title});lsSet("sealura-ig",h);delete SHEET_C.collab;drawStudio()}).catch(()=>{m.textContent="That didn't send. Try again."})}}
+  if(S.tab==="collab"&&$("cjlist")){const lg=(S.track&&S.track.log)||[];collabFill(c,a.interests||[],lg.length?lg[lg.length-1].n:0)}
+  if(S.tab==="deals"&&$("gglist"))dealsFill(c);
   {const ac=$("ailcap");if(ac)ac.onclick=()=>{const cx=$("captx");const t=(cx&&cx.value.trim())||S.capT||S.today||"";aiLang(t?`${t} (niche: ${c.n})`:`A post about ${c.n}`,$("ailcapout"))}}
   st.querySelectorAll("[data-ail]").forEach(b=>b.onclick=()=>{const i=b.dataset.ail;aiLang(AIL_Q[i]||c.n,$("ail"+i))});
   const ci=$("checkin");if(ci)ci.onclick=()=>{const v=($("plink").value||"").trim();
@@ -1684,11 +1772,11 @@ function drawBiz(){
   <div class="grid3">
    <div class="box"><h4>Local creators</h4><p>Send your ${esc(noun)} to 3 small creators in your area for honest reviews.</p></div>
    <div class="box"><h4>Refer a friend</h4><p>Give both people a small reward. Word of mouth is the cheapest ad.</p></div>
-   <div class="box"><h4>Hire small creators</h4><p>Post a paid gig on Sealura's brand deal board and get matched with creators whose niche fits. Coming soon.</p></div>
+   ${gigFormHtml()}
    <div class="box"><h4>Festival tie-in</h4><p>Plan one post and one offer for the next festival season, 3 weeks ahead.</p></div>
   </div>
 `;
-  $("retake").onclick=()=>{S=fresh();r.classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};$("editans").onclick=editAns;
+  $("retake").onclick=()=>{S=fresh();r.classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};$("editans").onclick=editAns;gigWire();
 }
 
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12}):null;
