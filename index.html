@@ -334,7 +334,7 @@ body.hasbnav #fbbox{bottom:84px}
     <h2 class="rv">How Sealura works</h2>
     <p class="lead rv">Most apps ask you to pick a niche. I'd rather find one with you, from the little things that make you, you.</p>
     <div class="steps">
-      <div class="step rv"><b>1</b><h3>Tell me about you</h3><p>Your energy, what you could talk about for hours, your weird little habits, your life right now and where you're from.</p></div>
+      <div class="step rv"><b>1</b><h3>Tell me about you</h3><p>Your personality, your energy, what you could talk about for hours, your weird little habits, your life right now and where you're from.</p></div>
       <div class="step rv"><b>2</b><h3>Pick a niche that's yours</h3><p>You get 5 niches made from your answers, plus how crowded each one is. Pick the one that feels like you.</p></div>
       <div class="step rv"><b>3</b><h3>Start posting</h3><p>Video ideas, hooks, short scripts, captions, hashtags and growth tips, all for your niche. No more staring at a blank screen.</p></div>
     </div>
@@ -360,9 +360,11 @@ body.hasbnav #fbbox{bottom:84px}
 <script>
 {
 /* ---------- questions ---------- */
+const TRAITS=[["funny","Funny"],["calm","Calm"],["creative","Creative"],["bold","Bold"],["caring","Caring"],["curious","Curious"],["dreamy","Dreamy"],["honest","Brutally honest"],["sarcastic","Sarcastic"],["ambitious","Ambitious"],["emotional","Emotional"],["chill","Chill"]];
 const PQ=[
  {id:"energy",q:"After a long day, what recharges you?",o:[["intro","Quiet time alone","Books, music, my room"],["ambi","A bit of both","Depends on the day"],["extro","Being with people","Calls, plans, going out"]]},
  {id:"vibe",q:"How do you come across when you talk to people?",o:[["shy","Shy at first","I warm up slowly"],["calm","Calm and thoughtful","I like explaining things"],["bubbly","Bubbly and chatty","I talk a lot, and fast"],["bold","Super confident","I'll say it to anyone"]]},
+ {id:"traits",q:"Which words sound most like you?",hint:"Pick up to 3. This is your personality, and it shapes your aura and your niches.",multi:3,o:TRAITS},
  {id:"camera",q:"How do you feel about showing your face on camera?",o:[["love","Love it","I'm comfortable on camera"],["practice","Okay with practice","Nervous, but willing"],["no","I'd rather not","Keep my face off screen"]]},
  {id:"voice",q:"And talking out loud in videos?",o:[["talk","Happy to talk","I like explaining things"],["vo","Voiceover is fine","Recorded after, not live"],["text","Text on screen only","No talking at all"]]},
  {id:"interests",q:"What could you talk about for hours?",hint:"Pick up to 3.",multi:3,o:[["music","Music and singing"],["makeup","Makeup and skincare"],["dance","Dance"],["fashion","Fashion"],["food","Food and cooking"],["tech","Tech and AI"],["career","College and careers"],["finance","Money and saving"],["fitness","Fitness"],["travel","Travel"],["study","Books and study"],["comedy","Comedy and everyday life"],["business","Business and startups"],["marketing","Marketing and growth"],["branding","Personal branding"],["selfgrowth","Productivity and self-growth"],["art","Art and DIY"],["home","Home and family"],["pets","Pets"],["gaming","Gaming"]]},
@@ -392,7 +394,7 @@ const BQ=[
 ];
 
 const pick=id=>PQ.find(q=>q.id===id);
-const FQ=[pick("energy"),pick("camera"),pick("voice"),pick("style"),pick("sig"),pick("quirks"),pick("lang"),
+const FQ=[pick("energy"),pick("traits"),pick("camera"),pick("voice"),pick("style"),pick("sig"),pick("quirks"),pick("lang"),
  {id:"sname",q:"What's your startup called?",hint:"Optional. You can leave it blank.",text:true},
  {id:"what",q:"What does it do, in one line?",hint:"For example: healthy tiffin delivered to hostels in Pune.",text:true},
  BQ.find(q=>q.id==="btype"),BQ.find(q=>q.id==="cust"),BQ.find(q=>q.id==="stage"),BQ.find(q=>q.id==="reach"),BQ.find(q=>q.id==="tone"),
@@ -410,6 +412,18 @@ const TW={
  energy:{intro:T((N,n)=>`${N} for introverts`,"Introvert-friendly","I recharge alone","introverts","an introvert"),
   extro:T((N,n)=>`${N} with strangers`,"Street and people","people give me energy","people who love people","a total people person"),
   ambi:T((N,n)=>`${N} storytimes`,"Storytime style","I'm quiet and social","story lovers","half introvert, half extrovert")},
+ trait:{funny:T((N,n)=>`${N}, but make it funny`,"Funny","I'm the funny one","people who want a laugh","the funny one"),
+  calm:T((N,n)=>`Slow and calm ${n}`,"Calm","I'm calm","people who want calm","a calm person"),
+  creative:T((N,n)=>`${N} with a creative twist`,"Creative","I'm creative","people who love new ideas","a creative person"),
+  bold:T((N,n)=>`Unfiltered ${n}`,"Bold","I say it like it is","people who like it straight","a bold person"),
+  caring:T((N,n)=>`Gentle ${n} for bad days`,"Caring","I look after people","people having a hard day","a caring person"),
+  curious:T((N,n)=>`${N} explained from zero`,"Curious","I always ask why","curious beginners","someone who always asks why"),
+  dreamy:T((N,n)=>`Dreamy ${n}`,"Dreamy","I'm a daydreamer","daydreamers","a daydreamer"),
+  honest:T((N,n)=>`Honest ${n} reviews`,"Brutally honest","I'm brutally honest","people tired of fake reviews","a brutally honest person"),
+  sarcastic:T((N,n)=>`Sarcastic ${n}`,"Sarcastic","I'm sarcastic","people who love a dry joke","a sarcastic person"),
+  ambitious:T((N,n)=>`${N} for big dreamers`,"Ambitious","I dream big","people with big goals","an ambitious person"),
+  emotional:T((N,n)=>`${N} that hits the heart`,"Emotional","I feel everything deeply","people who feel a lot","someone who feels deeply"),
+  chill:T((N,n)=>`Lazy-day ${n}`,"Chill","I'm super chill","people who like it easy","a chill person")},
  camera:{no:T((N,n)=>`Faceless ${n}`,"Faceless","I keep my face off camera","people who like a little mystery","someone who never shows their face")},
  style:{desi:T((N,n)=>`${N} in desi wear`,"Desi wear","I dress desi","desi-wear lovers","a desi-wear lover"),
   street:T((N,n)=>`Streetwear ${n}`,"Streetwear","my style is streetwear","streetwear fans","a streetwear person"),
@@ -570,10 +584,13 @@ function myName(){try{return String(localStorage.getItem(NMK)||"").trim().slice(
 function sendName(){const n=myName();if(!n||!SHEET_URL)return;try{if(localStorage.getItem(NMK+"-sent")===n)return;localStorage.setItem(NMK+"-sent",n)}catch(e){}
   try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"name",name:n})}).catch(()=>{})}catch(e){}}
 function hiName(){const n=myName();return n?`Hi ${cap(n)}! `:""}
+const qtGet=()=>(lsGet("sealura-qt")||[]).filter(k=>TRAITS.some(t=>t[0]===k));
 function preHtml(){const sp=(()=>{try{return spHtml({n:"content"})}catch(e){return ""}})();
-  const qs=(lsGet("sealura-qs")||[]).filter(k=>INT[k]);
-  return `<div class="wrap"><div class="box meprof" id="qstart"><h4>Start in 10 seconds</h4><p>Pick up to 3 things you'd post about. Sealura opens everything right away: 5 niches, ideas, hooks, captions, trends and the post writer. You can take the full quiz later for sharper niches.</p>
+  const qs=(lsGet("sealura-qs")||[]).filter(k=>INT[k]),qt=qtGet();
+  return `<div class="wrap"><div class="box meprof" id="qstart"><h4>Start in 10 seconds</h4><p>Pick up to 3 things you'd post about, and a few words for your personality. Sealura opens everything right away: 5 niches, ideas, hooks, captions, trends and the post writer. You can take the full quiz later for sharper niches.</p>
   <div class="mechips">${Object.keys(INT).map(k=>`<button data-qs="${k}" aria-pressed="${qs.includes(k)}">${esc(INT[k][0])}</button>`).join("")}</div>
+  <label style="margin-top:14px">And which words sound like you? Pick up to 3 (optional)</label>
+  <div class="mechips">${TRAITS.map(([k,t])=>`<button data-qt="${k}" aria-pressed="${qt.includes(k)}">${esc(t)}</button>`).join("")}</div>
   <div class="racts" style="margin-top:12px"><button class="btn red" id="qsgo">Show me everything</button><span id="qsmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div></div>
   <div class="stephead"><b>☕</b><div><h3>Today on Sealura</h3><p>Ideas for today, before you even start.</p><span class="hand">fresh every morning</span></div></div>${sp}
   <div class="box meprof"><h4>Got your own idea for a post?</h4><p>Write it here. After the quick quiz, Sealura turns it into ideas, hooks and a script made for your niche.</p>
@@ -582,8 +599,9 @@ function preHtml(){const sp=(()=>{try{return spHtml({n:"content"})}catch(e){retu
   <div class="box"><h4>What you get after the quiz</h4><p>5 niches made only from you. Pick one, then get ideas, hooks, scripts, captions, trends and a LinkedIn or X post writer.</p></div></div>`}
 function preDraw(){const el=$("pre");if(!el)return;if(S.done){el.innerHTML="";return}el.innerHTML=preHtml();
   el.querySelectorAll("[data-qs]").forEach(b=>b.onclick=()=>{let q=(lsGet("sealura-qs")||[]).filter(k=>INT[k]);const k=b.dataset.qs;q=q.includes(k)?q.filter(x=>x!==k):q.length<3?[...q,k]:q;lsSet("sealura-qs",q);preDraw();const qb=$("qstart");if(qb&&qb.scrollIntoView)qb.scrollIntoView({block:"nearest"})});
+  el.querySelectorAll("[data-qt]").forEach(b=>b.onclick=()=>{let q=qtGet();const k=b.dataset.qt;q=q.includes(k)?q.filter(x=>x!==k):q.length<3?[...q,k]:q;lsSet("sealura-qt",q);preDraw();const qb=$("qstart");if(qb&&qb.scrollIntoView)qb.scrollIntoView({block:"nearest"})});
   {const qg=$("qsgo");if(qg)qg.onclick=()=>{const q=(lsGet("sealura-qs")||[]).filter(k=>INT[k]);if(!q.length){$("qsmsg").textContent="Pick at least one first.";return}
-    S.mode="me";S.a={interests:q,quirks:[],sig:[],camera:"love",platform:"reels",lang:"en",quick:true};S.step=0;S.done=true;S.pick=0;S.seed=0;S.tab="ideas";save();drawR();drawStudio();const r=$("results");if(r)r.scrollIntoView()}}
+    S.mode="me";S.a={interests:q,traits:qtGet(),quirks:[],sig:[],camera:"love",platform:"reels",lang:"en",quick:true};S.step=0;S.done=true;S.pick=0;S.seed=0;S.tab="ideas";save();drawR();drawStudio();const r=$("results");if(r)r.scrollIntoView()}}
   const g=$("prego");if(g)g.onclick=()=>{const t=($("preidea").value||"").trim();if(t){S.today=t.slice(0,200);S.todayOn=true;save()}const q=$("quiz");if(q)q.scrollIntoView({behavior:"smooth"})}}
 function drawQ(){
   if(!S.done)bnavDraw("quiz");preDraw();
@@ -629,9 +647,10 @@ function personaKey(a){
   if(a.persona&&PERSONAS[a.persona])return a.persona;
   if(a.vibe==="bold")return "boldVoice";
   if(a.camera!=="no"){const QK={overthink:"hamlet",night:"nocturne",organised:"architect",budget:"hustler",drama:"protagonist",curious:"alchemist",lastmin:"wildcard"},q=(a.quirks||[]).find(x=>QK[x]),ints=a.interests||[];
-   if(q)return QK[q];if(ints.includes("comedy"))return "jester";if(ints.some(x=>["art","music","dance"].includes(x)))return "muse";}
+   if(q)return QK[q];const TK={funny:"jester",sarcastic:"jester",creative:"muse",dreamy:"nocturne",curious:"alchemist",ambitious:"hustler",emotional:"hamlet",caring:"storyteller",honest:"boldVoice",bold:"boldVoice"},tr=(a.traits||[]).find(x=>TK[x]);if(tr)return TK[tr];
+   if(ints.includes("comedy"))return "jester";if(ints.some(x=>["art","music","dance"].includes(x)))return "muse";}
   if(a.vibe==="bubbly")return a.camera==="no"?"voiceBehind":"sparkHost";
-  if(a.vibe==="calm")return "calmExplainer";
+  if(a.vibe==="calm"||(a.traits||[]).includes("calm"))return "calmExplainer";
   if(a.vibe==="shy")return a.camera==="love"?"calmExplainer":"quietCurator";
   if(a.energy==="intro")return a.camera==="no"?"quietCurator":"calmExplainer";
   if(a.energy==="extro")return a.camera==="no"?"voiceBehind":"sparkHost";
@@ -646,6 +665,7 @@ function styleKey(a){
 function twistKeys(a){
   const k=[];
   if(a.energy)k.push("energy:"+a.energy);
+  (a.traits||[]).forEach(x=>k.push("trait:"+x));
   if(a.camera==="no")k.push("camera:no");
   (a.quirks||[]).forEach(x=>k.push("quirks:"+x));
   if(a.life)k.push("life:"+a.life);
@@ -741,6 +761,7 @@ function drawR(){
   <p class="lead" style="margin-top:14px;font-size:14px">The crowd meter is our guess from how common each mix is, not a live count.</p>`;
   const tl=$("tools");tl.classList.add("on");$("twrap").innerHTML=`
   <div class="stephead" id="st6"><b>6</b><div><h3>Creator tools</h3><p>Extra help for posts, text and outfits.</p></div></div>
+  <div class="mechips" id="tjump" style="margin:0 0 16px">${[["postbox","Idea to post"],["ftbox","Font colour"],["cmbox","Outfit colours"],["palbox","Colour palettes"],["kcbox","Kitchen and craft"]].map(([k,t])=>`<button data-tj="${k}">${t}</button>`).join("")}</div>
   ${kcHtml(null)}
   ${storyHtml()}
   <div class="box meprof" id="takebox"><h4>Or get a post idea about products, brands or your city</h4>
@@ -751,7 +772,7 @@ function drawR(){
   <div class="racts" style="margin-top:16px"><button class="btn red" id="mewrite">${ME.shown?"Write another one":ME.pl==="x"?"Write my X post":"Write my LinkedIn post"}</button>${ME.shown?`<button class="btn sun" id="mecopy">Copy post</button>${ME.pl==="x"?`<button class="btn ghost" id="mecopyth">Copy as a thread</button>`:""}`:""}<span id="memsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
   ${ME.shown?(ME.pl==="x"?`<div class="mepost">${esc(xPost(ME.k||0))}</div><p class="ex">${xPost(ME.k||0).length} of 280 characters. Want more room? Here it is as a short thread:</p><div class="mepost">${esc(xThread(ME.k||0))}</div>`:`<div class="mepost">${esc(takePost(ME.k||0))}</div>`):""}</div>
   ${ftHtml()}
-  ${wantsPals()?`<div class="box meprof" id="cmbox">${cmHtml()}</div><div class="box meprof"><h4>Or pick a whole palette</h4><p>For your outfits, makeup looks and even your thumbnails. Stick to one palette for a few weeks and people start to recognise your posts.</p>
+  ${true?`<div class="box meprof" id="cmbox">${cmHtml()}</div><div class="box meprof" id="palbox"><h4>Colour palettes for your posts</h4><p>For your outfits, makeup looks, thumbnails and post backgrounds. Stick to one palette for a few weeks and people start to recognise your posts.</p>
    <div class="pals">${palsFor().map(k=>{const [n,cs,tip]=PALS[k];return `<div class="pal"><div class="sw">${cs.map(x=>`<i style="background:${x}" title="${x}"></i>`).join("")}</div><b>${esc(n)}</b><p>${esc(tip)}</p><small>${cs.join("  ")}</small></div>`}).join("")}</div></div>`:""}
 `;
   $("retake").onclick=()=>{S=fresh();r.classList.remove("on");$("studio").classList.remove("on");tl.classList.remove("on");$("stepbar").innerHTML="";drawQ();save();$("quiz").scrollIntoView()};
@@ -759,6 +780,7 @@ function drawR(){
   $("notme").onclick=()=>{S.pmOpen=!S.pmOpen;drawR()};
   r.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const k=b.dataset.pm;S.a.persona=k;const v={quietCurator:"shy",calmExplainer:"calm",sparkHost:"bubbly",boldVoice:"bold"}[k];if(v)S.a.vibe=v;if(k==="voiceBehind")S.a.camera="no";S.pmOpen=false;drawR();save();$("st1").scrollIntoView({behavior:"smooth"})});
   ftWire();kcWire(null);storyWire();
+  document.querySelectorAll("[data-tj]").forEach(b=>b.onclick=()=>{const el=$(b.dataset.tj);if(el)el.scrollIntoView({behavior:"smooth"})});
   $("stepbar").querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{const j=b.dataset.jump;
     if((j==="st4"||j==="st5")&&S.pick<0){$("st3").scrollIntoView({behavior:"smooth"});return}
     if(j==="st4"||j==="st5"){S.tab=j==="st5"?"captions":"ideas";drawStudio();save();$("st4").scrollIntoView({behavior:"smooth"});return}
@@ -1264,7 +1286,13 @@ function ftCR(a,b){const A=ftLum(a),B=ftLum(b);return (Math.max(A,B)+.05)/(Math.
 function ftHsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,s,l]}
 function ftRgb(h,s,l){const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return [f(0),f(8),f(4)].map(v=>Math.round(v*255))}
 const ftHex=c=>"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
-function ftFromPixels(d,w,h){const n=w*h,bins={},L=new Array(n);let sr=0,sg=0,sb=0,edge=0,ec=0;
+const FTM=[["formal","Formal","a meeting, office or work video"],["casual","Casual","a vlog or everyday video"],["bright","Bright","a fun, happy video"],["party","Party","a party, wedding or night out"]];
+const FTM_TIP={formal:"For formal videos, use one clean, plain font and keep to one text colour plus white or black. Skip neon.",casual:"For casual videos, a soft colour that matches your scene feels natural. A rounded font suits it.",bright:"For bright videos, use one bold colour for the key word and keep the rest plain, so it pops without looking messy.",party:"For party videos, neon pink, gold or purple on a dark scene looks best. Add a soft glow or outline so it shines."};
+const FTF={formal:[["Playfair Display","700"],["Montserrat","700"],["Lora","700"]],casual:[["Poppins","600"],["Quicksand","700"],["Nunito","800"]],bright:[["Fredoka","600"],["Baloo 2","800"],["Righteous","400"]],party:[["Pacifico","400"],["Bebas Neue","400"],["Monoton","400"]],"":[["Montserrat","700"],["Poppins","600"],["Playfair Display","700"]]};
+const FTIG={formal:"Classic or Typewriter",casual:"Modern",bright:"Strong",party:"Neon"};
+function ftFonts(){return FTF[S.ftm||""]||FTF[""]}
+function ftLoadFonts(){if(ftLoadFonts.done)return;ftLoadFonts.done=1;try{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@700&family=Lora:wght@700&family=Poppins:wght@600&family=Quicksand:wght@700&family=Nunito:wght@800&family=Fredoka:wght@600&family=Baloo+2:wght@800&family=Righteous&family=Pacifico&family=Bebas+Neue&family=Monoton&display=swap";document.head.appendChild(l);l.onload=()=>{try{Promise.all(Object.values(FTF).flat().map(([f,w])=>document.fonts.load(`${w} 40px "${f}"`))).then(()=>ftPaint()).catch(()=>{})}catch(e){}}}catch(e){}}
+function ftFromPixels(d,w,h,mood){const n=w*h,bins={},L=new Array(n);let sr=0,sg=0,sb=0,edge=0,ec=0;
   for(let i=0;i<n;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];sr+=r;sg+=g;sb+=b;L[i]=ftLum([r,g,b]);const k=(r>>5)<<6|(g>>5)<<3|(b>>5);const o=bins[k]||(bins[k]={n:0,r:0,g:0,b:0});o.n++;o.r+=r;o.g+=g;o.b+=b}
   for(let y=0;y<h;y++)for(let x=0;x<w-1;x++){edge+=Math.abs(L[y*w+x]-L[y*w+x+1]);ec++}
   const avg=[sr/n,sg/n,sb/n].map(Math.round),mean=L.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(L.reduce((a,b)=>a+(b-mean)**2,0)/n),ed=edge/ec;
@@ -1274,7 +1302,11 @@ function ftFromPixels(d,w,h){const n=w*h,bins={},L=new Array(n);let sr=0,sg=0,sb
   const tune=(h,s)=>{let best=null,bc=0;for(let i=0;i<=(busy?12:20);i++){const l=dark?.6+i*.02:.4-i*.02;const c=ftRgb(h,s,l),w=worst(c);if(w>=need)return c;if(w>bc){bc=w;best=c}}return best};
   const plain=ftCR([255,255,255],avg)>=ftCR([17,17,17],avg)?[255,255,255]:[17,17,17];
   const dh=ftHsl(dom[0]);const pop=tune((dh[0]+180)%360,.8);const tint=tune(dh[0],Math.max(.35,Math.min(.6,dh[1])));
-  const sug=[["Clean and easy to read",plain],["Pop colour",pop],["Matches your scene",tint]].map(([n,c])=>({n,hex:ftHex(c),c,cr:worst(c)}));
+  const comp=(dh[0]+180)%360,MS={formal:[["Clean and easy to read",plain],["Navy or steel blue",tune(215,.4)],["Muted gold",tune(42,.45)],["Soft grey",tune(dh[0],.08)]],
+   casual:[["Soft and easy",tune(30,.2)],["Matches your scene",tint],["Gentle pop",tune(comp,.5)],["Clean and easy to read",plain]],
+   bright:[["Bright pop",tune(comp,.95)],["Sunny yellow",tune(52,.95)],["Bright cyan",tune(190,.9)],["Hot pink",tune(330,.9)]],
+   party:[["Neon pink",tune(320,1)],["Party gold",tune(48,1)],["Electric purple",tune(278,.9)],["Neon teal",tune(168,.9)]]};
+  const sug=(MS[mood]||[["Clean and easy to read",plain],["Pop colour",pop],["Matches your scene",tint]]).filter(x=>x[1]).map(([n,c])=>({n,hex:ftHex(c),c,cr:worst(c)}));
   return {avg,dom,dark,busy,sd,ed,sug}}
 
 function ftNote(a){const best=Math.max(...a.sug.map(s=>s.cr));
@@ -1282,19 +1314,33 @@ function ftNote(a){const best=Math.max(...a.sug.map(s=>s.cr));
   if(best<4.5)return "Your background has light and dark parts, so no single colour is safe everywhere. Put the text on a soft box, or move it to the calmest part of the photo.";
   return a.dark?"Your background is dark, so light text reads best. No outline needed.":"Your background is light, so dark or deep colours read best. No outline needed.";}
 function ftScore(cr,busy){if(busy)return cr>=3?"Easy to read with the outline":"Readable only with the outline or a box";return cr>=7?"Very easy to read":cr>=4.5?"Easy to read":cr>=3?"Okay for big text only":"Hard to read here"}
-function ftHtml(){return `<div class="box meprof" id="ftbox"><h4>Font colour from your background</h4>
-  <p>Add a photo or screenshot of your video background. Sealura picks text colours that stand out on it. Your photo stays on your device. Nothing is uploaded.</p>
-  <label class="btn red" style="display:inline-flex;cursor:pointer;margin-top:12px">Choose a photo<input type="file" id="ftfile" accept="image/*" style="display:none"></label><span id="ftmsg" aria-live="polite" style="margin-left:12px;font-weight:700"></span>
+function ftHtml(){if(!FT)ftSolid("#1e3a5f");return `<div class="box meprof" id="ftbox"><h4>Font colour for your background</h4>
+  <p>Pick your background colour, or add a photo or screenshot of it. Sealura shows text colours that stand out on it, with a preview. Nothing is uploaded.</p>
+  <label>What's the mood of your video?</label>
+  <div class="mechips">${FTM.map(([k,t,d])=>`<button data-ftm="${k}" aria-pressed="${(S.ftm||"")===k}" title="${esc(d)}">${esc(t)}</button>`).join("")}</div>
+  ${S.ftm?`<p class="ex" style="margin-top:6px">${esc(FTM_TIP[S.ftm])}</p>`:`<p class="ex" style="margin-top:6px">Formal for meetings and work, Casual for vlogs, Bright for fun videos, Party for parties and weddings.</p>`}
+  <label for="ftpick">Your background colour</label>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="color" id="ftpick" value="${esc(FT&&FT.solid||"#1e3a5f")}" style="width:56px;height:44px;padding:2px;border-radius:10px;border:1px solid #0003;background:none"><input id="fthex" maxlength="7" value="${esc(FT&&FT.solid||"#1e3a5f")}" style="width:120px" aria-label="Colour code"><button class="btn sun" id="ftgo">Show text colours</button></div>
+  <label class="btn red" style="display:inline-flex;cursor:pointer;margin-top:12px">Or choose a photo<input type="file" id="ftfile" accept="image/*" style="display:none"></label><span id="ftmsg" aria-live="polite" style="margin-left:12px;font-weight:700"></span>
   ${FT&&FT.a?`<p class="ex"><b>Main colours in your photo:</b></p><div class="pal" style="padding:10px;margin-top:6px"><div class="sw" style="height:28px;margin:0">${FT.a.dom.map(c=>`<i style="background:${ftHex(c)}"></i>`).join("")}</div></div>
-  <div class="pals">${FT.a.sug.map((s,i)=>`<div class="pal"><canvas id="ftc${i}" width="480" height="270" style="width:100%;border-radius:12px;display:block;margin-bottom:10px"></canvas><b>${esc(s.n)}</b><p><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${s.hex};vertical-align:middle;border:1px solid #0004"></span> ${s.hex}. ${esc(ftScore(s.cr,FT.a.busy))}.</p></div>`).join("")}</div>
-  <p class="ex"><b>Tip:</b> ${esc(ftNote(FT.a))}</p>`:""}</div>`}
-function ftPaint(){if(!FT||!FT.bmp||!FT.a)return;FT.a.sug.forEach((s,i)=>{const cv=document.getElementById("ftc"+i);if(!cv||!cv.getContext)return;const x=cv.getContext("2d"),W=cv.width,H=cv.height,b=FT.bmp,sc=Math.max(W/b.width,H/b.height),w=b.width*sc,h=b.height*sc;
-  x.drawImage(b,(W-w)/2,(H-h)/2,w,h);x.font="800 42px system-ui, sans-serif";x.textAlign="center";x.textBaseline="middle";
+  <div class="pals">${FT.a.sug.map((s,i)=>`<div class="pal"><canvas id="ftc${i}" width="480" height="270" style="width:100%;border-radius:12px;display:block;margin-bottom:10px"></canvas><b>${esc(s.n)}</b><p style="margin:2px 0 0">Font: <b>${esc(ftFonts()[i%ftFonts().length][0])}</b></p><p><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${s.hex};vertical-align:middle;border:1px solid #0004"></span> ${s.hex}. ${esc(ftScore(s.cr,FT.a.busy))} (contrast ${s.cr.toFixed(1)} to 1).</p></div>`).join("")}</div>
+  <p class="ex"><b>Tip:</b> ${esc(ftNote(FT.a))}</p>`:""}
+  <p class="ex" style="margin-top:14px"><b>Fonts for ${S.ftm?esc(FTM.find(m=>m[0]===S.ftm)[1].toLowerCase())+" videos":"any video"}:</b> ${ftFonts().map(([f])=>`<button class="btn ghost" data-ftcopy="${esc(f)}" style="padding:6px 12px;margin:4px 4px 0 0;font-family:'${esc(f)}',sans-serif">${esc(f)}</button>`).join("")}<span id="ftcmsg" aria-live="polite" style="font-weight:700"></span></p>
+  <p class="ex">These are free Google Fonts, and most are in Canva and CapCut too. Tap one to copy its name.${S.ftm?` In Instagram stories, the ${esc(FTIG[S.ftm])} font is closest.`:""}</p></div>`}
+function ftPaint(){if(!FT||!(FT.bmp||FT.solid)||!FT.a)return;FT.a.sug.forEach((s,i)=>{const cv=document.getElementById("ftc"+i);if(!cv||!cv.getContext)return;const x=cv.getContext("2d"),W=cv.width,H=cv.height;
+  if(FT.solid&&!FT.bmp){x.fillStyle=FT.solid;x.fillRect(0,0,W,H)}else{const b=FT.bmp,sc=Math.max(W/b.width,H/b.height),w=b.width*sc,h=b.height*sc;x.drawImage(b,(W-w)/2,(H-h)/2,w,h)}{const F=ftFonts()[i%ftFonts().length];x.font=`${F[1]} 42px "${F[0]}", system-ui, sans-serif`}x.textAlign="center";x.textBaseline="middle";
   const shade=ftLum(s.c)>.5?"rgba(0,0,0,.65)":"rgba(255,255,255,.7)";if(FT.a.busy){x.lineWidth=5;x.strokeStyle=shade;x.lineJoin="round";x.shadowColor=shade;x.shadowBlur=10;x.strokeText("Your text here",W/2,H/2)}
   x.shadowBlur=0;x.fillStyle=s.hex;x.fillText("Your text here",W/2,H/2)})}
-function ftWire(){const f=document.getElementById("ftfile");if(!f)return;f.onchange=async()=>{const file=f.files&&f.files[0],m=document.getElementById("ftmsg");if(!file)return;
+function ftSolid(hex){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||"").trim());if(!m)return false;const v=parseInt(m[1],16),r=v>>16&255,g=v>>8&255,b=v&255,w=16,h=9,d=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++){d[i*4]=r;d[i*4+1]=g;d[i*4+2]=b;d[i*4+3]=255}
+  FT={solid:"#"+m[1].toLowerCase(),px:[d,w,h],a:ftFromPixels(d,w,h,S.ftm)};return true}
+function ftWire(){const f=document.getElementById("ftfile");if(!f)return;ftLoadFonts();
+  document.querySelectorAll("[data-ftcopy]").forEach(b=>b.onclick=()=>{const t=b.dataset.ftcopy,m=document.getElementById("ftcmsg");const ok=()=>{if(m)m.textContent=" Copied "+t};try{navigator.clipboard.writeText(t).then(ok,()=>{if(m)m.textContent=" "+t})}catch(e){if(m)m.textContent=" "+t}});
+  {const pk=document.getElementById("ftpick"),hx=document.getElementById("fthex"),go=document.getElementById("ftgo");
+   const run=v=>{if(!ftSolid(v)){const m=document.getElementById("ftmsg");if(m)m.textContent="Type a colour code like #1e3a5f.";return}const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}};
+   document.querySelectorAll("[data-ftm]").forEach(b=>b.onclick=()=>{const k=b.dataset.ftm;S.ftm=S.ftm===k?"":k;save();if(FT&&FT.px)FT.a=ftFromPixels(FT.px[0],FT.px[1],FT.px[2],S.ftm);else if(!FT)ftSolid(hx&&hx.value||"#1e3a5f");const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}});
+   if(pk)pk.oninput=()=>{if(hx)hx.value=pk.value};if(pk)pk.onchange=()=>run(pk.value);if(go)go.onclick=()=>run(hx&&hx.value||pk&&pk.value);if(hx)hx.onkeydown=e=>{if(e.key==="Enter")run(hx.value)}}f.onchange=async()=>{const file=f.files&&f.files[0],m=document.getElementById("ftmsg");if(!file)return;
   m.textContent="Reading your photo...";try{const bmp=await createImageBitmap(file);const c=document.createElement("canvas"),w=64,h=Math.max(16,Math.round(64*bmp.height/bmp.width));c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(bmp,0,0,w,h);
-   FT={bmp,a:ftFromPixels(x.getImageData(0,0,w,h).data,w,h)};const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}}catch(e){m.textContent="Couldn't read that photo. Try a JPG or PNG."}};ftPaint()}
+   const px=[x.getImageData(0,0,w,h).data,w,h];FT={bmp,px,a:ftFromPixels(px[0],w,h,S.ftm)};const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}}catch(e){m.textContent="Couldn't read that photo. Try a JPG or PNG."}};ftPaint()}
 const VIBE_FILM={shy:"Film it as a voiceover over clips of your hands, your desk or your day. Your face is optional.",calm:"Talk slowly to the camera like you're explaining it to a friend. Add text on screen for the key line.",bubbly:"Talk straight to the camera, fast and chatty, like a call with your best friend. Don't over-script it.",bold:"Say your opinion in the first second, look right into the lens, and don't soften it."};
 const STOPW=new Set("the a an and or but to of in on at for with my your our is was are were be been i me we you it this that today about from just very really so some new first".split(" "));
 function capKw(t,c){const w=String(t||"").toLowerCase().replace(/[^a-z\u00C0-\u024F ]+/g," ").split(/\s+/).filter(x=>x.length>2&&!STOPW.has(x));if(w.length)return w.sort((a,b)=>b.length-a.length)[0];return String((c&&c.n)||"life").split(" ")[0].toLowerCase()}
@@ -1551,7 +1597,7 @@ function storyBuild(o){const st=String(o.steps||"").split(/,|→|->|\n/).map(x=>
       "For a while, my path looked like I couldn't make up my mind.","Nobody tells you a messy path can be your biggest strength."];
     if(first)hooks.unshift(first);
     const h=hooks[(o.h||0)%hooks.length];
-    const lsn=x=>x.replace(/^(i learned|learned|taught me)\s*/i,"");const lessonLines=st.map((s,i)=>{const L=le[i];if(!L)return `${cap(s)} taught me something I still use every day.`;
+    const lsn=x=>x.replace(/^(i learned|learned|taught me)\s*/i,"");const lessonLines=st.map((s,i)=>{const L=le[i];if(!L){const last=i===st.length-1&&st.length>1,G=["gave me the basics I still lean on","showed me how work gets done when it's real","taught me to solve problems fast, with what I had","taught me what people actually need","taught me to stay calm when things go wrong","taught me to ask better questions"];return `${cap(s)} ${last?"is teaching me to back my own ideas":G[i%G.length]}.`}
       if(/^\w+ing\b/i.test(s))return `${cap(s)} taught me ${lsn(L)}.`;
       if(/\b(student|intern|founder|manager|designer|developer|engineer|writer|creator|teacher|freelancer|analyst|associate|executive|lead|assistant)s?$/i.test(s))return `As ${/^(a|an|the|my)\s/i.test(s)?s:(/^[aeiou]/i.test(s)?"an ":"a ")+s}, I learned ${lsn(L)}.`;
       if(/^(at|in|on|with)\s/i.test(s))return `${cap(s)}, I learned ${lsn(L)}.`;
@@ -1825,7 +1871,7 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
   $("swrap").innerHTML=`<div class="stephead" id="st4"><b>4</b><div><h3>Make your content</h3><p>Ideas and scripts first, then captions, then tools to grow.</p></div></div>
    <span class="tag" style="display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px">Your niche</span>
    <h2 style="margin-top:10px">${esc(c.title)}</h2>
-   <p class="lead" style="margin:0">Bio idea: ${esc(c.title)} for ${esc(c.aud)}. New videos every week.</p>
+   <p class="lead" style="margin:0">Bio idea: ${esc(c.title)}${c.aud&&!String(c.title).toLowerCase().includes(String(c.aud).toLowerCase())?` for ${esc(c.aud)}`:""}. New videos every week.</p>
    <p class="qn" style="margin:22px 0 0">Writing for</p><div class="tabs" role="tablist" aria-label="Platform">${Object.keys(PLATS).filter(k=>!PLATS[k].biz).map(k=>`<button role="tab" aria-selected="${pk===k}" data-plat="${k}">${esc(PLATS[k].name)}</button>`).join("")}</div>
    ${[["Make your video",["ideas","captions","mood","hooks","trends"]],["Grow your page",["grow","track","streak","collab","deals"].filter(k=>(SHOW_COLLAB&&SHEET_URL)||(k!=="collab"&&k!=="deals"))]].map(([g,ks])=>`<div class="tabgroup"><small>${g}</small><div class="tabs" role="tablist">${tabs.filter(t=>ks.includes(t[0])).map(t=>`<button role="tab" aria-selected="${S.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div></div>`).join("")}${body}
    ${S.tab==="ideas"?`<div class="racts"><button class="btn red" data-tab="captions">Next: write my captions</button></div>`:S.tab==="captions"?`<div class="racts"><button class="btn ghost" data-tab="ideas">Back to ideas and scripts</button></div>`:""}`;
