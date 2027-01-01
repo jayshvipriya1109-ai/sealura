@@ -1264,7 +1264,7 @@ function cmHtml(){const q=Object.assign({f:"red",p:"top"},S.cm||{});if(S.cm&&!S.
   <p class="ex"><b>Did you know?</b> ${esc(m.h)}</p>
   <p class="ex">Film tip: show the outfit with each match in 3 quick cuts and ask "Which one would you wear?" People love to vote.</p>`}
 /* Paste the Google Apps Script web app address between the quotes to send names and feedback to the private Google Sheet. */
-const SHEET_URL="";
+const SHEET_URL="https://script.google.com/macros/s/AKfycbz7iu7nBHzmH0gsQZN_jrwmEzMEfKFBXj1gWVxMiMr__yshJY_94FryQ-v6HWgfc-wCHQ/exec";
 const FB_URL=SHEET_URL;
 function fbState(){try{return JSON.parse(localStorage.getItem("sealura-fb"))||{uses:0,shown:false}}catch(e){return {uses:0,shown:false}}}
 function fbKeep(x){try{localStorage.setItem("sealura-fb",JSON.stringify(x))}catch(e){}}
