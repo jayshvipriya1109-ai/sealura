@@ -1308,12 +1308,12 @@ function ftFromPixels(d,w,h,mood,zone){const n=w*h,bins={},L=new Array(n);let sr
   const hues=[];BV.map(o=>({o,hs:ftHsl(o.c)})).filter(x=>x.hs[1]>.18&&x.hs[2]>.08&&x.hs[2]<.94).sort((a,b)=>b.o.n*(.4+b.hs[1])-a.o.n*(.4+a.hs[1])).forEach(x=>{if(hues.length<3&&hues.every(h0=>Math.min(Math.abs(h0-x.hs[0]),360-Math.abs(h0-x.hs[0]))>=30))hues.push(Math.round(x.hs[0]))});
   const dark=ftLum(avg)<.18,busy=sd>.2||ed>.07;
   const zb=zones[zi].sd>.2||zones[zi].ed>.07;
-  const zl=ftLum(mid),zsd=zones[zi].sd,lo=Math.max(0,zl-zsd),hi=Math.min(1,zl+zsd),CRL=(c,L2)=>{const A=ftLum(c);return (Math.max(A,L2)+.05)/(Math.min(A,L2)+.05)};
+  const zl=ftLum(mid),zsd=zones[zi].sd*.6,lo=Math.max(0,zl-zsd),hi=Math.min(1,zl+zsd),CRL=(c,L2)=>{const A=ftLum(c);return (Math.max(A,L2)+.05)/(Math.min(A,L2)+.05)};
   const worst=c=>Math.min(CRL(c,lo),CRL(c,hi)),need=(zb||mood==="party"||mood==="bright")?3:4.5,mdark=(ftCR([255,255,255],mid)>=ftCR([17,17,17],mid));
   const tune=(h,s)=>{let best=null,bc=0;for(let i=0;i<=19;i++){const l=mdark?.6+i*.02:.4-i*.02;const c=ftRgb(h,s,l),w=worst(c);if(w>=need)return c;if(w>bc){bc=w;best=c}}return best};
   const plain=ftCR([255,255,255],mid)>=ftCR([17,17,17],mid)?[255,255,255]:[17,17,17];
   const H0=hues.length?hues[0]:210,H1=hues[1]!=null?hues[1]:(H0+40)%360,comp=(H0+180)%360,hsat=hues.length?ftHsl(BV.find(o=>Math.abs(ftHsl(o.c)[0]-H0)<2)?.c||dom[0])[1]:.2;
-  const hn=c=>{const [x,s2,l2]=ftHsl(c);if(s2<.14)return l2>.85?"white":l2<.2?"charcoal":"grey";const i=Math.floor(((x%360)+360)%360/22.5);
+  const hn=c=>{const [x,s2,l2]=ftHsl(c);if(s2<.2)return l2>.85?"white":l2<.2?"charcoal":"grey";const i=Math.floor(((x%360)+360)%360/22.5);
     const N=["red","orange","yellow","lime","green","green","teal","cyan","sky blue","blue","blue","indigo","purple","magenta","pink","pink"],D={red:"maroon",orange:"brown",yellow:"mustard",lime:"olive",green:"forest green",teal:"deep teal",cyan:"deep teal","sky blue":"navy",blue:"navy",indigo:"deep indigo",purple:"plum",magenta:"plum",pink:"berry"},P={red:"coral",orange:"peach",yellow:"lemon",lime:"mint",green:"mint",teal:"aqua",cyan:"aqua","sky blue":"baby blue",blue:"periwinkle",indigo:"lavender",purple:"lilac",magenta:"orchid",pink:"blush pink"};
     const b=N[i]||"red";return l2<.3?D[b]:l2>.78?P[b]:b};
   const W=(h1,s1)=>[h1,tune(h1,s1)],A=(t,[h1,c])=>[c?t.replace("#",hn(c)):t,c];
@@ -1321,17 +1321,24 @@ function ftFromPixels(d,w,h,mood,zone){const n=w*h,bins={},L=new Array(n);let sr
    casual:[A("Matches your scene: #",W(H0,Math.max(.35,Math.min(.6,hsat)))),A("Close cousin: #",W((H0+30)%360,.5)),A("Gentle # pop",W(comp,.5)),A("Easy #",W(H1,.4))],
    bright:[A("Bright # pop",W(comp,.95)),A("Sunny #",W((comp+40)%360,.95)),A("Bold #",W((H0+120)%360,.9)),A("Vivid #",W(H0,.95))],
    party:[A("Neon # pop",W(comp,1)),A("Glowing #",W(H0,1)),A("Electric #",W((comp+45)%360,1)),A("Party #",W((H0+90)%360,1))]};
-  const pop=tune(comp,.8),tint=tune(H0,Math.max(.35,Math.min(.6,hsat)));
-  const sug=(MS[mood]||[["Clean and easy to read",plain],A("Pop colour: #",[comp,pop]),A("Matches your scene: #",[H0,tint])]).filter(x=>x[1]).map(([n,c])=>({n:cap(n),hex:ftHex(c),c,cr:worst(c)})).filter((x,i,a)=>a.findIndex(y=>y.hex===x.hex)===i);
+  const tuneN=(h,s1,nd,both)=>{let best=null,bc=0;for(let i=0;i<=25;i++){for(const dir of (both?[1,-1]:[mdark?1:-1])){const l=.5+dir*i*.02;if(l<0||l>1)continue;const c=ftRgb(h,s1,l),w=worst(c);if(w>=nd)return c;if(w>bc){bc=w;best=c}}}return best};
+  const vs=mood==="formal"?.65:mood==="casual"?.8:1;
+  const G=[];const add=(g,n,c)=>{if(c&&!G.some(x=>x.hex===ftHex(c)))G.push({g,n:cap(n),hex:ftHex(c),c,cr:worst(c)})};
+  [[comp,"Vibrant #"],[(comp+40)%360,"Vibrant #"],[(H0+120)%360,"Vibrant #"]].forEach(([h1,t])=>{const c=tuneN(h1,vs,3,true);add("vibrant",t.replace("#",hn(c)),c)});
+  add("neutral",mdark?"Clean white":"Clean black",plain);{const c1=tuneN(H0,.12,4.5);add("neutral","Soft "+hn(c1),c1);const c2=tuneN(38,.25,4.5);add("neutral",(mdark?"Cream":"Warm brown"),c2)}
+  const PH=BV.map(o=>({c:o.c,n:o.n,hs:ftHsl(o.c)})).filter(x=>x.hs[1]>.15).sort((a,b)=>b.n-a.n),picked=[];PH.forEach(x=>{if(picked.length<3&&picked.every(y=>Math.min(Math.abs(y.hs[0]-x.hs[0]),360-Math.abs(y.hs[0]-x.hs[0]))>=25))picked.push(x)});
+  if(!picked.length)picked.push({c:dom[0],hs:ftHsl(dom[0])});
+  picked.forEach(x=>{const c=worst(x.c)>=3?x.c:tuneN(x.hs[0],Math.max(.25,x.hs[1]),3,true);add("match",(c===x.c?"Straight from your photo: ":"Your photo's ")+hn(c),c)});
+  const sug=G;
   const pool=(FTF[mood]||FTF[""]).slice(),bright=ftLum(mid);pool.sort((x,y)=>(busy?(y[2]||0)-(x[2]||0):0));
   const off=busy?0:(Math.round(H0/45)+(dark?1:0)+(bright>.6?2:0))%pool.length,fonts=[...pool.slice(off),...pool.slice(0,off)].slice(0,4);
   return {avg,mid,dom,dark,busy,sd,ed,sug,fonts,hues,zones,best,zi}}
 
 function ftNote(a){const best=Math.max(...a.sug.map(s=>s.cr));
-  if(a.busy)return "Your background is busy, so text can get lost. Add a thin outline or a soft shadow (the previews have one), or put the text on a see-through dark or light box.";
-  if(best<4.5)return "Your background has light and dark parts, so no single colour is safe everywhere. Put the text on a soft box, or move it to the calmest part of the photo.";
-  return a.dark?"Your background is dark, so light text reads best. No outline needed.":"Your background is light, so dark or deep colours read best. No outline needed.";}
-function ftScore(cr,busy){if(busy)return cr>=3?"Easy to read with the outline":"Readable only with the outline or a box";return cr>=7?"Very easy to read":cr>=4.5?"Easy to read":cr>=3?"Okay for big text only":"Hard to read here"}
+  if(a.busy)return "Your background is busy, so pick a colour with a high contrast number, or turn on the soft shadow below.";
+  if(best<4.5)return "Your background has light and dark parts, so try another spot for the text, or turn on the soft shadow below.";
+  return a.dark?"Your background is dark, so light text reads best.":"Your background is light, so dark or deep colours read best.";}
+function ftScore(cr){return cr>=7?"Very easy to read":cr>=4.5?"Easy to read":cr>=3?"Okay for big text only":"Hard to read here"}
 function ftHtml(){if(!FT)ftSolid("#1e3a5f");return `<div class="box meprof" id="ftbox"><h4>Font colour for your background</h4>
   <p>Pick your background colour, or add a photo or screenshot of it. Sealura shows text colours that stand out on it, with a preview. Nothing is uploaded.</p>
   <label>What's the mood of your video?</label>
@@ -1343,14 +1350,17 @@ function ftHtml(){if(!FT)ftSolid("#1e3a5f");return `<div class="box meprof" id="
   ${FT&&FT.a?`${FT.bmp?`<p class="ex"><b>Best spot for your text:</b> ${["the top","the middle","the bottom"][FT.a.best]}, because it's the calmest part${FT.a.zones[FT.a.best].skin<.15&&FT.a.zones.some(z=>z.skin>.25)?" and keeps clear of faces":""}. Tap another spot to try it.</p>
   <div class="mechips">${["Top","Middle","Bottom"].map((t,i)=>`<button data-ftz="${i}" aria-pressed="${FT.a.zi===i}">${t}${i===FT.a.best?" (best)":""}</button>`).join("")}</div>
   <p class="ex"><b>Colours Sealura read from your photo:</b></p><div class="pal" style="padding:10px;margin-top:6px"><div class="sw" style="height:28px;margin:0">${FT.a.dom.map(c=>`<i style="background:${ftHex(c)}"></i>`).join("")}</div></div>`:`<p class="ex"><b>Text colours for ${esc(FT.solid)}:</b></p>`}
-  <div class="pals">${FT.a.sug.map((s,i)=>`<div class="pal"><canvas id="ftc${i}" width="480" height="270" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;display:block;margin-bottom:10px"></canvas><b>${esc(s.n)}</b><p style="margin:2px 0 0">Font: <b>${esc(ftFonts()[i%ftFonts().length][0])}</b></p><p><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${s.hex};vertical-align:middle;border:1px solid #0004"></span> ${s.hex}. ${esc(ftScore(s.cr,FT.a.busy))} (contrast ${s.cr.toFixed(1)} to 1).</p></div>`).join("")}</div>
-  <p class="ex"><b>Tip:</b> ${esc(ftNote(FT.a))}</p>`:""}
+  <label>Which kind of colours?</label>
+  <div class="mechips">${[["all","All"],["vibrant","Vibrant"],["neutral","Neutral"],["match","Matches the background"]].map(([k,t])=>`<button data-ftg="${k}" aria-pressed="${(S.ftg||"all")===k}">${t}</button>`).join("")}</div>
+  <div class="pals">${FT.a.sug.map((s,i)=>(S.ftg&&S.ftg!=="all"&&s.g!==S.ftg)?"":`<div class="pal"><small style="display:block;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin-bottom:6px">${{vibrant:"Vibrant",neutral:"Neutral",match:"Matches the background"}[s.g]||""}</small><canvas id="ftc${i}" width="480" height="270" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;display:block;margin-bottom:10px"></canvas><b>${esc(s.n)}</b><p style="margin:2px 0 0">Font: <b>${esc(ftFonts()[i%ftFonts().length][0])}</b></p><p><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${s.hex};vertical-align:middle;border:1px solid #0004"></span> ${s.hex}. ${esc(ftScore(s.cr))} (contrast ${s.cr.toFixed(1)} to 1).</p></div>`).join("")}</div>
+  <p class="ex"><b>Tip:</b> ${esc(ftNote(FT.a))}</p>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="ftshadow" ${S.fts?"checked":""} style="width:auto"> Add a soft shadow behind the text</label>`:""}
   <p class="ex" style="margin-top:14px"><b>Fonts for ${S.ftm?esc(FTM.find(m=>m[0]===S.ftm)[1].toLowerCase())+" videos":"any video"}:</b> ${ftFonts().map(([f])=>`<button class="btn ghost" data-ftcopy="${esc(f)}" style="padding:6px 12px;margin:4px 4px 0 0;font-family:'${esc(f)}',sans-serif">${esc(f)}</button>`).join("")}<span id="ftcmsg" aria-live="polite" style="font-weight:700"></span></p>
   <p class="ex">These are free Google Fonts, and most are in Canva and CapCut too. Tap one to copy its name.${S.ftm?` In Instagram stories, the ${esc(FTIG[S.ftm])} font is closest.`:""}</p></div>`}
 function ftPaint(){if(!FT||!(FT.bmp||FT.solid)||!FT.a)return;FT.a.sug.forEach((s,i)=>{const cv=document.getElementById("ftc"+i);if(!cv||!cv.getContext)return;if(FT.bmp&&FT.bmp.width){const nh=Math.round(cv.width*FT.bmp.height/FT.bmp.width);if(nh>0&&cv.height!==nh)cv.height=nh}const x=cv.getContext("2d"),W=cv.width,H=cv.height;
   if(FT.solid&&!FT.bmp){x.fillStyle=FT.solid;x.fillRect(0,0,W,H)}else{const b=FT.bmp,sc=Math.max(W/b.width,H/b.height),w=b.width*sc,h=b.height*sc;x.drawImage(b,(W-w)/2,(H-h)/2,w,h)}{const F=ftFonts()[i%ftFonts().length];x.font=`${F[1]} 42px "${F[0]}", system-ui, sans-serif`}x.textAlign="center";x.textBaseline="middle";const ty=FT.bmp?H*((FT.a.zi!=null?FT.a.zi:1)*2+1)/6:H/2;
-  const shade=ftLum(s.c)>.5?"rgba(0,0,0,.65)":"rgba(255,255,255,.7)";if(FT.a.busy||s.cr<4.5){x.lineWidth=5;x.strokeStyle=shade;x.lineJoin="round";x.shadowColor=shade;x.shadowBlur=10;x.strokeText("Your text here",W/2,ty)}
-  x.shadowBlur=0;x.fillStyle=s.hex;x.fillText("Your text here",W/2,ty)})}
+  if(S.fts){x.shadowColor=ftLum(s.c)>.5?"rgba(0,0,0,.55)":"rgba(255,255,255,.6)";x.shadowBlur=12;x.shadowOffsetY=2}else{x.shadowBlur=0;x.shadowColor="transparent"}
+  x.fillStyle=s.hex;x.fillText("Your text here",W/2,ty);x.shadowBlur=0;x.shadowColor="transparent"})}
 function ftSolid(hex){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||"").trim());if(!m)return false;const v=parseInt(m[1],16),r=v>>16&255,g=v>>8&255,b=v&255,w=16,h=9,d=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++){d[i*4]=r;d[i*4+1]=g;d[i*4+2]=b;d[i*4+3]=255}
   FT={solid:"#"+m[1].toLowerCase(),px:[d,w,h],a:ftFromPixels(d,w,h,S.ftm,1)};return true}
 function ftLoadImg(file){const viaImg=()=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height,sc=Math.min(1,1280/Math.max(w0,h0)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w0*sc));c.height=Math.max(1,Math.round(h0*sc));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u});
@@ -1359,10 +1369,12 @@ function ftWire(){const f=document.getElementById("ftfile");if(!f)return;ftLoadF
   document.querySelectorAll("[data-ftcopy]").forEach(b=>b.onclick=()=>{const t=b.dataset.ftcopy,m=document.getElementById("ftcmsg");const ok=()=>{if(m)m.textContent=" Copied "+t};try{navigator.clipboard.writeText(t).then(ok,()=>{if(m)m.textContent=" "+t})}catch(e){if(m)m.textContent=" "+t}});
   {const pk=document.getElementById("ftpick"),hx=document.getElementById("fthex"),go=document.getElementById("ftgo");
    const run=v=>{if(!ftSolid(v)){const m=document.getElementById("ftmsg");if(m)m.textContent="Type a colour code like #1e3a5f.";return}const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}};
+   document.querySelectorAll("[data-ftg]").forEach(b=>b.onclick=()=>{S.ftg=b.dataset.ftg;save();const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}});
+   {const sh=document.getElementById("ftshadow");if(sh)sh.onchange=()=>{S.fts=sh.checked;save();ftPaint()}}
    document.querySelectorAll("[data-ftz]").forEach(b=>b.onclick=()=>{S.ftz=+b.dataset.ftz;if(FT&&FT.px&&FT.bmp){FT.a=ftFromPixels(FT.px[0],FT.px[1],FT.px[2],S.ftm,S.ftz);const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}}});
    document.querySelectorAll("[data-ftm]").forEach(b=>b.onclick=()=>{const k=b.dataset.ftm;S.ftm=S.ftm===k?"":k;save();if(FT&&FT.px)FT.a=ftFromPixels(FT.px[0],FT.px[1],FT.px[2],S.ftm,FT.bmp?S.ftz:1);else if(!FT)ftSolid(hx&&hx.value||"#1e3a5f");const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}});
    if(pk)pk.oninput=()=>{if(hx)hx.value=pk.value};if(pk)pk.onchange=()=>run(pk.value);if(go)go.onclick=()=>run(hx&&hx.value||pk&&pk.value);if(hx)hx.onkeydown=e=>{if(e.key==="Enter")run(hx.value)}}f.onchange=async()=>{const file=f.files&&f.files[0],m=document.getElementById("ftmsg");if(!file)return;
-  m.textContent="Reading your photo...";try{const bmp=await ftLoadImg(file);const c=document.createElement("canvas"),w=64,h=Math.max(16,Math.round(64*bmp.height/bmp.width));c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(bmp,0,0,w,h);
+  m.textContent="Reading your photo...";try{const bmp=await ftLoadImg(file);const c=document.createElement("canvas"),w=96,h=Math.max(16,Math.round(96*bmp.height/bmp.width));c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(bmp,0,0,w,h);
    const px=[x.getImageData(0,0,w,h).data,w,h];S.ftz=null;FT={bmp,px,a:ftFromPixels(px[0],w,h,S.ftm,null)};const el=document.getElementById("ftbox");if(el){el.outerHTML=ftHtml();ftWire();ftPaint()}}catch(e){m.textContent="Couldn't read that photo. Try a JPG or PNG."}};ftPaint()}
 const VIBE_FILM={shy:"Film it as a voiceover over clips of your hands, your desk or your day. Your face is optional.",calm:"Talk slowly to the camera like you're explaining it to a friend. Add text on screen for the key line.",bubbly:"Talk straight to the camera, fast and chatty, like a call with your best friend. Don't over-script it.",bold:"Say your opinion in the first second, look right into the lens, and don't soften it."};
 const STOPW=new Set("the a an and or but to of in on at for with my your our is was are were be been i me we you it this that today about from just very really so some new first".split(" "));
