@@ -14,7 +14,7 @@
 <title>Sealura: a content niche that&#39;s only yours</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
 --bg:#121016;--bg2:#1a1720;--ink:#ffffff;--soft:#bdb7c4;--mute:#8e8896;
@@ -246,7 +246,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}.pal{background:var(--bg);border-radius:16px;padding:14px}.pal .sw{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-bottom:10px}.pal .sw i{flex:1}.pal p{font-size:14px;margin:6px 0}.pal small{font-size:11px;color:var(--soft);letter-spacing:.5px}
 .cmc button{display:inline-flex;align-items:center;gap:6px}.cmc button i{width:14px;height:14px;border-radius:50%;border:1px solid #0003;display:inline-block}
 #bnav{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:45;background:rgba(18,16,22,.96);border-top:1px solid #2e2a35;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}#bnav:empty{display:none}
-body.bninline #bnav{position:sticky;top:60px;bottom:auto;border-top:0;border-bottom:1px solid #2e2a35}body.bninline.hasbnav{padding-bottom:0}#bnmsg{margin:0;text-align:center;font-size:13px;font-weight:700;color:var(--ink)}#bnmsg:empty{display:none}#bnav .bn{display:flex;max-width:560px;margin:0 auto;justify-content:space-around}
+body.bninline #bnav{position:sticky;top:60px;bottom:auto;border-top:0;border-bottom:1px solid #2e2a35}body.bninline.hasbnav{padding-bottom:0}.hand{font-family:Caveat,cursive;font-weight:700;letter-spacing:0}
+.sticker{display:inline-block;font-family:Caveat,cursive;font-weight:700;font-size:22px;line-height:1;background:var(--p3);color:#141218;padding:6px 12px 8px;border-radius:6px;transform:rotate(-4deg);box-shadow:2px 3px 0 #0006;margin:0 0 14px}
+.stephead .hand{display:block;font-size:20px;color:var(--p1);margin-top:2px}
+.niches .niche:nth-child(odd){transform:rotate(-.5deg)}.niches .niche:nth-child(even){transform:rotate(.4deg)}
+.madeby{display:block;font-family:Caveat,cursive;font-size:22px;color:var(--p1);margin-top:6px}
+#bnmsg{margin:0;text-align:center;font-size:13px;font-weight:700;color:var(--ink)}#bnmsg:empty{display:none}#bnav .bn{display:flex;max-width:560px;margin:0 auto;justify-content:space-around}
 #bnav button{flex:1;min-width:0;background:none;border:0;color:var(--mute);font:inherit;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:14px;cursor:pointer}
 #bnav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #bnav button[aria-current="true"]{color:var(--ink);background:#2a2531}
@@ -281,14 +286,14 @@ body.hasbnav #fbbox{bottom:84px}
 <header class="hero" id="top">
   <div class="wrap">
     <div>
-      <span class="pill"><i><b></b><b></b><b></b></i>For creators and brands</span>
+      <span class="sticker">made in Jamshedpur, with a lot of chai ☕</span><br><span class="pill"><i><b></b><b></b><b></b></i>For creators and brands</span>
       <h1>Find a niche that's <em>only yours.</em></h1>
-      <p>Thousands already do plain makeup, lip sync and music. Tell us your personality, your life and your little quirks. We'll mix them into niches nobody else has, then write your hooks, scripts and captions.</p>
+      <p>Everyone's doing the same makeup, lip sync and music videos. Tell me a bit about you, your quirks, your life, even your chai order, and I'll mix it into a niche that's actually yours. Then I'll help you write the hooks, scripts and captions too.</p>
       <div class="row">
         <a class="btn red" href="#quiz">Find my niche, free</a>
         <a class="btn ghost" href="#how">How it works</a>
       </div>
-      <small>About 3 minutes. No sign-up. Running a business, or building one alone? There's a plan for that too.</small>
+      <small>Takes about 3 minutes. No sign-up, pinky promise. Got a business, or building one solo? There's a plan for you too.</small>
     </div>
     <div class="stack" aria-hidden="true">
       <div class="fc fc1"><small>Niche</small><b>Small-town music</b><div class="meter"><i><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b></b></i>Rare</div></div>
@@ -303,7 +308,7 @@ body.hasbnav #fbbox{bottom:84px}
 <section id="pre"></section>
 <section id="quiz">
   <div class="wrap">
-    <h2 style="text-align:center" class="rv">Tell us your vibe. We'll paint your aura.</h2>
+    <h2 style="text-align:center" class="rv">Tell me your vibe, I'll paint your aura.</h2>
     <p class="lead rv" style="text-align:center;margin-left:auto;margin-right:auto">Everything starts in black and white. Every answer adds a colour, and by the end you get an aura nobody else has.</p>
     <div class="qcard" id="qcard"></div>
   </div>
@@ -327,11 +332,11 @@ body.hasbnav #fbbox{bottom:84px}
 <section id="how">
   <div class="wrap">
     <h2 class="rv">How Sealura works</h2>
-    <p class="lead rv">Most idea tools ask you for a niche. We find one with you, from the things that make you different.</p>
+    <p class="lead rv">Most apps ask you to pick a niche. I'd rather find one with you, from the little things that make you, you.</p>
     <div class="steps">
-      <div class="step rv"><b>1</b><h3>Tell us about you</h3><p>Your energy, what you love talking about, your quirks, your life right now and where you live.</p></div>
-      <div class="step rv"><b>2</b><h3>Pick a niche that's yours</h3><p>Get 5 niche options mixed from your traits, with how crowded each one is. Pick the one that feels like you.</p></div>
-      <div class="step rv"><b>3</b><h3>Get your content written</h3><p>Video ideas, hooks, short scripts, captions, hashtags, engagement tips and Meta ad ideas for your niche.</p></div>
+      <div class="step rv"><b>1</b><h3>Tell me about you</h3><p>Your energy, what you could talk about for hours, your weird little habits, your life right now and where you're from.</p></div>
+      <div class="step rv"><b>2</b><h3>Pick a niche that's yours</h3><p>You get 5 niches made from your answers, plus how crowded each one is. Pick the one that feels like you.</p></div>
+      <div class="step rv"><b>3</b><h3>Start posting</h3><p>Video ideas, hooks, short scripts, captions, hashtags and growth tips, all for your niche. No more staring at a blank screen.</p></div>
     </div>
   </div>
 </section>
@@ -341,16 +346,16 @@ body.hasbnav #fbbox{bottom:84px}
 <section id="faq">
   <div class="wrap" style="max-width:820px">
     <h2 class="rv">Questions</h2>
-    <details><summary>I'm an introvert. Can I still be a creator?</summary><p>Yes. Many popular creators never show their face. Sealura suggests faceless niches, voice-only and text-on-screen formats when the camera isn't your thing.</p></details>
-    <details><summary>Why not just pick a popular niche?</summary><p>Popular niches like plain makeup or lip sync already have thousands of creators. A niche mixed from your own traits gives people a reason to follow you and not someone else.</p></details>
-    <details><summary>Do I need fancy equipment?</summary><p>No. Every idea is made to be filmed on a phone, with natural light from a window.</p></details>
+    <details><summary>I'm an introvert. Can I still be a creator?</summary><p>Yes, totally. Loads of creators never show their face. If the camera isn't your thing, Sealura gives you faceless, voice-only and text-on-screen ideas.</p></details>
+    <details><summary>Why not just pick a popular niche?</summary><p>Because thousands of people already do plain makeup or lip sync. A niche made from your own life gives people a reason to follow you, not the next person.</p></details>
+    <details><summary>Do I need fancy equipment?</summary><p>Nope. Every idea works with just your phone and some window light.</p></details>
     <details><summary>Which platforms does it work for?</summary><p>Instagram Reels, YouTube, YouTube Shorts, LinkedIn and X. You can switch platforms any time, and the scripts, captions and growth tips change with it.</p></details>
-    <details><summary>Is my quiz saved?</summary><p>Your answers stay on your own device. Nothing is sent anywhere.</p></details>
+    <details><summary>Is my quiz saved?</summary><p>Yes, on your own phone. Close the tab, come back later, and it's all still there.</p></details>
   </div>
 </section>
 
 <footer>
-  <div class="wrap"><span class="serif" style="font-size:24px;color:#fff">sealura</span><span>© 2026 Sealura · Made for first-time creators</span></div>
+  <div class="wrap"><span class="serif" style="font-size:24px;color:#fff">sealura</span><span>Made by Jayshvi for everyone posting their first video<span class="madeby">If it helped you, tell a friend who keeps saying "I'll start posting from Monday" 😌</span></span></div>
 </footer>
 <script>
 {
@@ -570,7 +575,7 @@ function preHtml(){const sp=(()=>{try{return spHtml({n:"content"})}catch(e){retu
   return `<div class="wrap"><div class="box meprof" id="qstart"><h4>Start in 10 seconds</h4><p>Pick up to 3 things you'd post about. Sealura opens everything right away: 5 niches, ideas, hooks, captions, trends and the post writer. You can take the full quiz later for sharper niches.</p>
   <div class="mechips">${Object.keys(INT).map(k=>`<button data-qs="${k}" aria-pressed="${qs.includes(k)}">${esc(INT[k][0])}</button>`).join("")}</div>
   <div class="racts" style="margin-top:12px"><button class="btn red" id="qsgo">Show me everything</button><span id="qsmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div></div>
-  <div class="stephead"><b>★</b><div><h3>Today on Sealura</h3><p>Ideas for today, before you even start.</p></div></div>${sp}
+  <div class="stephead"><b>☕</b><div><h3>Today on Sealura</h3><p>Ideas for today, before you even start.</p><span class="hand">fresh every morning</span></div></div>${sp}
   <div class="box meprof"><h4>Got your own idea for a post?</h4><p>Write it here. After the quick quiz, Sealura turns it into ideas, hooks and a script made for your niche.</p>
   <textarea id="preidea" maxlength="200" rows="2" placeholder="For example: my first day at a new job, or the café I tried yesterday">${esc(S.today||"")}</textarea>
   <div class="racts" style="margin-top:12px"><button class="btn red" id="prego">Save it and start the quiz</button></div></div>
@@ -695,7 +700,7 @@ function drawR(){
   bnavDraw(true);
   $("stepbar").innerHTML=`<nav class="stepnav" aria-label="Sealura steps">${[["st1","About you"],["st2","Today's post"],["st3","Your niche"],["st4","Ideas and scripts"],["st5","Captions"],["st6","Creator tools"]].map((x,i)=>`<button data-jump="${x[0]}">${i+1}. ${x[1]}</button>`).join("")}</nav>`;
   $("rwrap").innerHTML=`
-  <div class="stephead" id="st1"><b>1</b><div><h3>${myName()?`Hi ${esc(cap(myName()))}! This is you`:"About you"}</h3><p>Your creator type and your aura.</p></div></div>
+  <div class="stephead" id="st1"><b>1</b><div><h3>${myName()?`Hi ${esc(cap(myName()))}! This is you`:"About you"}</h3><p>Your creator type and your aura.</p><span class="hand">this part is my favourite</span></div></div>
   <div class="persona"><div><span class="tag">Your word, based on your answers</span><h3>${esc(p[0])}</h3>${(()=>{const i=p[1].indexOf(". ");return `<p style="font-style:italic;font-weight:600;margin-bottom:6px">${esc(p[1].slice(0,i+1))}</p><p>${esc(p[1].slice(i+2))}</p>`})()}</div>
   <div class="racts" style="margin-top:0"><button class="btn red" id="notme">${S.pmOpen?"Close":"Not me? Change it"}</button><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
   ${S.pmOpen?`<div class="box meprof"><h4>Which one sounds more like you?</h4><p>Here's what we think you are, but you know yourself best. Pick the word that fits, and your ideas and filming tips change to match.</p><div class="pals">${Object.keys(PERSONAS).map(k=>`<button class="pal pmpick" data-pm="${k}" aria-pressed="${personaKey(a)===k}"><b>${esc(PERSONAS[k][0])}</b><p>${esc(PERSONAS[k][1])}</p></button>`).join("")}</div></div>`:""}
@@ -708,7 +713,7 @@ function drawR(){
    <div class="racts"><button class="btn red" id="copyaura">Copy my aura</button><span id="auramsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
    <div class="racts" style="margin-top:8px"><button class="btn ghost" id="shareaura">Compare with a friend</button><span id="shmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div>
    <p class="lead" style="margin:10px 0 0;font-size:13px">Send your friend the link. When they finish the quiz, you both see how much your auras match. Screenshot your card to post it on your story.</p>${auraCompareHtml()}`})()}
-  <div class="stephead" id="st2"><b>2</b><div><h3>Today's post</h3><p>Not sure what to post? Start here.</p></div></div>
+  <div class="stephead" id="st2"><b>2</b><div><h3>Today's post</h3><p>Not sure what to post? Start here.</p><span class="hand">no more "what do I post today" panic</span></div></div>
   ${(()=>{try{return spHtml(S.niches&&S.niches.length?{n:(nicheInfo(S.niches[Math.max(0,S.pick)])||{}).n||"content"}:{n:"content"})}catch(e){return ""}})()}
   ${(()=>{const q=S.tq||{},tp=q.done?tqPost(q):null;
    return `<div class="box meprof tqbox"><h4>What should I post today?</h4>
@@ -721,7 +726,7 @@ function drawR(){
    <div class="mepost"><b>As a reel or short</b>\n${tp.video.map((x,i)=>`${i+1}. ${esc(x)}`).join("\n")}</div>
    <div class="mepost"><b>As a LinkedIn post</b> (fill in the brackets)\n${esc(tp.li)}</div><button class="btn ghost mini" data-tqcopy="li">Copy LinkedIn post</button>
    <div class="mepost"><b>As an X post</b> (fill in the brackets)\n${esc(tp.x)}</div><button class="btn ghost mini" data-tqcopy="x">Copy X post</button>`:""}</div>`})()}
-  <div class="stephead" id="st3"><b>3</b><div><h3>Your niche</h3><p>Pick the one that feels most like you. Your ideas, scripts and captions come next.</p></div></div>
+  <div class="stephead" id="st3"><b>3</b><div><h3>Your niche</h3><p>Pick the one that feels most like you. Your ideas, scripts and captions come next.</p><span class="hand">trust your gut on this one</span></div></div>
   <h3 class="rh">${S.niches.length} niches made only from you</h3>
   <p class="lead" style="margin:0">Each one mixes what you love with what makes you different. ${UNLOCKED?"Pick the one that feels most like you.":"Your first niche is free to explore."}</p>
   ${(()=>{const card=(c,i)=>{const x=nicheInfo(c);return `<div class="niche${S.pick===i?" on":""}">
