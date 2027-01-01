@@ -2169,6 +2169,14 @@ function drawFounder(){
 `;
   $("fnext").onclick=()=>{S.foff=(S.foff||0)+1;drawFounder();save()};
 }
+function visitLog(){try{if(!SHEET_URL||window.__svl)return;window.__svl=1;
+  const vid=Math.random().toString(36).slice(2,10),t0=Date.now();let out=false;
+  const TB={},cl=()=>{const n=Date.now();if(cur){TB[cur]=TB[cur]||{o:0,s:0};TB[cur].s+=(n-tc)/1000}tc=n};let cur="Home",tc=t0;TB.Home={o:1,s:0};
+  document.addEventListener("click",e=>{try{const b=e.target&&e.target.closest&&e.target.closest("[data-bj],[data-jump],[data-tab],[data-tj],[data-bq]");if(!b)return;const n=(b.textContent||"").replace(/\s+/g," ").trim().slice(0,30);if(!n)return;cl();cur=n;TB[n]=TB[n]||{o:0,s:0};TB[n].o++}catch(x){}},true);
+  const body=ev=>{if(ev==="exit")cl();return JSON.stringify({type:"visit",ev,vid,secs:ev==="exit"?Math.round((Date.now()-t0)/1000):0,tabs:ev==="exit"?Object.keys(TB).slice(0,20).map(k=>({n:k,o:TB[k].o,s:Math.round(TB[k].s)})):[]})};
+  try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body("entry")}).catch(()=>{})}catch(e){}
+  const bye=()=>{if(out)return;out=true;const b=body("exit");try{if(navigator.sendBeacon&&navigator.sendBeacon(SHEET_URL,new Blob([b],{type:"text/plain;charset=utf-8"})))return}catch(e){}try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:b}).catch(()=>{})}catch(e){}};
+  window.addEventListener("pagehide",bye);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")bye()})}catch(e){}}
 function nameGate(){try{if(myName())return;if(document.getElementById("namegate"))return;
   const g=document.createElement("div");g.id="namegate";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-labelledby","ngt");
   const lg=document.querySelector(".logo svg");
@@ -2190,7 +2198,7 @@ function start(d){
   if(!S.track||!Array.isArray(S.track.log))S.track=loadTrack();
   if(!S.streak||!S.streak.days)S.streak=loadStreak();
   drawQ();if(S.done){drawR();setTimeout(()=>{try{$("results").scrollIntoView()}catch(e){}},60)}
-  nameGate();setTimeout(fbMaybe,20000);
+  visitLog();nameGate();setTimeout(fbMaybe,20000);
   /* answers are saved in this browser (localStorage) */
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
