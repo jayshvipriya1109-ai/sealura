@@ -405,7 +405,7 @@ const INT={music:["Music","music"],makeup:["Makeup","makeup"],dance:["Dance","da
 const CROWDED=["music","makeup","dance","fashion","comedy","food","fitness"];
 const T=(t,tag,why,aud,self,x)=>Object.assign({t,tag,why,aud,self},x||{});
 const TW={
- nx:{0:T((N,n)=>nxName(n,0),"Fresh angle","","people tired of copy-paste content","someone with a fresh angle",{nx:1}),1:T((N,n)=>nxName(n,1),"Fresh angle","","people tired of copy-paste content","someone with a fresh angle",{nx:1}),2:T((N,n)=>nxName(n,2),"Fresh angle","","people tired of copy-paste content","someone with a fresh angle",{nx:1}),3:T((N,n)=>nxName(n,3),"Fresh angle","","people tired of copy-paste content","someone with a fresh angle",{nx:1}),4:T((N,n)=>nxName(n,4),"Fresh angle","","people tired of copy-paste content","someone with a fresh angle",{nx:1})},
+ nx:{0:T((N,n)=>nxName(n,0),"Own angle","","people tired of copy-paste content","someone doing it their own way",{nx:1}),1:T((N,n)=>nxName(n,1),"Own angle","","people tired of copy-paste content","someone doing it their own way",{nx:1}),2:T((N,n)=>nxName(n,2),"Own angle","","people tired of copy-paste content","someone doing it their own way",{nx:1}),3:T((N,n)=>nxName(n,3),"Own angle","","people tired of copy-paste content","someone doing it their own way",{nx:1}),4:T((N,n)=>nxName(n,4),"Own angle","","people tired of copy-paste content","someone doing it their own way",{nx:1})},
  fmt:{beginner:T((N,n)=>`${N} for beginners`,"Beginner-friendly","",  "people just getting started","a friendly guide",{fmt:1}),
   sixty:T((N,n)=>`${N} in 60 seconds`,"Quick tips","","busy people who want it fast","quick and to the point",{fmt:1}),
   diary:T((N,n)=>`${N} diaries`,"Diary style","","people who love real life","a storyteller",{fmt:1}),
@@ -758,7 +758,7 @@ function drawR(){
   ${(()=>{const card=(c,i)=>{const x=nicheInfo(c);return `<div class="niche${S.pick===i?" on":""}">
     <h4>${esc(x.title)}</h4>
     <div class="tags"><span>${esc(x.N)}</span><span>${esc(x.A.tag)}</span>${x.B?`<span>${esc(x.B.tag)}</span>`:""}</div>
-    <p class="why">${x.A.nx?`A fresh angle on ${esc(x.n)} that few people take${x.B&&x.B.why?`, and because you said ${esc(x.B.why)}`:""}.`:x.A.fmt?`An easy format to start with${x.B?`, and because you said ${esc(x.B.why)}`:""}.`:`Because you said: ${esc(x.A.why)}${x.B?`, and ${esc(x.B.why)}`:""}.`}</p>
+    <p class="why">${x.A.nx?`${[`A fresh angle on ${esc(x.n)} that few people take`,`Most ${esc(x.n)} pages skip this, so it stands out`,`Easy to film every week with what you already have`,`A simple idea people remember`,`For people who want ${esc(x.n)} that feels real`][+String(c.A).split(":")[1]||0]}${x.B&&x.B.why?`, and because you said ${esc(x.B.why)}`:""}.`:x.A.fmt?`An easy format to start with${x.B?`, and because you said ${esc(x.B.why)}`:""}.`:`Because you said: ${esc(x.A.why)}${x.B?`, and ${esc(x.B.why)}`:""}.`}</p>
     <div class="meter"><i>${[1,2,3,4,5].map(j=>`<b class="${j<=x.score?"f":""}"></b>`).join("")}</i>${esc(x.label)}</div>
     <button class="btn ${S.pick===i?"sun":"red"}" data-pick="${i}">${S.pick===i?"Picked":"Pick this niche"}</button></div>`};
    if(UNLOCKED)return `<div class="niches">${S.niches.map(card).join("")}</div><div class="racts"><button class="btn ghost" id="more">Show me 5 other niches</button></div>`;
