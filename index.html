@@ -566,12 +566,19 @@ function sendName(){const n=myName();if(!n||!SHEET_URL)return;try{if(localStorag
   try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"name",name:n})}).catch(()=>{})}catch(e){}}
 function hiName(){const n=myName();return n?`Hi ${cap(n)}! `:""}
 function preHtml(){const sp=(()=>{try{return spHtml({n:"content"})}catch(e){return ""}})();
-  return `<div class="wrap"><div class="stephead"><b>★</b><div><h3>Today on Sealura</h3><p>Ideas for today, before you even start.</p></div></div>${sp}
+  const qs=(lsGet("sealura-qs")||[]).filter(k=>INT[k]);
+  return `<div class="wrap"><div class="box meprof" id="qstart"><h4>Start in 10 seconds</h4><p>Pick up to 3 things you'd post about. Sealura opens everything right away: 5 niches, ideas, hooks, captions, trends and the post writer. You can take the full quiz later for sharper niches.</p>
+  <div class="mechips">${Object.keys(INT).map(k=>`<button data-qs="${k}" aria-pressed="${qs.includes(k)}">${esc(INT[k][0])}</button>`).join("")}</div>
+  <div class="racts" style="margin-top:12px"><button class="btn red" id="qsgo">Show me everything</button><span id="qsmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div></div>
+  <div class="stephead"><b>★</b><div><h3>Today on Sealura</h3><p>Ideas for today, before you even start.</p></div></div>${sp}
   <div class="box meprof"><h4>Got your own idea for a post?</h4><p>Write it here. After the quick quiz, Sealura turns it into ideas, hooks and a script made for your niche.</p>
   <textarea id="preidea" maxlength="200" rows="2" placeholder="For example: my first day at a new job, or the café I tried yesterday">${esc(S.today||"")}</textarea>
   <div class="racts" style="margin-top:12px"><button class="btn red" id="prego">Save it and start the quiz</button></div></div>
   <div class="box"><h4>What you get after the quiz</h4><p>5 niches made only from you. Pick one, then get ideas, hooks, scripts, captions, trends and a LinkedIn or X post writer.</p></div></div>`}
 function preDraw(){const el=$("pre");if(!el)return;if(S.done){el.innerHTML="";return}el.innerHTML=preHtml();
+  el.querySelectorAll("[data-qs]").forEach(b=>b.onclick=()=>{let q=(lsGet("sealura-qs")||[]).filter(k=>INT[k]);const k=b.dataset.qs;q=q.includes(k)?q.filter(x=>x!==k):q.length<3?[...q,k]:q;lsSet("sealura-qs",q);preDraw();const qb=$("qstart");if(qb&&qb.scrollIntoView)qb.scrollIntoView({block:"nearest"})});
+  {const qg=$("qsgo");if(qg)qg.onclick=()=>{const q=(lsGet("sealura-qs")||[]).filter(k=>INT[k]);if(!q.length){$("qsmsg").textContent="Pick at least one first.";return}
+    S.mode="me";S.a={interests:q,quirks:[],sig:[],camera:"love",platform:"reels",lang:"en",quick:true};S.step=0;S.done=true;S.pick=0;S.seed=0;S.tab="ideas";save();drawR();drawStudio();const r=$("results");if(r)r.scrollIntoView()}}
   const g=$("prego");if(g)g.onclick=()=>{const t=($("preidea").value||"").trim();if(t){S.today=t.slice(0,200);S.todayOn=true;save()}const q=$("quiz");if(q)q.scrollIntoView({behavior:"smooth"})}}
 function drawQ(){
   if(!S.done)bnavDraw("quiz");preDraw();
@@ -730,7 +737,8 @@ function drawR(){
   const tl=$("tools");tl.classList.add("on");$("twrap").innerHTML=`
   <div class="stephead" id="st6"><b>6</b><div><h3>Creator tools</h3><p>Extra help for posts, text and outfits.</p></div></div>
   ${kcHtml(null)}
-  <div class="box meprof" id="postbox"><h4>Write a post for LinkedIn or X</h4>
+  ${storyHtml()}
+  <div class="box meprof" id="takebox"><h4>Or get a post idea about products, brands or your city</h4>
   <p>Sharp takes on products, marketing, brands and the place you're from. Sealura writes the ideas, so it's not just your words repeated. Your phone number and email are never added.</p>
   <label for="mefrom">Where I'm from</label><input id="mefrom" maxlength="40" value="${esc(ME.from||"")}" placeholder="Your city">
   <label>What I want to post about</label><div class="mechips">${ME_TOPICS.map(([k,t])=>`<button data-metopic="${k}" aria-pressed="${(ME.topics||[]).includes(k)}">${esc(t)}</button>`).join("")}</div>
@@ -745,7 +753,7 @@ function drawR(){
   $("editans").onclick=editAns;
   $("notme").onclick=()=>{S.pmOpen=!S.pmOpen;drawR()};
   r.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const k=b.dataset.pm;S.a.persona=k;const v={quietCurator:"shy",calmExplainer:"calm",sparkHost:"bubbly",boldVoice:"bold"}[k];if(v)S.a.vibe=v;if(k==="voiceBehind")S.a.camera="no";S.pmOpen=false;drawR();save();$("st1").scrollIntoView({behavior:"smooth"})});
-  ftWire();kcWire(null);
+  ftWire();kcWire(null);storyWire();
   $("stepbar").querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{const j=b.dataset.jump;
     if((j==="st4"||j==="st5")&&S.pick<0){$("st3").scrollIntoView({behavior:"smooth"});return}
     if(j==="st4"||j==="st5"){S.tab=j==="st5"?"captions":"ideas";drawStudio();save();$("st4").scrollIntoView({behavior:"smooth"});return}
@@ -1439,6 +1447,8 @@ function spHtml(c){const s=specialNow(new Date());const fmt=d=>d.toLocaleDateStr
   if(s.soon.length)return block(s.soon[0],`Coming up in ${s.days(s.soon[0])} day${s.days(s.soon[0])>1?"s":""}: ${fmt(s.soon[0].d)}. Film it early`);
   return s.next?`<p class="ex" style="margin:0 0 16px"><b>Next special day:</b> ${esc(SP[s.next.k][0])} on ${esc(fmt(s.next.d))}. Ideas for it show up here 5 days before.</p>`:""}
 /* ---------- working model: sheet link, aura compare, collab, gigs, trends ---------- */
+/* Collab match and brand deals stay off until Jayshvi says to show them. */
+const SHOW_COLLAB=false;
 const SHARE_BASE="https://jayshvipriya1109-ai.github.io/sealura/";
 function sheetPost(o){if(!SHEET_URL)return Promise.reject(new Error("off"));return fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)})}
 const SHEET_C={};
@@ -1502,7 +1512,7 @@ function dealsFill(c){const box=$("gglist");if(!box)return;sheetList("gig").then
   box.querySelectorAll("[data-apply]").forEach(b=>b.onclick=()=>{const id=b.dataset.apply,m=$("apm"+id),pt=($("ap"+id).value||"").trim(),dh=$("dh");const h=cleanHandle(dh?dh.value:"");if(h)lsSet("sealura-ig",h);
    if(!h){m.textContent="Add your Instagram handle first.";return}if(!pt){m.textContent="Write one line first.";return}
    m.textContent="Sending...";sheetPost({type:"apply",gig:id,brand:b.dataset.brand,name:myName(),handle:h,pitch:pt.slice(0,200)}).then(()=>{m.textContent="Sent. Good luck!";b.disabled=true}).catch(()=>{m.textContent="That didn't send. Try again."})})})}
-function gigFormHtml(){if(!SHEET_URL)return `<div class="box"><h4>Hire small creators</h4><p>${AI_OK?"Brands post gigs on the public Sealura.":"The deal board opens as soon as Sealura's maker connects it."}</p>${AI_OK?`<div class="racts"><a class="btn red mini" href="${SHARE_BASE}" target="_blank" rel="noopener">Open the public Sealura</a></div>`:""}</div>`;
+function gigFormHtml(){if(!SHOW_COLLAB||!SHEET_URL)return "";if(false)return `<div class="box"><h4>Hire small creators</h4><p>${AI_OK?"Brands post gigs on the public Sealura.":"The deal board opens as soon as Sealura's maker connects it."}</p>${AI_OK?`<div class="racts"><a class="btn red mini" href="${SHARE_BASE}" target="_blank" rel="noopener">Open the public Sealura</a></div>`:""}</div>`;
   return `<div class="box meprof"><h4>Hire small creators</h4><p>Post a paid gig. Creators whose niche fits see it on the deal board and apply.</p>
   <label for="gb">Brand name</label><input id="gb" maxlength="40"><label for="gw" style="margin-top:10px">What do you want made?</label><input id="gw" maxlength="200" placeholder="For example: one 30-second reel trying our new chai">
   <label for="gp" style="margin-top:10px">Pay</label><input id="gp" maxlength="40" placeholder="For example: ₹1,500 plus the product"><label for="gn" style="margin-top:10px">Which kind of creator?</label><input id="gn" maxlength="40" placeholder="For example: cooking, fashion">
@@ -1520,6 +1530,74 @@ function liveTrendsHtml(c){return `<h3 class="rh" style="margin-top:24px">Trendi
   <p class="qn" style="margin-top:16px">Trending audio</p><div class="ideas">${LIVE_TR.audio.map(x=>`<div class="idea"><div><h4>${esc(x[0])}</h4><p>${esc(x[1])}</p><div class="hook"><b>How people use it</b>${esc(x[2])}</div></div></div>`).join("")}</div>
   <p class="qn" style="margin-top:16px">Trending formats</p><div class="ideas">${LIVE_TR.formats.map(x=>`<div class="idea"><div><h4>${esc(x[0])}</h4><p>${esc(x[1])}${x[2]?" "+esc(x[2](c)):""}</p></div></div>`).join("")}</div>
   <p class="ex"><b>Hashtags:</b> ${esc(capTags(c.n,c))}. Use 3 to 5 that fit the video. Search the audio name in Instagram's audio search to use it.</p>`}
+/* ---------- turn your idea into a post ---------- */
+const STK="sealura-story";
+function stGet(){return Object.assign({type:"career",idea:"",steps:"",lessons:"",now:"",goal:"work",ref:"",h:0,on:false},lsGet(STK)||{})}
+const splitLines=t=>String(t||"").replace(/([.!?])\s+/g,"$1\n").split("\n").map(x=>x.trim()).filter(Boolean);
+const NUMW=["zero","one","two","three","four","five","six","seven","eight"];
+function refStyle(r){r=String(r||"");return {arrows:/→|->/.test(r),emoji:/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(r),bullets:/^\s*[•\-✅👉]/m.test(r)}}
+function storyBuild(o){const st=String(o.steps||"").split(/,|→|->|\n/).map(x=>x.trim()).filter(Boolean).slice(0,6),le=String(o.lessons||"").split(/\n/).map(x=>x.trim().replace(/\.$/,"")).filter(Boolean).slice(0,6),
+  id=splitLines(o.idea).slice(0,8),now=String(o.now||"").trim().replace(/\.$/,""),rs=refStyle(o.ref),n=st.length,first=id[0]||"";
+  const wave=rs.emoji||!o.ref?" 👋":"";
+  const cta={work:`If you're building something and need someone like that, let's talk${wave}`,q:"What's one thing your own path taught you? Tell me below.",follow:"Follow along if you're figuring it out too."}[o.goal]||"";
+  let hooks,body;
+  if(o.type==="career"){
+    hooks=[n>=2?`My career has taken ${NUMW[Math.min(n,8)]} turns already, and none of them were a mistake.`:"My career path has not been a straight line.",
+      "For a while, my path looked like I couldn't make up my mind.","Nobody tells you a messy path can be your biggest strength."];
+    if(first)hooks.unshift(first);
+    const h=hooks[(o.h||0)%hooks.length];
+    const lsn=x=>x.replace(/^(i learned|learned|taught me)\s*/i,"");const lessonLines=st.map((s,i)=>{const L=le[i];if(!L)return `${cap(s)} taught me something I still use every day.`;
+      if(/^\w+ing\b/i.test(s))return `${cap(s)} taught me ${lsn(L)}.`;
+      if(/\b(student|intern|founder|manager|designer|developer|engineer|writer|creator|teacher|freelancer|analyst|associate|executive|lead|assistant)s?$/i.test(s))return `As ${/^(a|an|the|my)\s/i.test(s)?s:(/^[aeiou]/i.test(s)?"an ":"a ")+s}, I learned ${lsn(L)}.`;
+      if(/^(at|in|on|with)\s/i.test(s))return `${cap(s)}, I learned ${lsn(L)}.`;
+      return `In ${/^(my|the|a|an)\s/i.test(s)?s:(/^family\b/i.test(s)?"my ":"")+s}, I learned ${lsn(L)}.`});
+    body=[h,h.startsWith("For a while")?"":"For a while, my path looked like I couldn't make up my mind.",n?st.map(cap).join(rs.arrows||!o.ref?" → ":", "):"",
+      `Every time someone asked "so what do you actually do?", I didn't have a neat answer. And honestly, that used to bother me.`,
+      "Then I looked back.",(rs.bullets?lessonLines.map(x=>"• "+x):lessonLines).join("\n"),
+      id.slice(first&&hooks.indexOf(first)>-1?1:0).join("\n"),
+      "A non-linear path feels like confusion while you're in it. It only makes sense looking back.",now?`Now I'm ${now.replace(/^(i'm|i am|now i'm)\s*/i,"")}.`:"",cta];
+  }else if(o.type==="lesson"){
+    hooks=[first||"I learned this the hard way.","I learned this the hard way, so you don't have to.","This one moment changed how I work."];
+    const h=hooks[(o.h||0)%hooks.length];
+    body=[h,"Here's what happened:",id.slice(h===first?1:0).join("\n"),le.length?"What I learned:\n"+le.map(x=>(rs.arrows?"→ ":"• ")+cap(x)).join("\n"):"",now?(()=>{const w=now.replace(/^(now\s+)?(i'm|i am|i)\s*/i,"");return /^\w+ing\b/i.test(w)?`Now I'm ${w}.`:`Now I ${w}.`})():"",cta];
+  }else if(o.type==="take"){
+    hooks=[first?`Unpopular opinion: ${(x=>x.charAt(0).toLowerCase()+x.slice(1))(first.replace(/^unpopular opinion:\s*/i,""))}`:"Unpopular opinion: most advice on this is wrong.","I'll say what nobody wants to hear.",first||"Everyone does this. It doesn't work."];
+    const h=hooks[(o.h||0)%hooks.length];
+    body=[h,id.slice(1).join("\n"),le.length?"Here's why:\n"+le.map((x,i)=>`${i+1}. ${cap(x)}`).join("\n"):"","Agree or disagree? I want to hear the other side."];
+  }else{
+    hooks=[first||"Nobody sees this part.","Here's what it really looks like behind the scenes.","The part nobody posts about."];
+    const h=hooks[(o.h||0)%hooks.length];
+    body=[h,id.slice(h===first?1:0).join("\n"),le.length?le.map(x=>(rs.arrows?"→ ":"• ")+cap(x)).join("\n"):"",now?cap(now)+".":"",cta||"What do you want to see next?"];
+  }
+  const li=body.filter(x=>x&&x.trim()).join("\n\n");
+  const h0=body[0];let x=[h0,n&&o.type==="career"?st.map(cap).join(" → "):"",o.type==="career"?"It only makes sense looking back.":(le[0]?cap(le[0])+".":"")].filter(Boolean).join("\n\n");if(x.length>280)x=x.slice(0,277).replace(/\s+\S*$/,"")+"...";
+  const th=[`1/ ${h0}${n&&o.type==="career"?"\n\n"+st.map(cap).join(" → "):""}`,le.length?`2/ What each step taught me:\n${le.slice(0,4).map(z=>"→ "+cap(z)).join("\n")}`:"",`${le.length?3:2}/ ${now?`Now I'm ${now.replace(/^(i'm|i am|now i'm)\s*/i,"")}. `:""}${o.goal==="q"?"What did your path teach you?":o.goal==="work"?"Building something? Let's talk.":"Follow along."}`].filter(Boolean).join("\n\n---\n\n");
+  return {hooks,li,x,th}}
+function storyHtml(){const o=stGet(),r=o.on?storyBuild(o):null,T=[["career","My career story"],["lesson","A lesson I learned"],["take","My hot take"],["bts","Behind the scenes"]],G=[["work","Find work"],["q","Get comments"],["follow","Get followers"]];
+  return `<div class="box meprof" id="postbox"><h4>Turn your idea into a post</h4><p>Type your idea the rough way. Sealura writes a full LinkedIn post with a strong hook first, plus an X version.</p>
+  <label>What kind of post?</label><div class="mechips">${T.map(([k,l])=>`<button data-stt="${k}" aria-pressed="${o.type===k}">${l}</button>`).join("")}</div>
+  <label for="stidea" style="margin-top:12px">Your idea, in your own words</label><textarea id="stidea" maxlength="600" rows="3" placeholder="For example: People think I keep switching careers, but every job taught me something.">${esc(o.idea)}</textarea>
+  ${o.type==="career"?`<label for="ststeps" style="margin-top:12px">Your path, with commas (optional)</label><input id="ststeps" maxlength="160" value="${esc(o.steps)}" placeholder="For example: BBA student, startup ops, family business, building my own app">`:""}
+  <label for="stles" style="margin-top:12px">${o.type==="take"?"Your reasons, one per line (optional)":o.type==="career"?"One lesson from each step, one per line (optional)":"What you learned, one per line (optional)"}</label><textarea id="stles" maxlength="500" rows="3" placeholder="${o.type==="career"?"how products really work&#10;customers need to trust you first":"one short line each"}">${esc(o.lessons)}</textarea>
+  ${o.type!=="take"?`<label for="stnow" style="margin-top:12px">Where you are now (optional)</label><input id="stnow" maxlength="120" value="${esc(o.now)}" placeholder="For example: looking for an operations role at a startup">`:""}
+  ${o.type!=="take"?`<label style="margin-top:12px">What do you want from this post?</label><div class="mechips">${G.map(([k,l])=>`<button data-stg="${k}" aria-pressed="${o.goal===k}">${l}</button>`).join("")}</div>`:""}
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Match a post you like (optional)</summary><textarea id="stref" maxlength="2000" rows="4" placeholder="Paste a post whose style you like. Sealura copies its style, like short lines or arrows, not its words." style="margin-top:8px">${esc(o.ref)}</textarea></details>
+  <div class="racts" style="margin-top:14px"><button class="btn red" id="stgo">Write my post</button>${AI_OK?`<button class="btn ghost" id="stai">Write it with Claude</button>`:""}<span id="stmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div>
+  ${r?`<p class="qn" style="margin-top:18px">Pick your hook</p><div class="mechips">${r.hooks.map((h,i)=>`<button data-sth="${i}" aria-pressed="${(o.h||0)%r.hooks.length===i}">${esc(h)}</button>`).join("")}</div>
+  <p class="qn" style="margin-top:16px">Your LinkedIn post</p><div class="mepost" id="stli">${esc(r.li)}</div>
+  <div class="racts"><button class="btn sun" data-stc="li">Copy LinkedIn post</button><span id="stcm" aria-live="polite" style="align-self:center;font-weight:700"></span></div>
+  <p class="qn" style="margin-top:16px">As an X post (${r.x.length} of 280 characters)</p><div class="mepost">${esc(r.x)}</div>
+  <div class="racts"><button class="btn ghost" data-stc="x">Copy X post</button><button class="btn ghost" data-stc="th">Copy as an X thread</button></div>
+  <p class="ex">Read it once and change any line that doesn't sound like you. Posts that sound like a real person get more comments.</p>`:""}<div id="staiout"></div></div>`}
+function storyRead(){const o=stGet(),v=id=>{const e=$(id);return e?e.value:undefined};for(const [k,id] of [["idea","stidea"],["steps","ststeps"],["lessons","stles"],["now","stnow"],["ref","stref"]]){const x=v(id);if(x!==undefined)o[k]=x}return o}
+function storyWire(){const g=$("stgo");if(!g)return;const redraw=()=>{const y=window.scrollY;drawR();try{window.scrollTo(0,y)}catch(e){}};
+  g.onclick=()=>{const o=storyRead();if(!o.idea.trim()&&!String(o.steps||"").trim()){$("stmsg").textContent="Write your idea first.";return}o.on=true;o.h=0;lsSet(STK,o);redraw();const e=$("stli");if(e&&e.scrollIntoView)e.scrollIntoView({block:"center"})};
+  document.querySelectorAll("[data-stt]").forEach(b=>b.onclick=()=>{const o=storyRead();o.type=b.dataset.stt;o.on=false;lsSet(STK,o);redraw()});
+  document.querySelectorAll("[data-stg]").forEach(b=>b.onclick=()=>{const o=storyRead();o.goal=b.dataset.stg;lsSet(STK,o);redraw()});
+  document.querySelectorAll("[data-sth]").forEach(b=>b.onclick=()=>{const o=storyRead();o.h=+b.dataset.sth;lsSet(STK,o);redraw()});
+  document.querySelectorAll("[data-stc]").forEach(b=>b.onclick=()=>{const r=storyBuild(stGet()),t=r[b.dataset.stc],m=$("stcm");if(!navigator.clipboard){if(m)m.textContent="Couldn't copy here. Select the text instead.";return}navigator.clipboard.writeText(t).then(()=>{if(m)m.textContent="Copied."}).catch(()=>{if(m)m.textContent="Couldn't copy here. Select the text instead."})});
+  const ai=$("stai");if(ai)ai.onclick=()=>{const o=storyRead();lsSet(STK,o);storyAI(o,$("staiout"))}}
+function storyAI(){}
 const TOPIC_PTS={
  music:["Post the 15 seconds that shows your skill, not the whole song.","A cover with your own twist travels further than a perfect copy.","Show the practice, not just the performance. People follow progress.","Use the same intro sound every time so people recognise you.","Reply to comments with a short clip. It doubles your content for free."],
  makeup:["Show the before for 2 seconds. That's what makes people stay.","One product, three ways beats ten products once.","Say the price on screen. People save budget looks.","Film near a window. Natural light does more than any ring light.","Tell people what didn't work too. Honest reviews build trust fast."],
@@ -1568,6 +1646,7 @@ function hooksFor(c){return [
  `Wait for the last one. It's very ${c.A.tag.toLowerCase()}.`
 ]}
 function drawStudio(){
+  if(!(SHOW_COLLAB&&SHEET_URL)&&(S.tab==="collab"||S.tab==="deals"))S.tab="ideas";
   const c=ctx(),a=S.a,st=$("studio");st.classList.add("on");
   const pk=S.plat||a.platform||"reels",P=PLATS[pk]||PLATS.reels;
   const all=ideasFor(c),five=[0,1,2,3,4].slice(0,UNLOCKED?5:2).map(i=>all[(S.off+i)%all.length]);
@@ -1614,7 +1693,9 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
     <div class="racts" style="margin-top:12px"><button class="btn red" id="capgo">Write my captions</button><span id="capmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div>
     <div class="capgrid">${cs.map((x,i)=>`<button class="capchip" data-capc="${i}">${esc(x)}</button>`).join("")}</div>
     <p class="ex"><b>Hashtags:</b> ${esc(capTags(kw,c))} <button class="btn ghost mini" id="captags" style="margin:0 0 0 8px">Copy hashtags</button></p>
-    <p class="ex">Tap a caption to copy it. Pair one caption with the hashtags and you're done.</p>${langCapsHtml()}`;
+    <p class="ex">Tap a caption to copy it. Pair one caption with the hashtags and you're done.</p>
+    <label for="langpick" style="margin-top:20px">Captions and hooks in your language</label><select id="langpick" class="captx" style="height:auto;padding:12px 14px">${(()=>{const ul=userLang(),cur=ul?(ul.k||"other"):"en";return [["en","English only"],...Object.keys(LANGS).map(k=>[k,LANGS[k].n]),["other","Another language"]].map(([k,l])=>`<option value="${k}"${k===cur?" selected":""}>${esc(l)}</option>`).join("")})()}</select>
+    ${(userLang()&&!userLang().L)?`<input id="langother" maxlength="30" placeholder="Which language?" value="${esc(S.a.langname||"")}" style="margin-top:8px">`:""}${langCapsHtml()}`;
   }else if(S.tab==="mood"){
     const tk=dkey(new Date()),cur=S.mood&&S.mood.d===tk?S.mood.m:null;
     const MO=[["low","Low"],["tired","Tired"],["okay","Okay"],["good","Good"],["great","Fired up"]];
@@ -1741,7 +1822,7 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
    <h2 style="margin-top:10px">${esc(c.title)}</h2>
    <p class="lead" style="margin:0">Bio idea: ${esc(c.title)} for ${esc(c.aud)}. New videos every week.</p>
    <p class="qn" style="margin:22px 0 0">Writing for</p><div class="tabs" role="tablist" aria-label="Platform">${Object.keys(PLATS).filter(k=>!PLATS[k].biz).map(k=>`<button role="tab" aria-selected="${pk===k}" data-plat="${k}">${esc(PLATS[k].name)}</button>`).join("")}</div>
-   ${[["Make your video",["ideas","captions","mood","hooks","trends"]],["Grow your page",["grow","track","streak","collab","deals"]]].map(([g,ks])=>`<div class="tabgroup"><small>${g}</small><div class="tabs" role="tablist">${tabs.filter(t=>ks.includes(t[0])).map(t=>`<button role="tab" aria-selected="${S.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div></div>`).join("")}${body}
+   ${[["Make your video",["ideas","captions","mood","hooks","trends"]],["Grow your page",["grow","track","streak","collab","deals"].filter(k=>(SHOW_COLLAB&&SHEET_URL)||(k!=="collab"&&k!=="deals"))]].map(([g,ks])=>`<div class="tabgroup"><small>${g}</small><div class="tabs" role="tablist">${tabs.filter(t=>ks.includes(t[0])).map(t=>`<button role="tab" aria-selected="${S.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div></div>`).join("")}${body}
    ${S.tab==="ideas"?`<div class="racts"><button class="btn red" data-tab="captions">Next: write my captions</button></div>`:S.tab==="captions"?`<div class="racts"><button class="btn ghost" data-tab="ideas">Back to ideas and scripts</button></div>`:""}`;
   st.querySelectorAll("[data-plat]").forEach(b=>b.onclick=()=>{S.plat=b.dataset.plat;drawStudio();save()});
   st.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;drawStudio();save();const h=$("st4");if(h&&b.closest&&b.closest(".racts"))h.scrollIntoView({behavior:"smooth"})});
@@ -1751,6 +1832,8 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
     st.querySelectorAll("[data-capc]").forEach(b=>b.onclick=()=>copy(b.textContent));
     $("captags").onclick=()=>copy(capTags(capKw((S.capT!==undefined?S.capT:S.today)||"",c),c))}}
   langWire(st);
+  {const lp=$("langpick");if(lp)lp.onchange=()=>{const v=lp.value;if(v==="en"){S.a.lang="en"}else if(v==="hindi"){S.a.lang="hi"}else if(v==="hinglish"){S.a.lang="hinglish"}else if(v==="other"){S.a.lang="regional";if(LANGS[String(S.a.langname||"").toLowerCase()])S.a.langname=""}else{S.a.lang="regional";S.a.langname=LANGS[v].n}save();drawStudio()};
+   const lo=$("langother");if(lo)lo.onchange=()=>{S.a.lang="regional";S.a.langname=lo.value.trim().slice(0,30);save();drawStudio()}}
   {const cj=$("cjgo");if(cj)cj.onclick=()=>{const m=$("cjmsg"),h=cleanHandle($("cjh").value),city=($("cjc").value||"").trim().slice(0,30);if(!h){m.textContent="Add your Instagram handle, like @yourname.";return}
     const lg=(S.track&&S.track.log)||[],fl=lg.length?lg[lg.length-1].n:0;m.textContent="Joining...";
     sheetPost({type:"collab",name:myName(),handle:h,niche:c.title,ints:(a.interests||[]).join(","),followers:fl,city}).then(()=>{lsSet("sealura-collab",{h,city,niche:c.title});lsSet("sealura-ig",h);delete SHEET_C.collab;drawStudio()}).catch(()=>{m.textContent="That didn't send. Try again."})}}
