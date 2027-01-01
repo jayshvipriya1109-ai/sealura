@@ -405,6 +405,7 @@ const INT={music:["Music","music"],makeup:["Makeup","makeup"],dance:["Dance","da
 const CROWDED=["music","makeup","dance","fashion","comedy","food","fitness"];
 const T=(t,tag,why,aud,self,x)=>Object.assign({t,tag,why,aud,self},x||{});
 const TW={
+ nx:{0:T((N,n)=>nxName(n,0),"Fresh angle","","people tired of copy-paste content","someone with a fresh angle",{nx:1}),1:T((N,n)=>nxName(n,1),"Fresh angle","","people tired of copy-paste content","someone with a fresh angle",{nx:1}),2:T((N,n)=>nxName(n,2),"Fresh angle","","people tired of copy-paste content","someone with a fresh angle",{nx:1}),3:T((N,n)=>nxName(n,3),"Fresh angle","","people tired of copy-paste content","someone with a fresh angle",{nx:1}),4:T((N,n)=>nxName(n,4),"Fresh angle","","people tired of copy-paste content","someone with a fresh angle",{nx:1})},
  fmt:{beginner:T((N,n)=>`${N} for beginners`,"Beginner-friendly","",  "people just getting started","a friendly guide",{fmt:1}),
   sixty:T((N,n)=>`${N} in 60 seconds`,"Quick tips","","busy people who want it fast","quick and to the point",{fmt:1}),
   diary:T((N,n)=>`${N} diaries`,"Diary style","","people who love real life","a storyteller",{fmt:1}),
@@ -466,6 +467,7 @@ const TW={
   hinglish:T((N,n)=>`Hinglish ${n}`,"Hinglish","I talk in Hinglish","Hinglish speakers","a Hinglish speaker"),
   regional:T((N,n)=>`${N} in my mother tongue`,"Mother tongue","I speak my mother tongue","people who speak my language","a proud mother-tongue speaker")}
 };
+function nxName(n,i){const k=Object.keys(INT).find(x=>INT[x][1]===n);const P=k?PROPS[k]:null;return P?P.niche[i%P.niche.length]:[`${cap(n)}, learned in public`,`The honest ${n} diary`,`${cap(n)} from zero`][i%3]}
 const tw=key=>{const [c,v]=key.split(":");const o=TW[c]&&TW[c][v];const LN=(S&&S.a&&S.a.lang==="regional"&&S.a.langname||"").trim().slice(0,30);
   if(key==="lang:regional"&&o&&LN){const L=cap(LN);return Object.assign({},o,{t:(N,n)=>`${N} in ${L}`,tag:L,why:`I speak ${L}`,aud:`${L} speakers`,self:`a proud ${L} speaker`})}return o};
 const PERSONAS={
@@ -677,11 +679,12 @@ function twistKeys(a){
 function makeNiches(a,seed){
   const own=(a.own||"").trim(),ints=[...(a.interests||[]),...(own?["own"]:[])];if(!ints.length)ints.push("comedy");
   const keys=twistKeys(a),titled=keys.filter(k=>tw(k).t);
-  if(!titled.length)titled.push("energy:ambi");
+
   const combos=[];
   ints.forEach(k=>titled.forEach(A=>{if(!(k==="food"&&A==="quirks:foodie")&&!(k==="pets"&&A==="quirks:pet"))keys.forEach(B=>{if(B!==A&&B.split(":")[0]!==A.split(":")[0])combos.push({k,A,B})})}));
   if(!combos.length)ints.forEach(k=>titled.forEach(A=>combos.push({k,A,B:null})));
-  const sh=shuffle(combos,seed),out=[],usedA=new Set(),usedB=new Set(),usedT=new Set();
+  let nh=0;try{nh=pHash(myName()+"|"+((typeof ME!=="undefined"&&ME.from)||""))%997}catch(e){}
+  const sh=shuffle(combos,(seed||0)+nh),out=[],usedA=new Set(),usedB=new Set(),usedT=new Set();
   for(let round=0;out.length<5&&round<3;round++){
     for(let i=0;out.length<5&&i<ints.length*2;i++){
       const k=ints[i%ints.length];
@@ -689,6 +692,7 @@ function makeNiches(a,seed){
       if(c){out.push(c);usedA.add(c.A);usedB.add(c.B);usedT.add(c.k+c.A)}
     }
   }
+  if(out.length<5){const X=shuffle(["nx:0","nx:1","nx:2","nx:3","nx:4"],(seed||0)+nh);for(let t=0;out.length<5&&t<X.length*ints.length;t++){const k=ints[t%ints.length],A=X[Math.floor(t/ints.length)%X.length];if(!usedT.has(k+A)){usedT.add(k+A);out.push({k,A,B:titled[t%Math.max(1,titled.length)]||null})}}}
   if(out.length<5){const F=Object.keys(TW.fmt).map(x=>"fmt:"+x);let j=(seed||0)%F.length;
     for(let t=0;out.length<5&&t<F.length*ints.length;t++){const k=ints[t%ints.length],A=F[(j+t)%F.length];if(!usedT.has(k+A)){usedT.add(k+A);out.push({k,A,B:(out[0]&&out[0].B&&!String(out[0].B).startsWith("fmt:"))?out[0].B:null})}}}
   return out;
@@ -754,7 +758,7 @@ function drawR(){
   ${(()=>{const card=(c,i)=>{const x=nicheInfo(c);return `<div class="niche${S.pick===i?" on":""}">
     <h4>${esc(x.title)}</h4>
     <div class="tags"><span>${esc(x.N)}</span><span>${esc(x.A.tag)}</span>${x.B?`<span>${esc(x.B.tag)}</span>`:""}</div>
-    <p class="why">${x.A.fmt?`An easy format to start with${x.B?`, and because you said ${esc(x.B.why)}`:""}.`:`Because you said: ${esc(x.A.why)}${x.B?`, and ${esc(x.B.why)}`:""}.`}</p>
+    <p class="why">${x.A.nx?`A fresh angle on ${esc(x.n)} that few people take${x.B&&x.B.why?`, and because you said ${esc(x.B.why)}`:""}.`:x.A.fmt?`An easy format to start with${x.B?`, and because you said ${esc(x.B.why)}`:""}.`:`Because you said: ${esc(x.A.why)}${x.B?`, and ${esc(x.B.why)}`:""}.`}</p>
     <div class="meter"><i>${[1,2,3,4,5].map(j=>`<b class="${j<=x.score?"f":""}"></b>`).join("")}</i>${esc(x.label)}</div>
     <button class="btn ${S.pick===i?"sun":"red"}" data-pick="${i}">${S.pick===i?"Picked":"Pick this niche"}</button></div>`};
    if(UNLOCKED)return `<div class="niches">${S.niches.map(card).join("")}</div><div class="racts"><button class="btn ghost" id="more">Show me 5 other niches</button></div>`;
@@ -1008,17 +1012,104 @@ const TREND_IDEAS=[
  c=>I(`${cap(c.n)} tier list`,`Ranking everything in ${c.n}. Don't come for me.`,"Put things in S, A, B and C on screen.","Defend one hot take.","Ask people where they'd move it."),
  c=>I(`Expectation vs reality: ${c.n}`,`What I thought ${c.n} would be vs what it actually is.`,"Expectation: the polished version.","Reality: the honest, funny version.","Ask people to share their reality.")
 ];
+const PROPS={
+ music:{p:["the pressure cooker whistle","old Bollywood cassettes","a ₹200 pair of earphones","the wedding DJ's playlist","a harmonium nobody plays","the auto-rickshaw speaker","a notebook of half-written lyrics","the school prayer song","a broken guitar string","the ringtone everyone had in 2010"],s:["my terrace at sunset","a crowded local train","a cousin's sangeet","the college canteen"],niche:["Music from everyday sounds","Old songs, new voices","Songs about ordinary days","Singing in my mother tongue","Covers with a desi twist"]},
+ makeup:{p:["a ₹99 lipstick","my mom's old compact","the kajal that never smudges","a wedding-guest look","40°C heat","a drugstore dupe","the foundation shade nobody stocks","a 5-minute college look","an oily T-zone","the lip liner trick"],s:["a humid monsoon morning","a family wedding","an office washroom","a crowded metro"],niche:["Makeup for real Indian weather","One product, five ways","Makeup that survives the day","Makeup under ₹500","Wedding-guest makeup, done at home"]},
+ dance:{p:["a 30-second hook step","my nani's favourite song","a sangeet routine","a step from a 90s film","the dance my school did every year","a garba circle","a tiny room","a song in my mother tongue","the reel step everyone gets wrong","a dance with my dad"],s:["a wedding baraat","my building's terrace","a college fest stage","a rainy balcony"],niche:["Dance for people who think they can't","Family dance challenges","Old film steps, done today","Dance in tiny rooms","Wedding dance, made easy"]},
+ fashion:{p:["one white kurta","my mom's old saree","a ₹300 thrift find","a Sarojini Nagar haul","an outfit for 3 occasions","a jhumka that goes with everything","the office-to-dinner switch","a winter look with one shawl","a dupatta worn 5 ways","a monsoon-proof outfit"],s:["a local market","a family function","the first day of college","an office Friday"],niche:["One outfit, many lives","Style on a student budget","Desi pieces, worn new ways","Thrift finds, styled","Office looks that feel like me"]},
+ food:{p:["leftover rotis","a ₹100 dinner","my nani's handwritten recipe","a 10-minute tiffin","monsoon pakoras","a street snack","a dish from my hometown","a hostel-room kettle","one potato","a festival sweet"],s:["my kitchen at 7 AM","a roadside stall","a hostel room","my grandmother's kitchen"],niche:["Leftovers, made exciting","Hometown recipes, saved","Cooking with what's in the fridge","₹100 meals","Tiffin ideas for busy mornings"]},
+ tech:{p:["a ₹10,000 phone","my parents' WhatsApp","a free app that replaced three","the settings nobody changes","a cracked screen","a 2 GB storage crisis","an AI tool","a phone from 2015","a Google Sheets trick","a battery that dies by noon"],s:["a cyber café","a family group chat","my study desk","a train with no network"],niche:["Tech for parents","Free tools that save hours","Budget phone, pro results","Phone tricks nobody told you","AI tools for normal people"]},
+ career:{p:["the rejection email","a one-page resume","a 2-minute intro","the 'tell me about yourself' answer","a LinkedIn profile from zero","a salary negotiation line","the first week at a job","a cold email that worked","an internship certificate","the gap year question"],s:["a waiting room before an interview","a college placement cell","my bedroom desk at night","a tiny co-working space"],niche:["Job hunting, told honestly","Fresher career tips that work","From rejection to offer","The fresher's playbook","Interview stories, honestly told"]},
+ finance:{p:["a ₹500 monthly SIP","my first salary","a UPI spending history","a chai-a-day habit","the EMI trap","my parents' savings rules","a ₹25,000 monthly budget","a gold jewellery question","the credit card bill","a piggy bank from school"],s:["a kirana shop counter","a bank queue","a family dinner","my pay day"],niche:["Money talk for first jobbers","What our parents got right about money","Small money, big habits","Money diaries in your 20s","Budgeting the desi way"]},
+ fitness:{p:["a dupatta as a resistance band","water bottles as weights","a 10-minute home workout","the 10,000-step day","a yoga mat in a tiny room","a workout in a kurta","surya namaskar every morning","stairs in my building","a workout for long desk days","a post-festival reset"],s:["my building's stairs","a park at 6 AM","a hostel corridor","my living room"],niche:["No-gym fitness at home","Fitness for desk workers","Workouts in everyday clothes","10-minute workouts at home","Fitness after a 9-to-5"]},
+ travel:{p:["a ₹2,000 weekend","a sleeper-class train","a local thali","a town nobody visits","one backpack","a temple town at dawn","a night bus","the chai stall at every station","a trip with my parents","a hill station in the off-season"],s:["a railway platform","a dhaba on the highway","a hostel dorm","a small-town market"],niche:["Budget trips across India","Places nobody puts on reels","Travel with family, honestly","Weekend trips under ₹3,000","Small-town travel guides"]},
+ study:{p:["one topic in 5 minutes","a topper's timetable","notes on one page","the night before the exam","a library corner","a Pomodoro timer","the chapter everyone skips","flashcards made at home","study music that works","a backbencher's trick"],s:["a library","my study table at 2 AM","a coaching centre","a college corridor"],niche:["Study hacks that feel human","Hard topics, made simple","Exam season, survived","Study with me, the honest way","Topper tricks, tested"]},
+ comedy:{p:["the family WhatsApp group","the relatives at a wedding","the AC remote","an auto driver's route advice","the neighbour aunty","a power cut in summer","the office meeting that could be an email","a group project","the shopkeeper with no change","a monsoon traffic jam"],s:["a family dinner","a wedding buffet","a college classroom","a crowded bus"],niche:["Everyday Indian life, made funny","Family moments everyone knows","Comedy from ordinary days","Desi family comedy","Office life, made funny"]},
+ business:{p:["a ₹5,000 side business","a WhatsApp order list","the first 10 customers","a chai stall's daily sales","a home bakery","Diwali gift hampers","a shop's Google listing","a supplier who ghosted","a price that was too low","a family shop's old ledger"],s:["a local market","my family's shop","a weekend flea market","a kitchen turned into a workshop"],niche:["Small business, real numbers","Side hustles from home","Lessons from family shops","Building a business from home","Family business lessons"]},
+ marketing:{p:["the Amul topical ad","a local shop's signboard","a ₹500 Instagram ad","a brand's festive campaign","the 'only 2 left' message","a creator collab that worked","a packaging redesign","a slogan everyone remembers","a WhatsApp broadcast","a kirana store's loyalty trick"],s:["a supermarket aisle","a busy street with billboards","a small café","a mall on sale day"],niche:["Marketing, explained with desi ads","Small-brand marketing that works","Why ads stick in your head","Local brands, explained","Ads that worked, broken down"]},
+ branding:{p:["my LinkedIn headline","a bio in one line","the first post you're scared to share","a photo that looks like you","my story in 30 seconds","my first compliment at work","a personal logo","a portfolio page","the one thing you want to be known for","a Google search of my name"],s:["a coffee meeting","a college fest","my first job interview","a networking event"],niche:["Personal branding for shy people","Building a name from zero","Show your work, not just your title","LinkedIn for freshers","Being known for one thing"]},
+ selfgrowth:{p:["a 5 AM alarm","a one-line journal","an old habit","a phone-free Sunday","a 30-day promise","the book that changed one thing","a hard conversation","saying no to a relative","a walk with no music","a bad week"],s:["my bedroom at 5 AM","a quiet park bench","a long train journey","my terrace at night"],niche:["Self-growth without the fake hustle","Small habits, tracked honestly","Growing up in your 20s","Tiny habits, real results","Honest 20s diaries"]},
+ art:{p:["a chai stain","an old newspaper","a ₹50 watercolour set","a wall in my room","a Madhubani pattern","a doodle on a train ticket","an empty glass bottle","a stranger's portrait","leftover fabric","a sketchbook from school"],s:["my desk by the window","a local art market","a rooftop at sunset","a crowded café"],niche:["Art from everyday things","Indian folk art, made modern","Art for people who think they can't draw","Art from waste","Desi doodles"]},
+ home:{p:["a ₹500 corner","a rental room with no drilling","my mom's cleaning hacks","the steel almirah","a balcony garden","the kitchen drawer of plastic bags","a festival clean-up","a tiny bathroom","the sofa nobody sits on","a monsoon-proof home"],s:["a 1BHK","my parents' home","a PG room","a shared flat"],niche:["Small homes, made cosy","Rental-friendly home ideas","Indian homes, organised","Cosy rental rooms","Home hacks from our moms"]},
+ pets:{p:["a street dog you feed","my cat's 3 AM zoomies","a pet's birthday","a ₹0 pet toy","Diwali crackers and my pet","a pet's first vet visit","the food my pet steals","a walk in the monsoon","a pet who hates the camera","adopting an Indie dog"],s:["my colony lane","a vet's waiting room","my bed at night","a park"],niche:["Indie dog life","Pets and Indian families","Pet care on a budget","Life with an Indie dog","Pet parenting on a budget"]},
+ gaming:{p:["a ₹10,000 phone","a game from my childhood","my mom trying a game","a cyber café memory","the worst weapon in the game","a game in my mother tongue","a 1-hour gaming rule","a lag spike at the worst moment","the game everyone quit","a local co-op night"],s:["a hostel room","a cyber café","my couch with cousins","a college LAN night"],niche:["Gaming on a budget phone","Games from our childhood","Gaming with family","Mobile gaming on a budget","Retro games, played today"]},
+ own:{p:["the beginner mistake","the ₹0 version","the thing nobody explains","my very first attempt","the tool everyone uses","the pro's quiet secret","a myth people believe","the 5-minute version","the question everyone asks","a before and after"],s:["my room","a local spot you love","my phone's gallery","a busy street"],niche:["Learning it in public","The honest beginner's guide","Small wins, shown daily","The weekly experiment","Behind the scenes of learning"]}
+};
+const FAM=["mom","dad","younger cousin","nani","best friend","roommate","little brother","elder sister"];
+const TRAIT_H={funny:p=>`Let me ruin ${p} for you, lovingly.`,sarcastic:p=>`Oh wow, ${p}. Groundbreaking. Here's the truth.`,calm:p=>`Let's slow down and talk about ${p}.`,bold:p=>`Hot take: ${p} is overrated. Here's why.`,emotional:p=>`${cap(p)} almost made me cry once. Here's why.`,curious:p=>`I went down a rabbit hole about ${p}.`,dreamy:p=>`What if ${p} could talk?`,caring:p=>`If ${p} stresses you out, this one's for you.`,honest:p=>`My honest take on ${p}. Nobody paid me.`,ambitious:p=>`How I'd turn ${p} into my first big win.`,chill:p=>`${cap(p)}, but make it lazy.`,creative:p=>`I turned ${p} into something nobody expected.`};
+const TRAIT_W={funny:"funny",sarcastic:"sarcastic",calm:"calm",bold:"bold",emotional:"emotional",curious:"curious",dreamy:"dreamy",caring:"caring",honest:"brutally honest",ambitious:"ambitious",chill:"chill",creative:"creative"};
+const LIFE_F={student:(p,n)=>I(`${cap(p)} on a student budget`,`${cap(p)}, but I'm a student with ₹300 left this month.`,"Show your real budget on screen first.",`Show how you make ${p} work anyway.`,"Ask other students for their cheapest trick."),
+ job:(p,n)=>I(`What ${p} taught me while job hunting`,`Job hunting taught me something about ${p}.`,"Say where you are in the job hunt, honestly, in one line.",`Connect it to ${p} with one real moment.`,"Ask freshers what's keeping them going."),
+ work:(p,n)=>I(`${cap(p)} in my lunch break`,`I only have a 30-minute lunch break. Today: ${p}.`,"Put a 30-minute timer on screen.",`Show ${p} squeezed into the break.`,"Ask 9-to-5 people how they make time."),
+ biz:(p,n)=>I(`My family's shop and ${p}`,`My family's shop taught me more about ${p} than the internet.`,"Show a small detail from the shop (with their OK).",`Share the one rule your family follows, linked to ${p}.`,"Ask people from business families to share theirs."),
+ home:(p,n)=>I(`${cap(p)} between chores`,`Doing ${p} between the chores nobody sees.`,"Show one chore, then cut to it.","Be honest about how little time there is.","Ask people how they find 10 minutes for themselves."),
+ figure:(p,n)=>I(`Still figuring out ${p}`,`I'm in my 20s and still figuring out ${p}. That's okay.`,"Say what you thought you'd know by now.",`Show where you actually are with ${p}.`,"Ask people what they're still figuring out.")};
+const QUIRK_F={night:(p)=>I(`${cap(p)} at 2 AM`,`It's 2 AM and I'm thinking about ${p}.`,"Film with one lamp on. The mood is the hook.",`Share the one ${p} thought that only comes at night.`,"Ask: who else is awake right now?"),
+ overthink:(p)=>I(`Overthinking ${p} in 60 seconds`,`I overthought ${p} for 3 days. Here's the 60-second version.`,"Read out the questions your brain asked, fast.","Give the one answer that actually mattered.","Ask people what they overthink."),
+ budget:(p)=>/₹/.test(p)?null:I(`${cap(p)} for ₹100`,`Can I do ${p} for ₹100? Let's see.`,"Show the ₹100 note first.","Show every rupee you spend, on screen.","Reveal what's left and ask what they'd do with it."),
+ lastmin:(p)=>I(`${cap(p)} with 5 minutes left`,`5 minutes left. ${cap(p)}. Go.`,"Put a timer on screen and start.","Show the panic and the save.","Ask: planner or last-minute legend?"),
+ organised:(p)=>I(`My system for ${p}`,`This is my exact system for ${p}.`,"Show the real notes app, sheet or planner.","Show the one rule that keeps it working.","Ask how other people do it."),
+ drama:(p)=>I(`The great ${p} disaster`,`Let me tell you about the great ${p} disaster.`,"Tell it like you'd tell your best friend, with pauses.","Stop right before the twist.","Ask people to share their own disaster."),
+ curious:(p)=>I(`I tried ${p} the weird way`,`I tried ${p} the weirdest way I could find.`,"Show the weird method first.","Show your honest first try.","Say if it's worth it. Ask what to try next."),
+ foodie:(p)=>I(`${cap(p)} and my favourite snack`,`${cap(p)}, fuelled by my favourite snack.`,"Show the snack first. It's the hook.",`Then the ${p} bit, snack in hand.`,"Ask people what they snack on while doing it."),
+ pet:(p)=>I(`My pet vs ${p}`,`My pet has opinions about ${p}.`,`Show ${p}, then your pet's reaction.`,"Add captions in your pet's voice.","Ask whose pet would react the same.")};
+const F2=[
+ d=>d.city?I(`I asked 5 people in ${d.city} about ${d.p}`,`I asked 5 people in ${d.city} one question about ${d.p}.`,`Go to ${d.sc} and ask the same question to 5 people, with their OK.`,"Keep the answer that surprised you most for last.","Ask viewers to answer the question too.",`Like standing near ${d.sc} in ${d.city}, asking people about ${d.p}.`):null,
+ d=>I(`${cap(d.p)}: the story nobody tells`,`Nobody talks about ${d.p}. So I will.`,`Show ${d.p} up close in the first 2 seconds.`,"Share one real memory of it from your own life.",`End with what it says about ${d.n} today. Ask for their memory.`,`Like holding up ${d.p} and telling the one story it reminds you of.`),
+ d=>I(`${d.N} with only ${d.p}`,`Can I do ${d.n} with only ${d.p}? Let's see.`,"Say the rule on screen: nothing else allowed.","Show the moment it almost fails.","Show the result and ask what limit to try next.",`Like setting up at ${d.sc} with just ${d.p} and nothing else.`),
+ d=>d.p2?I(`${cap(d.p)} vs ${d.p2}`,`${cap(d.p)} or ${d.p2}? I tried both for a week.`,"Show both side by side in the first second.","Give each one honest point for and against.","Pick a winner and ask people to fight you in the comments.",`Like a split screen: ${d.p} on the left, ${d.p2} on the right.`):null,
+ d=>I(`I let my ${d.w} decide my ${d.n} for a day`,`My ${d.w} is in charge of my ${d.n} today.`,`Let your ${d.w} make every choice, starting with ${d.p}.`,"Film their reactions, not just the result.",`Ask people whose ${d.w} they'd trust with this.`,`Like your ${d.w} picking ${d.p} for you and refusing to explain why.`),
+ d=>d.tr?I(`The ${TRAIT_W[d.tr]} guide to ${d.p}`,TRAIT_H[d.tr](d.p),`Start with the line above, in your own ${TRAIT_W[d.tr]} way.`,`Give 3 quick points about ${d.p} that only someone ${TRAIT_W[d.tr]} would say.`,"End with a question that fits your style.",`Like talking to camera about ${d.p} the way your friends say you always do.`):null,
+ d=>d.life&&LIFE_F[d.life]?Object.assign(LIFE_F[d.life](d.p,d.n),{ex:`Like a real moment from this week at ${d.sc}, with ${d.p} in the frame.`}):null,
+ d=>d.sp?I(`Friends ask me about ${d.sp}, so here's my ${d.n} version`,`Everyone asks me about ${d.sp}. Today I'm mixing it with ${d.n}.`,`Give the one answer you always give friends about ${d.sp}.`,`Show how it connects to ${d.p}.`,"Make it a series: ask for the next question in the comments.",`Like the advice you gave a friend last week about ${d.sp}, said to camera.`):null,
+ d=>d.own&&d.k!=="own"?I(`${cap(d.own)} meets ${d.n}`,`I mixed ${d.own} with ${d.n}. It actually works.`,`Show ${d.own} first, the way you love it.`,`Bring in ${d.p} and show where the two meet.`,"Ask what mix people want next.",`Like ${d.own} on one side of your desk and ${d.p} on the other.`):null,
+ d=>d.n2?I(`${d.N} meets ${d.n2}`,`What happens when ${d.n} and ${d.n2} collide.`,`Start with ${d.p}.`,`Then bring in ${d.p3||d.n2} and mix the two.`,"Ask people which side they're on.",`Like ${d.p} and ${d.p3||d.n2} in the same 20-second video.`):null,
+ d=>I(`Day 1 of taking ${d.n} seriously: ${d.p}`,`Day 1 of taking ${d.n} seriously. Today: ${d.p}.`,"Say your goal for day 30 in one line.",`Show your honest first try at ${d.p}.`,"Ask people to follow for day 2. It builds a series.",`Like your first try at ${d.p}, filmed at ${d.sc}, mistakes kept in.`),
+ d=>I(`${d.N}, live from ${d.sc}`,`${cap(d.n)}, live from ${d.sc}. People stared.`,`Set up at ${d.sc}, quickly and respectfully.`,`Show ${d.p} and one reaction from around you.`,"Ask where you should try it next.",`Like a quick clip at ${d.sc}, with ${d.p} and the background noise left in.`),
+ d=>d.city?I(`${cap(d.p)}, the ${d.city} way`,`Everyone knows ${d.p}. ${d.city} does it differently.`,`Show the ${d.city} version in the first 2 seconds.`,"Compare it with the version the internet shows.",`Ask people to show their city's version.`,`Like the ${d.city} spot everyone knows, next to the polished internet version.`):null,
+ d=>I(`What ${d.p} really cost me`,`I added up what ${d.p} actually cost me. Not just money.`,"Show the number on screen first.","Add the hidden costs: time, effort, one awkward moment.","Say if it was worth it. Ask for their number.",`Like a notes-app list of every rupee and minute ${d.p} took.`),
+ d=>I(`Three generations on ${d.p}`,`Me, my mom and my nani on ${d.p}. Three very different answers.`,"Ask all three the same question, with their OK.","Show the answers back to back.","Ask which answer viewers agree with.",`Like your nani laughing at the question about ${d.p}, your mom taking it seriously, and you in between.`),
+ d=>I(`I tested ${d.p} so you don't have to`,`I tested ${d.p} for a week. Honest results.`,"Say what you expected in one line.","Show day 1, day 3 and day 7.","Give a clear verdict out of 10. Ask what to test next.",`Like ${d.p} on day 1 next to day 7, with no filter.`),
+ d=>d.q&&QUIRK_F[d.q]&&QUIRK_F[d.q](d.p)?Object.assign(QUIRK_F[d.q](d.p),{ex:`Like a real moment at ${d.sc}, with ${d.p} and your ${TW.quirks[d.q]?TW.quirks[d.q].tag.toLowerCase():"habit"} side on show.`}):null,
+ d=>d.L?I(`${cap(d.p)}, explained in ${d.L}`,`${cap(d.p)}, but explained in ${d.L}.`,`Say the idea about ${d.p} in English first, then in ${d.L}.`,`Let the ${d.L} version be funnier and warmer.`,`Ask ${d.L} speakers to add their line.`,`Like explaining ${d.p} the way your family says it at home.`):null,
+ d=>d.name?I(`${d.name}'s one rule for ${d.p}`,`My one rule for ${d.p}. I never break it.`,"Say the rule in the first 3 seconds.",`Show the time you broke it and what happened.`,"Ask people for their own rule.",`Like writing your rule about ${d.p} on a sticky note and putting it on your mirror.`):null,
+ d=>I(`If 15-year-old me saw my ${d.n} now`,`If 15-year-old me saw my ${d.n} today...`,`Show an old photo or memory linked to ${d.p}.`,"Show where you are now.","Say one thing you'd tell your younger self. Ask for theirs.",`Like an old school photo next to you today, with ${d.p} in both.`),
+ d=>I(`Before and after: ${d.p}`,`Same me, same ${d.p}, one month apart.`,"Show the before, honestly, for 2 seconds.","Show the one change that made the difference.","Reveal the after and ask what to improve next.",`Like ${d.p} at ${d.sc}, then the same shot a month later.`),
+ d=>I(`Ask me anything about ${d.p}`,`You asked, I answered: everything about ${d.p}.`,"Pick the 3 best questions from your comments or DMs.","Answer each in one honest line.","Ask for round 2 questions.",`Like reading the questions off your phone at ${d.sc}.`)
+];
+function pHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function personSeed(c){const a=S.a||{};return pHash([myName(),c.k,c.ak||"",c.bk||"",(a.traits||[]).join(),(a.quirks||[]).join(),a.life||"",a.place||"",(a.interests||[]).join(),(a.own||"").trim(),(a.special||"").trim(),(ME&&ME.from)||""].join("|"))}
+function seenGet(){try{return JSON.parse(localStorage.getItem("sealura-seen"))||[]}catch(e){return []}}
+function seenAdd(ts){try{const s=seenGet();ts.forEach(t=>{if(t&&!s.includes(t))s.push(t)});localStorage.setItem("sealura-seen",JSON.stringify(s.slice(-150)))}catch(e){}}
+function engineIdeas(c,seed){
+  const a=S.a||{},B=PROPS[c.k]||PROPS.own,r=rng(seed);
+  const ps=shuffle(B.p,seed),sc=shuffle(B.s,seed+7),fam=shuffle(FAM,seed+3);
+  const oth=(a.interests||[]).filter(x=>x!==c.k&&INT[x]);const k2=oth.length?oth[seed%oth.length]:null;
+  const L=a.lang==="hi"?"Hindi":a.lang==="hinglish"?"Hinglish":a.lang==="regional"&&(a.langname||"").trim()?cap((a.langname||"").trim().slice(0,30)):"";
+  const city=((ME&&ME.from)||"").trim().slice(0,30)||(a.place==="small"?"my small town":a.place==="big"?"my city":a.place==="moved"?"my new city":a.place==="hostel"?"my college town":"");
+  const trs=(a.traits||[]).filter(t=>TRAIT_H[t]),qs=(a.quirks||[]).filter(q=>QUIRK_F[q]);
+  const fm=shuffle(F2.map((f,i)=>i),seed+11),out=[],used=new Set();let pi=0;
+  for(let round=0;round<2;round++)fm.forEach((fi,j)=>{const p=ps[(pi)%ps.length],p2=ps[(pi+1)%ps.length];
+    const d={k:c.k,N:c.N,n:c.n,p,p2,sc:sc[(j+round)%sc.length],w:fam[(j+round)%fam.length],city,tr:trs.length?trs[(j+round)%trs.length]:null,life:a.life,sp:(a.special||"").trim().slice(0,40),own:(a.own||"").trim().slice(0,40).toLowerCase(),n2:k2?INT[k2][1]:null,p3:k2&&PROPS[k2]?shuffle(PROPS[k2].p,seed)[j%PROPS[k2].p.length]:null,q:qs.length?qs[(j+round)%qs.length]:null,L,name:myName()?cap(myName().split(" ")[0]):""};
+    const x=F2[fi](d);if(x&&!used.has(x.t)){used.add(x.t);x.eng=1;out.push(x);pi++}});
+  return out;
+}
+
+let SEEN0=null;
 function ideasFor(c){
-  const a=S.a||{},seen=new Set(),add=(arr,f)=>{if(!f)return;const d=f(c);if(d&&!seen.has(d.t)){seen.add(d.t);arr.push(d)}};
+  if(!SEEN0)SEEN0=new Set(seenGet());const a=S.a||{},seen=new Set(),add=(arr,f)=>{if(!f)return;const d=f(c);if(d&&!seen.has(d.t)){seen.add(d.t);arr.push(d)}};
   const topic=[],twist=[],trend=[],old=[];
-  (TOPIC_IDEAS[c.k]||GEN_IDEAS).forEach((f,i)=>{add(topic,f);const d=topic[topic.length-1];if(d&&!d.ex&&TOPIC_EX[c.k])d.ex=TOPIC_EX[c.k][i]});
+  const ps=personSeed(c);(TOPIC_IDEAS[c.k]||GEN_IDEAS).forEach((f,i)=>{add(topic,f);const d=topic[topic.length-1];if(d&&!d.ex&&TOPIC_EX[c.k])d.ex=TOPIC_EX[c.k][i]});const topicS=shuffle(topic,ps);topic.length=0;topicS.forEach(d=>topic.push(d));
   const keys=[a.vibe&&"vibe:"+a.vibe,c.ak,c.bk,...(a.quirks||[]).map(k=>"quirks:"+k),...(a.sig||[]).map(k=>"sig:"+k),a.life&&"life:"+a.life,a.place&&"place:"+a.place,a.camera==="no"&&"camera:no"].filter(Boolean);
   keys.forEach(k=>{const n=twist.length;add(twist,TWIST_IDEAS[k]);if(twist.length>n&&TWIST_EX[k])twist[n].ex=TWIST_EX[k](c)});
-  TREND_IDEAS.forEach((f,i)=>{const n=trend.length;add(trend,f);if(trend.length>n)trend[n].ex=TREND_EX[i](c)});
+  const eng=[];engineIdeas(c,ps).forEach(d=>{if(!seen.has(d.t)){seen.add(d.t);eng.push(d)}});
+  const tOrd=shuffle(TREND_IDEAS.map((f,i)=>i),ps);tOrd.forEach(i=>{const n=trend.length;add(trend,TREND_IDEAS[i]);if(trend.length>n)trend[n].ex=TREND_EX[i](c)});
+  const trend1=trend.splice(0,1);
   IDEA_T.forEach(f=>add(old,f));
-  const out=[],L=[topic,twist,trend,topic,twist];for(let i=0;out.length<topic.length+twist.length+trend.length;i++){const q=L[i%L.length];if(q.length)out.push(q.shift());if(!topic.length&&!twist.length&&!trend.length)break}
-  out.forEach(d=>{if(!d.ex)d.ex=exFor(c,d)});
-  return out.concat(old);
+  const out=[],L=[eng,topic,eng,twist,eng,eng,topic,eng,twist,trend1];
+  for(let i=0;eng.length||topic.length||twist.length||trend1.length;i++){const q=L[i%L.length];if(q.length)out.push(q.shift())}
+  const rest=out.concat(old,trend);rest.forEach(d=>{if(!d.ex)d.ex=exFor(c,d)});
+  return rest.filter(d=>!SEEN0.has(d.t)).concat(rest.filter(d=>SEEN0.has(d.t)));
 }
 
 const TODAY_F=[
@@ -1735,7 +1826,7 @@ function drawStudio(){
   if(!(SHOW_COLLAB&&SHEET_URL)&&(S.tab==="collab"||S.tab==="deals"))S.tab="ideas";
   const c=ctx(),a=S.a,st=$("studio");st.classList.add("on");
   const pk=S.plat||a.platform||"reels",P=PLATS[pk]||PLATS.reels;
-  const all=ideasFor(c),five=[0,1,2,3,4].slice(0,UNLOCKED?5:2).map(i=>all[(S.off+i)%all.length]);
+  const all=ideasFor(c),five=[0,1,2,3,4].slice(0,UNLOCKED?5:2).map(i=>all[(S.off+i)%all.length]);seenAdd(five.map(d=>d&&d.t));
   const tabs=[["ideas","Ideas and scripts"],["captions","Captions"],["mood","Today's mood"],["hooks","Hooks"],["grow","Grow and ads"],["track","Track growth"],["streak","30-day streak"],["trends","Trend radar"],["collab","Collab match"],["deals","Brand deals"]];
   let body="";
   if(S.tab==="ideas"){
