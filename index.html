@@ -35,7 +35,7 @@ body.mono>*:not(#bnav):not(#fbbox){filter:grayscale(var(--gs,1))}
 .mood{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .mood button{min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--glass2);color:var(--ink);font-weight:800}
 .mood button[aria-pressed=true]{background:var(--grad);color:#1a0c10}
-body{transition:filter 1.2s ease;margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{margin:0}
 h1,h2,.serif{font-family:Archivo,"Plus Jakarta Sans",sans-serif;font-weight:900;letter-spacing:-.035em}
 a{color:inherit}
@@ -245,7 +245,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .tqbox{margin-top:0;margin-bottom:22px}.tqbox textarea{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #3a3542;background:var(--bg);color:var(--ink);resize:vertical}
 .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}.pal{background:var(--bg);border-radius:16px;padding:14px}.pal .sw{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-bottom:10px}.pal .sw i{flex:1}.pal p{font-size:14px;margin:6px 0}.pal small{font-size:11px;color:var(--soft);letter-spacing:.5px}
 .cmc button{display:inline-flex;align-items:center;gap:6px}.cmc button i{width:14px;height:14px;border-radius:50%;border:1px solid #0003;display:inline-block}
-#bnav{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:45;background:rgba(18,16,22,.96);border-top:1px solid #2e2a35;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}#bnav:empty{display:none}
+#bnav{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:45;-webkit-transform:translateZ(0);transform:translateZ(0);background:rgba(18,16,22,.96);border-top:1px solid #2e2a35;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}#bnav:empty{display:none}
 body.bninline #bnav{position:sticky;top:60px;bottom:auto;border-top:0;border-bottom:1px solid #2e2a35}body.bninline.hasbnav{padding-bottom:0}.hand{font-family:Caveat,cursive;font-weight:700;letter-spacing:0}
 .sticker{display:inline-block;font-family:Caveat,cursive;font-weight:700;font-size:22px;line-height:1;background:var(--p3);color:#141218;padding:6px 12px 8px;border-radius:6px;transform:rotate(-4deg);box-shadow:2px 3px 0 #0006;margin:0 0 14px}
 .stephead .hand{display:block;font-size:20px;color:var(--p1);margin-top:2px}
@@ -318,6 +318,7 @@ body.hasbnav #fbbox{bottom:84px}
 <div id="bnav" role="navigation" aria-label="Sealura sections"></div>
 
 <section id="results">
+  <div class="wrap" id="fwrap"></div>
   <div class="wrap" id="rwrap"></div>
 </section>
 
@@ -394,7 +395,7 @@ const BQ=[
 ];
 
 const pick=id=>PQ.find(q=>q.id===id);
-const FQ=[pick("energy"),pick("traits"),pick("camera"),pick("voice"),pick("style"),pick("sig"),pick("quirks"),pick("lang"),
+const FQ=[pick("energy"),pick("traits"),pick("interests"),pick("camera"),pick("voice"),pick("style"),pick("sig"),pick("quirks"),pick("lang"),
  {id:"sname",q:"What's your startup called?",hint:"Optional. You can leave it blank.",text:true},
  {id:"what",q:"What does it do, in one line?",hint:"For example: healthy tiffin delivered to hostels in Pune.",text:true},
  BQ.find(q=>q.id==="btype"),BQ.find(q=>q.id==="cust"),BQ.find(q=>q.id==="stage"),BQ.find(q=>q.id==="reach"),BQ.find(q=>q.id==="tone"),
@@ -713,12 +714,13 @@ function bnavDraw(show){const n=$("bnav");if(!n)return;try{const tall=window.inn
 function drawR(){
   paint();bnavDraw(false);{const pe=$("pre");if(pe&&S.done)pe.innerHTML=""}$("studio").classList.remove("on");$("tools").classList.remove("on");$("stepbar").innerHTML="";
   if(S.mode==="biz")return drawBiz();
-  if(S.mode==="founder")return drawFounder();
+  {const fw=$("fwrap");if(fw)fw.innerHTML=""}
+  if(S.mode==="founder"){const BI={food:"food",fashion:"fashion",beauty:"makeup",tech:"tech",saas:"tech",ai:"tech",health:"fitness",edu:"study"};S.a.interests=[...new Set([...(S.a.interests||[]).filter(k=>INT[k]),"business",BI[S.a.btype]].filter(Boolean))].slice(0,3)}
   const a=S.a,p=PERSONAS[personaKey(a)];
   S.niches=makeNiches(a,S.seed);
   const r=$("results");r.classList.add("on");
   bnavDraw(true);
-  $("stepbar").innerHTML=`<nav class="stepnav" aria-label="Sealura steps">${[["st1","About you"],["st2","Today's post"],["st3","Your niche"],["st4","Ideas and scripts"],["st5","Captions"],["st6","Creator tools"]].map((x,i)=>`<button data-jump="${x[0]}">${i+1}. ${x[1]}</button>`).join("")}</nav>`;
+  $("stepbar").innerHTML=`<nav class="stepnav" aria-label="Sealura steps">${[...(S.mode==="founder"?[["stf","Founder week"]]:[]),["st2","Today"],["st3","My niches"],["st4","Ideas"],["postbox","Post"],["st5","Captions"],["trends","Trends"],["st6","Tools"],["st1","About me"]].map(x=>`<button data-jump="${x[0]}">${x[1]}</button>`).join("")}</nav>`;
   $("rwrap").innerHTML=`
   <div class="stephead" id="st1"><b>1</b><div><h3>${myName()?`Hi ${esc(cap(myName()))}! This is you`:"About you"}</h3><p>Your creator type and your aura.</p><span class="hand">this part is my favourite</span></div></div>
   <div class="persona"><div><span class="tag">Your word, based on your answers</span><h3>${esc(p[0])}</h3>${(()=>{const i=p[1].indexOf(". ");return `<p style="font-style:italic;font-weight:600;margin-bottom:6px">${esc(p[1].slice(0,i+1))}</p><p>${esc(p[1].slice(i+2))}</p>`})()}</div>
@@ -782,8 +784,8 @@ function drawR(){
   ftWire();kcWire(null);storyWire();
   document.querySelectorAll("[data-tj]").forEach(b=>b.onclick=()=>{const el=$(b.dataset.tj);if(el)el.scrollIntoView({behavior:"smooth"})});
   $("stepbar").querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{const j=b.dataset.jump;
-    if((j==="st4"||j==="st5")&&S.pick<0){$("st3").scrollIntoView({behavior:"smooth"});return}
-    if(j==="st4"||j==="st5"){S.tab=j==="st5"?"captions":"ideas";drawStudio();save();$("st4").scrollIntoView({behavior:"smooth"});return}
+    if((j==="st4"||j==="st5"||j==="trends")&&S.pick<0){$("st3").scrollIntoView({behavior:"smooth"});return}
+    if(j==="st4"||j==="st5"||j==="trends"){S.tab=j==="st5"?"captions":j==="trends"?"trends":"ideas";drawStudio();save();$("st4").scrollIntoView({behavior:"smooth"});return}
     const el=$(j);if(el)el.scrollIntoView({behavior:"smooth"})});
   tl.querySelectorAll("[data-cmc]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{f:b.dataset.cmc,s:null});drawR();save()});
   tl.querySelectorAll("[data-cms]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{s:b.dataset.cms});drawR();save()});
@@ -813,6 +815,7 @@ function drawR(){
   const mo=$("more");if(mo)mo.onclick=()=>{S.seed++;S.pick=-1;drawR();save()};
   r.querySelectorAll(UNLOCKED?"[data-pick]":".niches:not(.blur) [data-pick]").forEach(b=>b.onclick=()=>{S.pick=+b.dataset.pick;S.plat=null;S.off=0;S.tab="ideas";drawR();drawStudio();$("studio").scrollIntoView();save()});
   if(S.pick>=0)drawStudio();
+  if(S.mode==="founder")try{drawFounder()}catch(e){}
 }
 
 /* ---------- studio ---------- */
@@ -2008,9 +2011,9 @@ function drawFounder(){
   const tags=[slug(sn),slug(noun),"#founder","#buildinpublic"].join(" ");
   const obj={idea:"Leads, to collect waitlist sign-ups",new:"Traffic to your page or app",grow:"Sales"}[a.stage]||"Traffic";
   const r=$("results");r.classList.add("on");
-  $("rwrap").innerHTML=`
-  <div class="persona"><div><span class="tag">${esc(hiName())}Founder mode</span><h3>${esc(p[0])}, building ${esc(sn)}</h3><p>${esc(what||"Your startup profile is saved. Every post below mixes your personality with your startup.")}</p></div>
-  <div class="racts" style="margin-top:0"><button class="btn ghost" id="editans">Edit my answers</button><button class="btn sun" id="retake">Start over</button></div></div>
+  $("fwrap").innerHTML=`
+  <div class="stephead" id="stf"><b>★</b><div><h3>Your founder week</h3><p>${esc(p[0])}, building ${esc(sn)}. Your 5 niches, ideas and tools are right below.</p><span class="hand">personal and startup, mixed</span></div></div>
+  ${what?`<p class="lead" style="margin:0 0 6px"><b>Your startup in one line:</b> ${esc(what)}</p>`:""}
   <h3 class="rh">Your week: 3 personal, 2 startup</h3>
   <p class="lead" style="margin:0">Personal posts build trust in you. Startup posts turn that trust into users. Written for ${esc(P.name)}. ${esc(PLAT[pk]||"")}</p>
   <div class="ideas">${week.map((w,i)=>`<div class="idea"><div><span class="tag">${esc(w[0])} · ${esc(w[1])}</span><h4 style="margin-top:10px">${esc(w[2][0])}</h4>
@@ -2029,7 +2032,6 @@ function drawFounder(){
    <dt>Tip</dt><dd>Use your own face and voice in the ad. It makes a new brand feel human. ${esc(TONE[a.tone]||"")}</dd>
   </dl></div>
 `;
-  $("retake").onclick=()=>{S=fresh();r.classList.remove("on");drawQ();save();$("quiz").scrollIntoView()};$("editans").onclick=editAns;
   $("fnext").onclick=()=>{S.foff=(S.foff||0)+1;drawFounder();save()};
 }
 function start(d){
