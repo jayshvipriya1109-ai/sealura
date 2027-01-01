@@ -246,7 +246,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}.pal{background:var(--bg);border-radius:16px;padding:14px}.pal .sw{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-bottom:10px}.pal .sw i{flex:1}.pal p{font-size:14px;margin:6px 0}.pal small{font-size:11px;color:var(--soft);letter-spacing:.5px}
 .cmc button{display:inline-flex;align-items:center;gap:6px}.cmc button i{width:14px;height:14px;border-radius:50%;border:1px solid #0003;display:inline-block}
 #bnav{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:45;background:rgba(18,16,22,.96);border-top:1px solid #2e2a35;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}#bnav:empty{display:none}
-#bnav .bn{display:flex;max-width:560px;margin:0 auto;justify-content:space-around}
+#bnmsg{margin:0;text-align:center;font-size:13px;font-weight:700;color:var(--ink)}#bnmsg:empty{display:none}#bnav .bn{display:flex;max-width:560px;margin:0 auto;justify-content:space-around}
 #bnav button{flex:1;min-width:0;background:none;border:0;color:var(--mute);font:inherit;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:14px;cursor:pointer}
 #bnav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #bnav button[aria-current="true"]{color:var(--ink);background:#2a2531}
@@ -560,6 +560,7 @@ function sendName(){const n=myName();if(!n||!SHEET_URL)return;try{if(localStorag
   try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"name",name:n})}).catch(()=>{})}catch(e){}}
 function hiName(){const n=myName();return n?`Hi ${cap(n)}! `:""}
 function drawQ(){
+  if(!S.done)bnavDraw("quiz");
   paint();const c=$("qcard");
   if(!S.mode){
     const nm=myName();
@@ -653,8 +654,10 @@ function nicheInfo(c){
 }
 const BN=[["st2","Today",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],["ideas","Ideas",'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'],["postbox","Post",'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'],["trends","Trends",'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'],["st6","Tools",'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.8-.7-.7-2.8z"/>']];
 let BN_ON="st2";
-function bnavDraw(show){const n=$("bnav");if(!n)return;try{document.body.classList.toggle("hasbnav",!!show);document.body.classList.toggle("isdone",!!show)}catch(e){}
+function bnavDraw(show){const n=$("bnav");if(!n)return;try{document.body.classList.toggle("hasbnav",!!show);document.body.classList.toggle("isdone",show===true)}catch(e){}
   if(!show){n.innerHTML="";return}
+  if(show==="quiz"){n.innerHTML=`<div class="bn">${BN.map(([k,l,ic])=>`<button data-bq="${k}" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join("")}</div><p id="bnmsg" aria-live="polite"></p>`;
+    n.querySelectorAll("[data-bq]").forEach(b=>b.onclick=()=>{const q=$("quiz");if(q)q.scrollIntoView({behavior:"smooth"});const m=$("bnmsg");if(m){m.textContent="Take the quick quiz first. Then these buttons open your ideas, posts and tools.";clearTimeout(bnavDraw.t);bnavDraw.t=setTimeout(()=>{m.textContent=""},4000)}});return}
   n.innerHTML=`<div class="bn">${BN.map(([k,l,ic])=>`<button data-bj="${k}" aria-current="${BN_ON===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join("")}</div>`;
   n.querySelectorAll("[data-bj]").forEach(b=>b.onclick=()=>{const k=b.dataset.bj;BN_ON=k;n.querySelectorAll("[data-bj]").forEach(x=>x.setAttribute("aria-current",String(x===b)));
     if(k==="ideas"||k==="trends"){if(S.pick<0){const h=$("st3");if(h)h.scrollIntoView({behavior:"smooth"});return}S.tab=k;drawStudio();save();const h=$("st4");if(h)h.scrollIntoView({behavior:"smooth"});return}
