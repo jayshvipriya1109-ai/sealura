@@ -67,6 +67,18 @@ nav a.l{text-decoration:none;font-size:15px;font-weight:700;color:var(--soft)}na
 .btn:hover:not(:disabled){transform:scale(1.04)}
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn.red{background:var(--grad);color:#1a0c10}
+#namegate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 80% at 20% 0%,#3a1424 0%,var(--bg) 60%);overflow:auto}
+#namegate .ngc{width:100%;max-width:420px;text-align:center}
+#namegate .ngl{width:72px;height:72px;margin:0 auto 18px;display:block}
+#namegate h2{font-size:34px;line-height:1.1;margin:0 0 10px}
+#namegate p{color:#cfc8d6;margin:0 0 22px;font-size:16px}
+#namegate input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:16px 20px;border-radius:18px;border:1.5px solid #3a3542;background:#1c1921;color:#fff;text-align:center;margin-bottom:14px}
+#namegate input:focus{outline:none;border-color:#ff8fb1}
+#namegate .btn{width:100%}
+#namegate .btn[disabled]{opacity:.45;cursor:not-allowed}
+#namegate small{display:block;margin-top:14px;color:#9c94a6;font-size:13px}
+body.gated{overflow:hidden}
+
 .btn.sun{background:#fff;color:#141218}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px #5b5563}
 .btn.ghost:hover:not(:disabled){box-shadow:inset 0 0 0 1.5px #fff}
@@ -2157,6 +2169,19 @@ function drawFounder(){
 `;
   $("fnext").onclick=()=>{S.foff=(S.foff||0)+1;drawFounder();save()};
 }
+function nameGate(){try{if(myName())return;if(document.getElementById("namegate"))return;
+  const g=document.createElement("div");g.id="namegate";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-labelledby","ngt");
+  const lg=document.querySelector(".logo svg");
+  g.innerHTML=`<div class="ngc">${lg?lg.outerHTML.replace("<svg",'<svg class="ngl"'):""}<h2 id="ngt">Welcome to Sealura</h2><p>Before we start, what should I call you?</p>
+  <input type="text" id="ngname" maxlength="30" autocomplete="given-name" placeholder="Your first name" aria-label="Your first name">
+  <button class="btn red" id="nggo" disabled>Let's go</button>
+  <small>${SHEET_URL?"Your first name is saved on this device and sent to Sealura's maker, so she can see who visited.":"Your name is only saved on this device."}</small></div>`;
+  document.body.appendChild(g);document.body.classList.add("gated");
+  const i=g.querySelector("#ngname"),b=g.querySelector("#nggo");
+  i.oninput=()=>{b.disabled=!i.value.trim()};
+  const go=()=>{const v=i.value.trim().slice(0,30);if(!v){i.focus();return}try{localStorage.setItem(NMK,v)}catch(e){}sendName();g.remove();document.body.classList.remove("gated");drawQ();if(S.done)drawR()};
+  b.onclick=go;i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+  setTimeout(()=>{try{i.focus()}catch(e){}},50)}catch(e){}}
 function start(d){
   if(d&&d.a&&d.mode!==undefined){S=Object.assign(fresh(),d)}
   else{try{applySaved(JSON.parse(localStorage.getItem(LSK)))}catch(e){}}
@@ -2165,7 +2190,7 @@ function start(d){
   if(!S.track||!Array.isArray(S.track.log))S.track=loadTrack();
   if(!S.streak||!S.streak.days)S.streak=loadStreak();
   drawQ();if(S.done){drawR();setTimeout(()=>{try{$("results").scrollIntoView()}catch(e){}},60)}
-  setTimeout(fbMaybe,20000);
+  nameGate();setTimeout(fbMaybe,20000);
   /* answers are saved in this browser (localStorage) */
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
