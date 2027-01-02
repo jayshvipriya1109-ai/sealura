@@ -1121,7 +1121,8 @@ function ideasFor(c){
   const out=[],L=[eng,topic,eng,twist,eng,eng,topic,eng,twist,trend1];
   for(let i=0;eng.length||topic.length||twist.length||trend1.length;i++){const q=L[i%L.length];if(q.length)out.push(q.shift())}
   const rest=out.concat(old,trend);rest.forEach(d=>{if(!d.ex)d.ex=exFor(c,d)});
-  return rest.filter(d=>!SEEN0.has(d.t)).concat(rest.filter(d=>SEEN0.has(d.t)));
+  const aiL=(AI_IDEAS[c.title]||[]).filter(d=>!rest.some(x=>x.t===d.t));aiL.forEach(d=>{if(!d.ex)d.ex=exFor(c,d)});
+  return aiL.concat(rest.filter(d=>!SEEN0.has(d.t)),rest.filter(d=>SEEN0.has(d.t)));
 }
 
 const TODAY_F=[
@@ -1866,7 +1867,7 @@ function drawStudio(){
       <button class="btn ghost mini" data-copy="${S.off+i}">Copy script and caption</button> ${pk==="linkedin"?`<button class="btn red mini" data-post="${S.off+i}">${S.post===S.off+i?"Hide my post":"Write my post"}</button>`:""} <button class="btn ghost mini" aria-pressed="false" data-say="${esc(`${d.t}. ${d.h} ${d.s.join(" ")}`)}">Read aloud</button>
       ${pk==="linkedin"&&S.post===S.off+i?`<div class="cap" style="white-space:pre-line;margin-top:14px"><b>Your LinkedIn post, ready to paste</b>
 ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S.off+i}">Copy post</button>`:""}</div></div>`).join("")}</div>
-      <div class="racts">${UNLOCKED?`<button class="btn red" id="more5">Write 5 more ideas</button>`:""}<span id="copied" aria-live="polite"></span></div>
+      <div class="racts">${UNLOCKED?`<button class="btn red" id="more5">Write 5 more ideas</button>`:""}${UNLOCKED&&AI_READY?`<button class="btn sun" id="aigo">✨ Write 5 with AI</button>`:""}<span id="copied" aria-live="polite"></span></div>${AI_READY?`<p id="aimsg" aria-live="polite" style="font-weight:700;margin:8px 0 0"></p>`:""}
       ${UNLOCKED?"":`<div class="locked"><div class="blur" aria-hidden="true">${all.slice(2,5).map(d=>`<div>${esc(d.t)}</div>`).join("")}</div>
       <div class="over"><div><h4>More ideas and scripts are ready</h4><p>Unlock every idea, script and caption for all five niches.</p>${UNLOCK_BTN}</div></div></div>`}`;
   }else if(S.tab==="hooks"){
@@ -2038,6 +2039,7 @@ ${esc(liPost(c,d,S.off+i))}</div><button class="btn sun mini" data-copypost="${S
     S.track.log.push({d:new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short"}),n:v});keepTrack();drawStudio();save()};
   const un=$("undo");if(un)un.onclick=()=>{S.track.log.pop();keepTrack();drawStudio();save()};
   const m=$("more5");if(m)m.onclick=()=>{S.off=(S.off+5)%all.length;drawStudio();save()};
+  const ag=$("aigo");if(ag)ag.onclick=()=>aiGo(c,ag,$("aimsg"));
   const say=t=>{const e=$("copied");if(e)e.textContent=t};
   const copy=txt=>{if(!navigator.clipboard){say("Couldn't copy here. Take a screenshot instead.");return}
     navigator.clipboard.writeText(txt).then(()=>say("Copied.")).catch(()=>say("Couldn't copy here. Take a screenshot instead."))};
@@ -2169,6 +2171,15 @@ function drawFounder(){
 `;
   $("fnext").onclick=()=>{S.foff=(S.foff||0)+1;drawFounder();save()};
 }
+let AI_READY=false;const AI_IDEAS={};
+function aiCheck(){try{if(!/^https:$/.test(location.protocol)||/claude\.(ai|site)|usercontent/.test(location.hostname))return;fetch("/api/ideas",{method:"GET",cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.app==="sealura"&&j.ready===true){AI_READY=true;try{if(S.done&&S.tab==="ideas")drawStudio()}catch(e){}}}).catch(()=>{})}catch(e){}}
+function aiLeft(){const t=new Date().toISOString().slice(0,10);let u=lsGet("sealura-ai")||{};if(u.d!==t)u={d:t,n:0};return [u,Math.max(0,10-u.n)]}
+function aiGo(c,btn,msg){const [u,left]=aiLeft();if(!left){msg.textContent="That's all the AI ideas for today. Come back tomorrow, or tap Write 5 more ideas.";return}
+  const a=S.a||{},all=ideasFor(c);btn.disabled=true;msg.textContent="Writing 5 fresh ideas for you...";
+  const body={niche:c.title,topic:c.n,traits:(a.traits||[]).map(k=>(TRAITS.find(t=>t[0]===k)||[,k])[1]),quirks:(a.quirks||[]).map(k=>TW.quirks[k]?TW.quirks[k].why:k),life:a.life&&TW.life[a.life]?TW.life[a.life].why:"",place:a.place&&TW.place[a.place]?TW.place[a.place].why:"",city:(ME&&ME.from)||"",lang:a.lang==="regional"?(a.langname||"my mother tongue"):a.lang==="hi"?"Hindi":a.lang==="hinglish"?"Hinglish":"English",style:a.style||"",interests:(a.interests||[]).filter(k=>k!==c.k&&INT[k]).map(k=>INT[k][0]),own:a.own||"",special:a.special||"",platform:S.plat||a.platform||"reels",seen:seenGet().slice(-30)};
+  fetch("/api/ideas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json().catch(()=>({fallback:true}))).then(j=>{btn.disabled=false;
+    if(j&&Array.isArray(j.ideas)&&j.ideas.length){u.n++;lsSet("sealura-ai",u);const k=c.title;AI_IDEAS[k]=(j.ideas.map(d=>({t:d.t,h:d.h,s:d.s.slice(0,3),ex:d.ex,ai:1}))).concat(AI_IDEAS[k]||[]);S.off=0;drawStudio();const m2=$("aimsg");if(m2)m2.textContent="5 new ideas written just for you are at the top."}
+    else msg.textContent=j&&j.reason==="limit"?"Lots of people are using this today. Try again tomorrow, or tap Write 5 more ideas.":"The AI couldn't write ideas right now, so the ideas below are Sealura's own. Try again in a minute."}).catch(()=>{btn.disabled=false;msg.textContent="The AI couldn't write ideas right now, so the ideas below are Sealura's own."})}
 function visitLog(){try{if(!SHEET_URL||window.__svl)return;window.__svl=1;
   const vid=Math.random().toString(36).slice(2,10),t0=Date.now();let out=false;
   const TB={},cl=()=>{const n=Date.now();if(cur){TB[cur]=TB[cur]||{o:0,s:0};TB[cur].s+=(n-tc)/1000}tc=n};let cur="Home",tc=t0;TB.Home={o:1,s:0};
@@ -2198,7 +2209,7 @@ function start(d){
   if(!S.track||!Array.isArray(S.track.log))S.track=loadTrack();
   if(!S.streak||!S.streak.days)S.streak=loadStreak();
   drawQ();if(S.done){drawR();setTimeout(()=>{try{$("results").scrollIntoView()}catch(e){}},60)}
-  visitLog();nameGate();setTimeout(fbMaybe,20000);
+  visitLog();aiCheck();nameGate();setTimeout(fbMaybe,20000);
   /* answers are saved in this browser (localStorage) */
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
