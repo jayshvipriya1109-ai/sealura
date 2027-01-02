@@ -24,7 +24,7 @@
 --chip:#28242f;--zone:#17141c;--grad:linear-gradient(120deg,#ff5c7a,#ff8fb1)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;scroll-behavior:smooth}
-body.mono>*:not(#bnav):not(#fbbox){filter:grayscale(var(--gs,1))}
+body.mono>*:not(#bnav):not(#fbbox):not(#namegate){filter:grayscale(var(--gs,1))}
 .aura{display:flex;gap:5px;flex-wrap:wrap;margin:-8px 0 18px;min-height:14px}.aura i{width:14px;height:14px;border-radius:50%;animation:pop .4s ease;box-shadow:0 0 12px currentColor}
 .auracard{position:relative;overflow:hidden;border-radius:32px;padding:30px;margin-top:20px;max-width:460px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:#0d0b10}
 .auracard .blob{position:absolute;inset:-25%;filter:blur(38px)}
@@ -75,7 +75,7 @@ nav a.l{text-decoration:none;font-size:15px;font-weight:700;color:var(--soft)}na
 #namegate input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:16px 20px;border-radius:18px;border:1.5px solid #3a3542;background:#1c1921;color:#fff;text-align:center;margin-bottom:14px}
 #namegate input:focus{outline:none;border-color:#ff8fb1}
 #namegate .btn{width:100%}
-#namegate .btn[disabled]{opacity:.45;cursor:not-allowed}
+#namegate form{margin:0}
 #namegate small{display:block;margin-top:14px;color:#9c94a6;font-size:13px}
 body.gated{overflow:hidden}
 
@@ -595,7 +595,7 @@ const QS=()=>S.mode==="biz"?BQ:S.mode==="founder"?FQ.filter(q=>q&&!LOOKS.include
 
 /* ---------- quiz ---------- */
 const NMK="sealura-name";
-function myName(){try{return String(localStorage.getItem(NMK)||"").trim().slice(0,30)}catch(e){return ""}}
+function myName(){let v="";try{v=String(localStorage.getItem(NMK)||"")}catch(e){}if(!v.trim()&&window.__SNM)v=window.__SNM;return v.trim().slice(0,30)}
 function sendName(){const n=myName();if(!n||!SHEET_URL)return;try{if(localStorage.getItem(NMK+"-sent")===n)return;localStorage.setItem(NMK+"-sent",n)}catch(e){}
   try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"name",name:n})}).catch(()=>{})}catch(e){}}
 function hiName(){const n=myName();return n?`Hi ${cap(n)}! `:""}
@@ -2181,14 +2181,14 @@ function nameGate(){try{if(myName())return;if(document.getElementById("namegate"
   const g=document.createElement("div");g.id="namegate";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-labelledby","ngt");
   const lg=document.querySelector(".logo svg");
   g.innerHTML=`<div class="ngc">${lg?lg.outerHTML.replace("<svg",'<svg class="ngl"'):""}<h2 id="ngt">Welcome to Sealura</h2><p>Before we start, what should I call you?</p>
-  <input type="text" id="ngname" maxlength="30" autocomplete="given-name" placeholder="Your first name" aria-label="Your first name">
-  <button class="btn red" id="nggo" disabled>Let's go</button>
+  <form id="ngform" novalidate><input type="text" id="ngname" name="ngname" maxlength="30" autocomplete="given-name" enterkeyhint="go" placeholder="Your first name" aria-label="Your first name">
+  <button type="submit" class="btn red" id="nggo">Lessgo!!</button><p id="ngmsg" aria-live="polite" style="margin:10px 0 0;font-weight:700;color:#ff8fb1"></p></form>
   <small>${SHEET_URL?"Your first name is saved on this device and sent to Sealura's maker, so she can see who visited.":"Your name is only saved on this device."}</small></div>`;
   document.body.appendChild(g);document.body.classList.add("gated");
-  const i=g.querySelector("#ngname"),b=g.querySelector("#nggo");
-  i.oninput=()=>{b.disabled=!i.value.trim()};
-  const go=()=>{const v=i.value.trim().slice(0,30);if(!v){i.focus();return}try{localStorage.setItem(NMK,v)}catch(e){}sendName();g.remove();document.body.classList.remove("gated");drawQ();if(S.done)drawR()};
-  b.onclick=go;i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+  const i=g.querySelector("#ngname"),fm=g.querySelector("#ngform"),m=g.querySelector("#ngmsg");
+  const go=e=>{if(e&&e.preventDefault)e.preventDefault();const v=String(i.value||"").trim().slice(0,30);if(!v){m.textContent="Type your first name first.";try{i.focus()}catch(x){}return}
+    window.__SNM=v;try{localStorage.setItem(NMK,v)}catch(x){}try{sendName()}catch(x){}g.remove();document.body.classList.remove("gated");try{drawQ();if(S.done)drawR()}catch(x){}};
+  fm.addEventListener("submit",go);i.addEventListener("input",()=>{m.textContent=""});
   setTimeout(()=>{try{i.focus()}catch(e){}},50)}catch(e){}}
 function start(d){
   if(d&&d.a&&d.mode!==undefined){S=Object.assign(fresh(),d)}
