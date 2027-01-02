@@ -1093,7 +1093,7 @@ const F2=[
  d=>d.L?I(`${cap(d.p)}, explained in ${d.L}`,`${cap(d.p)}, but explained in ${d.L}.`,`Say the idea about ${d.p} in English first, then in ${d.L}.`,`Let the ${d.L} version be funnier and warmer.`,`Ask ${d.L} speakers to add their line.`,`Like explaining ${d.p} the way your family says it at home.`):null,
  d=>d.name?I(`${d.name}'s one rule for ${d.p}`,`My one rule for ${d.p}. I never break it.`,"Say the rule in the first 3 seconds.",`Show the time you broke it and what happened.`,"Ask people for their own rule.",`Like writing your rule about ${d.p} on a sticky note and putting it on your mirror.`):null,
  d=>I(`If 15-year-old me saw my ${d.n} now`,`If 15-year-old me saw my ${d.n} today...`,`Show an old photo or memory linked to ${d.p}.`,"Show where you are now.","Say one thing you'd tell your younger self. Ask for theirs.",`Like an old school photo next to you today, with ${d.p} in both.`),
- d=>I(`Before and after: ${d.p}`,`Same me, same ${d.p}, one month apart.`,"Show the before, honestly, for 2 seconds.","Show the one change that made the difference.","Reveal the after and ask what to improve next.",`Like ${d.p} at ${d.sc}, then the same shot a month later.`),
+ d=>I(`Before and after: ${d.p}`,`Me and ${d.p}: day 1 vs one month later.`,"Show the before, honestly, for 2 seconds.","Show the one change that made the difference.","Reveal the after and ask what to improve next.",`Like ${d.p}, filmed ${/^(at|in|on|after|before|between|during|with|from|live)\b/.test(d.sc)?d.sc:"in "+d.sc}, then the same shot a month later.`),
  d=>I(`Ask me anything about ${d.p}`,`You asked, I answered: everything about ${d.p}.`,"Pick the 3 best questions from your comments or DMs.","Answer each in one honest line.","Ask for round 2 questions.",`Like reading the questions off your phone at ${d.sc}.`)
 ];
 function pHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -1374,7 +1374,7 @@ function cmHtml(){const q=Object.assign({f:"red",p:"top"},S.cm||{});if(S.cm&&!S.
   <div class="pal">${sw(m.b)}<b>Bold match</b><p>${esc(with_)} in ${esc(nm(m.b))}. ${esc(m.bw)}</p></div>
   <div class="pal">${sw(m.u)}<b>One people don't think of</b><p>${esc(with_)} in ${esc(nm(m.u))}. ${esc(m.uw)}</p></div>
   <div class="pal"><div class="sw"><i style="background:${CDB.gold[1]}"></i><i style="background:${b[1]}"></i>${wm?`<i style="background:${CDB[wm][1]}"></i>`:""}</div><b>Finish the look</b><p><b>Accessories:</b> ${esc(m.acc)}</p><p><b>Makeup:</b> ${esc(m.mk)}</p>${wm?`<p><b>Its opposite on the colour wheel:</b> ${esc(CDB[wm][0].toLowerCase())}. A small touch of it, like earrings or a bag, makes ${esc(b[0].toLowerCase())} pop.</p>`:""}</div></div>
-  <p class="ex"><b>Did you know?</b> ${esc(m.h)}</p>
+  ${S.cmAny?"":`<p class="ex"><b>Did you know?</b> ${esc(m.h)}</p>`}
   <p class="ex">Film tip: show the outfit with each match in 3 quick cuts and ask "Which one would you wear?" People love to vote.</p>`}
 /* Paste the Google Apps Script web app address between the quotes to send names and feedback to the private Google Sheet. */
 const SHEET_URL="https://script.google.com/macros/s/AKfycbz7iu7nBHzmH0gsQZN_jrwmEzMEfKFBXj1gWVxMiMr__yshJY_94FryQ-v6HWgfc-wCHQ/exec";
