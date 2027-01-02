@@ -388,6 +388,7 @@ const PQ=[
  {id:"life",q:"Where are you in life right now?",o:[["student","In college"],["job","Job hunting"],["work","Working a 9-to-5"],["biz","My family runs a business"],["home","Running a home"],["figure","Still figuring it out"]]},
  {id:"place",q:"Where do you live?",o:[["small","A small town"],["big","A big city"],["moved","I moved to a new city"],["hostel","Hostel or PG"]]},
  {id:"lang",q:"Which language feels most like you?",o:[["en","English"],["hi","Hindi"],["hinglish","Hinglish"],["regional","My mother tongue"]]},
+ {id:"sign",q:"What's your star sign?",hint:"Optional. Tap Skip this if you don't follow star signs.",o:[["aries","Aries ♈","Mar 21 to Apr 19"],["taurus","Taurus ♉","Apr 20 to May 20"],["gemini","Gemini ♊","May 21 to Jun 20"],["cancer","Cancer ♋","Jun 21 to Jul 22"],["leo","Leo ♌","Jul 23 to Aug 22"],["virgo","Virgo ♍","Aug 23 to Sep 22"],["libra","Libra ♎","Sep 23 to Oct 22"],["scorpio","Scorpio ♏","Oct 23 to Nov 21"],["sagittarius","Sagittarius ♐","Nov 22 to Dec 21"],["capricorn","Capricorn ♑","Dec 22 to Jan 19"],["aquarius","Aquarius ♒","Jan 20 to Feb 18"],["pisces","Pisces ♓","Feb 19 to Mar 20"],["skip","Skip this","I don't follow star signs"]]},
  {id:"age",q:"Who do you want watching you?",o:[["teen","16 to 22"],["young","23 to 30"],["adult","30 and above"],["all","Anyone"]]},
  {id:"time",q:"How much time can you give each week?",o:[["low","Under 2 hours"],["mid","2 to 5 hours"],["high","More than 5 hours"]]},
  {id:"platform",q:"Where do you want to post first?",hint:"Pick one to start. You can switch platforms later.",o:[["reels","Instagram Reels"],["posts","Instagram posts","Carousels and photos"],["shorts","YouTube Shorts"],["youtube","YouTube videos"],["linkedin","LinkedIn"],["x","X (Twitter)","Posts and threads"]]},
@@ -746,9 +747,9 @@ function drawR(){
    const bg=au.slice(0,6).map((x,i)=>`radial-gradient(circle at ${pos[i]},${x} 0,transparent 55%)`).join(",");
    const x0=nicheInfo(S.niches[0]);
    return `<h3 class="rh">Your aura</h3><p class="lead" style="margin:0">Made from your answers. No two people get the same one.</p>
-   <div class="auracard" id="aurac"><div class="blob" style="background:${bg}"></div><small>My Sealura aura</small><h4>${esc(p[0])}</h4><p style="margin:0;font-weight:600">${esc(x0.title)}</p>
+   <div class="auracard" id="aurac"><div class="blob" style="background:${bg}"></div><small>My Sealura aura</small><h4>${esc(auraTitle()[0])}</h4>${auraTitle()[1]?`<p style="margin:0 0 6px;font-weight:600">${esc(auraTitle()[1])}</p>`:""}<p style="margin:0;font-weight:600">${esc(p[0])} · ${esc(x0.title)}</p>
    <div class="sw">${au.slice(0,8).map(x=>`<i style="background:${x}"></i>`).join("")}</div></div>
-   <div class="racts"><button class="btn red" id="copyaura">Copy my aura</button><span id="auramsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
+   <div class="racts"><button class="btn red" id="cardaura">Share my aura card</button><button class="btn ghost" id="copyaura">Copy my aura</button><span id="auramsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
    <div class="racts" style="margin-top:8px"><button class="btn ghost" id="shareaura">Compare with a friend</button><span id="shmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div>
    <p class="lead" style="margin:10px 0 0;font-size:13px">Send your friend the link. When they finish the quiz, you both see how much your auras match. Screenshot your card to post it on your story.</p>${auraCompareHtml()}`})()}
   <div class="stephead" id="st2"><b>2</b><div><h3>Today's post</h3><p>Not sure what to post? Start here.</p><span class="hand">no more "what do I post today" panic</span></div></div>
@@ -779,7 +780,7 @@ function drawR(){
   <p class="lead" style="margin-top:14px;font-size:14px">The crowd meter is our guess from how common each mix is, not a live count.</p>`;
   const tl=$("tools");tl.classList.add("on");$("twrap").innerHTML=`
   <div class="stephead" id="st6"><b>6</b><div><h3>Creator tools</h3><p>Extra help for posts, text and outfits.</p></div></div>
-  <div class="mechips" id="tjump" style="margin:0 0 16px">${[["postbox","Idea to post"],["ftbox","Font colour"],["cmbox","Outfit colours"],["palbox","Colour palettes"],["kcbox","Kitchen and craft"]].map(([k,t])=>`<button data-tj="${k}">${t}</button>`).join("")}</div>
+  <div class="mechips" id="tjump" style="margin:0 0 16px">${[["postbox","Idea to post"],["ftbox","Font colour"],["fpbox","Font pairings"],["cmbox","Outfit colours"],["palbox","Colour palettes"],["kcbox","Kitchen and craft"]].map(([k,t])=>`<button data-tj="${k}">${t}</button>`).join("")}</div>
   ${kcHtml(null)}
   ${storyHtml()}
   <div class="box meprof" id="takebox"><h4>Or get a post idea about products, brands or your city</h4>
@@ -789,7 +790,7 @@ function drawR(){
   <label>Post for</label><div class="mechips"><button data-mepl="li" aria-pressed="${ME.pl!=="x"}">LinkedIn</button><button data-mepl="x" aria-pressed="${ME.pl==="x"}">X</button></div>
   <div class="racts" style="margin-top:16px"><button class="btn red" id="mewrite">${ME.shown?"Write another one":ME.pl==="x"?"Write my X post":"Write my LinkedIn post"}</button>${ME.shown?`<button class="btn sun" id="mecopy">Copy post</button>${ME.pl==="x"?`<button class="btn ghost" id="mecopyth">Copy as a thread</button>`:""}`:""}<span id="memsg" aria-live="polite" style="align-self:center;color:var(--sage);font-weight:700"></span></div>
   ${ME.shown?(ME.pl==="x"?`<div class="mepost">${esc(xPost(ME.k||0))}</div><p class="ex">${xPost(ME.k||0).length} of 280 characters. Want more room? Here it is as a short thread:</p><div class="mepost">${esc(xThread(ME.k||0))}</div>`:`<div class="mepost">${esc(takePost(ME.k||0))}</div>`):""}</div>
-  ${ftHtml()}
+  ${ftHtml()}<div class="box meprof" id="fpbox">${fpHtml()}</div>
   ${true?`<div class="box meprof" id="cmbox">${cmHtml()}</div><div class="box meprof" id="palbox"><h4>Colour palettes for your posts</h4><p>For your outfits, makeup looks, thumbnails and post backgrounds. Stick to one palette for a few weeks and people start to recognise your posts.</p>
    <div class="pals">${palsFor().map(k=>{const [n,cs,tip]=PALS[k];return `<div class="pal"><div class="sw">${cs.map(x=>`<i style="background:${x}" title="${x}"></i>`).join("")}</div><b>${esc(n)}</b><p>${esc(tip)}</p><small>${cs.join("  ")}</small></div>`}).join("")}</div></div>`:""}
 `;
@@ -803,7 +804,10 @@ function drawR(){
     if((j==="st4"||j==="st5"||j==="trends")&&S.pick<0){$("st3").scrollIntoView({behavior:"smooth"});return}
     if(j==="st4"||j==="st5"||j==="trends"){S.tab=j==="st5"?"captions":j==="trends"?"trends":"ideas";drawStudio();save();$("st4").scrollIntoView({behavior:"smooth"});return}
     const el=$(j);if(el)el.scrollIntoView({behavior:"smooth"})});
-  tl.querySelectorAll("[data-cmc]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{f:b.dataset.cmc,s:null});drawR();save()});
+  tl.querySelectorAll("[data-cmc]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{f:b.dataset.cmc,s:null});S.cmAny=null;drawR();save()});
+  {const go=$("cmanygo"),ip=$("cmany"),off=$("cmanyoff");const run=()=>{if(ip&&/^#[0-9a-f]{6}$/i.test(ip.value)){S.cmAny=ip.value;save();drawR();const el=$("cmbox");if(el)el.scrollIntoView({block:"start"})}};if(go)go.onclick=run;if(ip)ip.onchange=run;if(off)off.onclick=()=>{S.cmAny=null;save();drawR()}}
+  tl.querySelectorAll("[data-fpcopy]").forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.fpcopy)}catch(e){};const m=$("fpmsg");if(m)m.textContent="Copied: "+b.dataset.fpcopy});
+  {const fa=$("fpall");if(fa)fa.onclick=()=>{S.fpAll=!S.fpAll;save();const el=$("fpbox");if(el){el.innerHTML=fpHtml();tl.querySelectorAll("[data-fpcopy]").forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.fpcopy)}catch(e){};const m=$("fpmsg");if(m)m.textContent="Copied: "+b.dataset.fpcopy});const f2=$("fpall");if(f2)f2.onclick=fa.onclick}}}
   tl.querySelectorAll("[data-cms]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{s:b.dataset.cms});drawR();save()});
   tl.querySelectorAll("[data-cmp]").forEach(b=>b.onclick=()=>{S.cm=Object.assign({f:"red",p:"top"},S.cm,{p:b.dataset.cmp});drawR();save()});
   {const tw=$("tqwhat");if(tw){tw.oninput=()=>{S.tq=Object.assign(S.tq||{},{what:tw.value})};
@@ -822,6 +826,7 @@ function drawR(){
     navigator.clipboard.writeText(xThread(ME.k||0).replace(/\n\n---\n\n/g,"\n\n")).then(()=>m.textContent="Thread copied.").catch(()=>m.textContent="Couldn't copy here. Select the text instead.")};
   const mc=$("mecopy");if(mc)mc.onclick=()=>{const m=$("memsg"),t=ME.pl==="x"?xPost(ME.k||0):takePost(ME.k||0);if(!navigator.clipboard){m.textContent="Couldn't copy here. Select the text instead.";return}
     navigator.clipboard.writeText(t).then(()=>m.textContent="Copied.").catch(()=>m.textContent="Couldn't copy here. Select the text instead.")};
+  {const cd=$("cardaura");if(cd)cd.onclick=()=>auraShare($("auramsg"))}
   const ca=$("copyaura");if(ca)ca.onclick=()=>{const t=`My Sealura aura: ${p[0]}. My niche: ${nicheInfo(S.niches[0]).title}. Find yours on Sealura.`;
     const m=$("auramsg");if(!navigator.clipboard){m.textContent="Couldn't copy here. Take a screenshot instead.";return}
     navigator.clipboard.writeText(t).then(()=>m.textContent="Copied.").catch(()=>m.textContent="Couldn't copy here. Take a screenshot instead.")};
@@ -1066,6 +1071,8 @@ const QUIRK_F={night:(p)=>I(`${cap(p)} at 2 AM`,`It's 2 AM and I'm thinking abou
  foodie:(p)=>I(`${cap(p)} and my favourite snack`,`${cap(p)}, fuelled by my favourite snack.`,"Show the snack first. It's the hook.",`Then the ${p} bit, snack in hand.`,"Ask people what they snack on while doing it."),
  pet:(p)=>I(`My pet vs ${p}`,`My pet has opinions about ${p}.`,`Show ${p}, then your pet's reaction.`,"Add captions in your pet's voice.","Ask whose pet would react the same.")};
 const F2=[
+ d=>d.sg?I(`${d.sg[0]} energy: ${d.p}`,`POV: a ${d.sg[0]} deals with ${d.p}.`,`Say one ${d.sg[0]} trait in a line: ${d.sg[2]}.`,`Show how that ${d.sg[2]} side changes how you handle ${d.p}.`,"Ask people to comment their star sign.",`Like a quick skit where your ${d.sg[2]} side takes over around ${d.p}.`):null,
+ d=>d.sg?I(`How a ${d.sg[0]} does ${d.n}`,`Every ${d.sg[0]} does ${d.n} like this. Tell me I'm wrong.`,`Show 3 habits that feel very ${d.sg[0]}, like ${d.sg[3]}.`,`Tie each one to ${d.p}.`,"Ask other signs how they'd do it.",`Like a side-by-side of you and a friend with a different sign doing ${d.n}.`):null,
  d=>d.city?I(`I asked 5 people in ${d.city} about ${d.p}`,`I asked 5 people in ${d.city} one question about ${d.p}.`,`Go to ${d.sc} and ask the same question to 5 people, with their OK.`,"Keep the answer that surprised you most for last.","Ask viewers to answer the question too.",`Like standing near ${d.sc} in ${d.city}, asking people about ${d.p}.`):null,
  d=>I(`${cap(d.p)}: the story nobody tells`,`Nobody talks about ${d.p}. So I will.`,`Show ${d.p} up close in the first 2 seconds.`,"Share one real memory of it from your own life.",`End with what it says about ${d.n} today. Ask for their memory.`,`Like holding up ${d.p} and telling the one story it reminds you of.`),
  d=>I(`${d.N} with only ${d.p}`,`Can I do ${d.n} with only ${d.p}? Let's see.`,"Say the rule on screen: nothing else allowed.","Show the moment it almost fails.","Show the result and ask what limit to try next.",`Like setting up at ${d.sc} with just ${d.p} and nothing else.`),
@@ -1102,7 +1109,7 @@ function engineIdeas(c,seed){
   const trs=(a.traits||[]).filter(t=>TRAIT_H[t]),qs=(a.quirks||[]).filter(q=>QUIRK_F[q]);
   const fm=shuffle(F2.map((f,i)=>i),seed+11),out=[],used=new Set();let pi=0;
   for(let round=0;round<2;round++)fm.forEach((fi,j)=>{const p=ps[(pi)%ps.length],p2=ps[(pi+1)%ps.length];
-    const d={k:c.k,N:c.N,n:c.n,p,p2,sc:sc[(j+round)%sc.length],w:fam[(j+round)%fam.length],city,tr:trs.length?trs[(j+round)%trs.length]:null,life:a.life,sp:(a.special||"").trim().slice(0,40),own:(a.own||"").trim().slice(0,40).toLowerCase(),n2:k2?INT[k2][1]:null,p3:k2&&PROPS[k2]?shuffle(PROPS[k2].p,seed)[j%PROPS[k2].p.length]:null,q:qs.length?qs[(j+round)%qs.length]:null,L,name:myName()?cap(myName().split(" ")[0]):""};
+    const d={k:c.k,N:c.N,n:c.n,p,p2,sc:sc[(j+round)%sc.length],w:fam[(j+round)%fam.length],city,tr:trs.length?trs[(j+round)%trs.length]:null,life:a.life,sp:(a.special||"").trim().slice(0,40),own:(a.own||"").trim().slice(0,40).toLowerCase(),n2:k2?INT[k2][1]:null,p3:k2&&PROPS[k2]?shuffle(PROPS[k2].p,seed)[j%PROPS[k2].p.length]:null,q:qs.length?qs[(j+round)%qs.length]:null,L,name:myName()?cap(myName().split(" ")[0]):"",sg:mySign()};
     const x=F2[fi](d);if(x&&!used.has(x.t)){used.add(x.t);x.eng=1;out.push(x);pi++}});
   return out;
 }
@@ -1115,11 +1122,12 @@ function ideasFor(c){
   const keys=[a.vibe&&"vibe:"+a.vibe,c.ak,c.bk,...(a.quirks||[]).map(k=>"quirks:"+k),...(a.sig||[]).map(k=>"sig:"+k),a.life&&"life:"+a.life,a.place&&"place:"+a.place,a.camera==="no"&&"camera:no"].filter(Boolean);
   keys.forEach(k=>{const n=twist.length;add(twist,TWIST_IDEAS[k]);if(twist.length>n&&TWIST_EX[k])twist[n].ex=TWIST_EX[k](c)});
   const eng=[];engineIdeas(c,ps).forEach(d=>{if(!seen.has(d.t)){seen.add(d.t);eng.push(d)}});
+  const bk=[];bankIdeas(c,ps).forEach(d=>{if(!seen.has(d.t)){seen.add(d.t);bk.push(d)}});
   const tOrd=shuffle(TREND_IDEAS.map((f,i)=>i),ps);tOrd.forEach(i=>{const n=trend.length;add(trend,TREND_IDEAS[i]);if(trend.length>n)trend[n].ex=TREND_EX[i](c)});
   const trend1=trend.splice(0,1);
   IDEA_T.forEach(f=>add(old,f));
-  const out=[],L=[eng,topic,eng,twist,eng,eng,topic,eng,twist,trend1];
-  for(let i=0;eng.length||topic.length||twist.length||trend1.length;i++){const q=L[i%L.length];if(q.length)out.push(q.shift())}
+  const out=[],L=[bk,eng,topic,bk,eng,twist,bk,eng,bk,trend1,eng,topic];
+  for(let i=0;bk.length||eng.length||topic.length||twist.length||trend1.length;i++){const q=L[i%L.length];if(q.length)out.push(q.shift())}
   const rest=out.concat(old,trend);rest.forEach(d=>{if(!d.ex)d.ex=exFor(c,d)});
   const aiL=(AI_IDEAS[c.title]||[]).filter(d=>!rest.some(x=>x.t===d.t));aiL.forEach(d=>{if(!d.ex)d.ex=exFor(c,d)});
   return aiL.concat(rest.filter(d=>!SEEN0.has(d.t)),rest.filter(d=>SEEN0.has(d.t)));
@@ -1361,7 +1369,8 @@ function cmHtml(){const q=Object.assign({f:"red",p:"top"},S.cm||{});if(S.cm&&!S.
   <label>I want to wear</label><div class="mechips">${CM_PIECE.map(([k,t])=>`<button data-cmp="${k}" aria-pressed="${q.p===k}">${esc(t)}</button>`).join("")}</div>
   <label>Colour</label><div class="mechips cmc">${CM_BASE.map(k=>`<button data-cmc="${k}" aria-pressed="${q.f===k}"><i style="background:${CDB[CFAM[k][1][0]][1]}"></i>${esc(CFAM[k][0])}</button>`).join("")}</div>
   ${fam[1].length>1?`<label>Which shade?</label><div class="mechips cmc">${fam[1].map(k=>`<button data-cms="${k}" aria-pressed="${sh===k}"><i style="background:${CDB[k][1]}"></i>${esc(CDB[k][0])}</button>`).join("")}</div>`:""}
-  <div class="pals"><div class="pal">${sw(m.e)}<b>Easy match</b><p>${esc(with_)} in ${esc(nm(m.e))}. ${esc(m.ew)}</p></div>
+  <label>Or pick any colour you like</label><div class="racts" style="margin-top:4px;align-items:center"><input type="color" id="cmany" value="${esc(S.cmAny||b[1])}" aria-label="Pick any colour" style="width:56px;height:44px;border:0;background:none;padding:0"><button class="btn sun mini" id="cmanygo">Show matches for this colour</button>${S.cmAny?`<button class="btn ghost mini" id="cmanyoff">Back to named shades</button>`:""}</div>
+  ${S.cmAny?cmAnyHtml(S.cmAny,with_):""}<div class="pals"${S.cmAny?' style="display:none"':""}><div class="pal">${sw(m.e)}<b>Easy match</b><p>${esc(with_)} in ${esc(nm(m.e))}. ${esc(m.ew)}</p></div>
   <div class="pal">${sw(m.b)}<b>Bold match</b><p>${esc(with_)} in ${esc(nm(m.b))}. ${esc(m.bw)}</p></div>
   <div class="pal">${sw(m.u)}<b>One people don't think of</b><p>${esc(with_)} in ${esc(nm(m.u))}. ${esc(m.uw)}</p></div>
   <div class="pal"><div class="sw"><i style="background:${CDB.gold[1]}"></i><i style="background:${b[1]}"></i>${wm?`<i style="background:${CDB[wm][1]}"></i>`:""}</div><b>Finish the look</b><p><b>Accessories:</b> ${esc(m.acc)}</p><p><b>Makeup:</b> ${esc(m.mk)}</p>${wm?`<p><b>Its opposite on the colour wheel:</b> ${esc(CDB[wm][0].toLowerCase())}. A small touch of it, like earrings or a bag, makes ${esc(b[0].toLowerCase())} pop.</p>`:""}</div></div>
@@ -1835,7 +1844,7 @@ function hooksFor(c){return [
  `This is your sign to start ${c.n}, even if you're ${c.self2}.`,
  `Wait for the last one. It's very ${c.A.tag.toLowerCase()}.`
 ]}
-function drawStudio(){
+function drawStudio(){try{const nk=S.niches&&S.pick>=0&&S.niches[S.pick]&&S.niches[S.pick].k;if(nk&&!BANK[nk])bankLoad(nk,()=>{try{drawStudio()}catch(e){}})}catch(e){}
   if(!(SHOW_COLLAB&&SHEET_URL)&&(S.tab==="collab"||S.tab==="deals"))S.tab="ideas";
   const c=ctx(),a=S.a,st=$("studio");st.classList.add("on");
   const pk=S.plat||a.platform||"reels",P=PLATS[pk]||PLATS.reels;
@@ -2171,6 +2180,66 @@ function drawFounder(){
 `;
   $("fnext").onclick=()=>{S.foff=(S.foff||0)+1;drawFounder();save()};
 }
+
+const SIGNS={aries:["Aries","♈","fearless","doing it first and asking later"],taurus:["Taurus","♉","cosy","slow, comfy and worth it"],gemini:["Gemini","♊","two-sided","two moods in one day"],cancer:["Cancer","♋","homely","family and feelings"],leo:["Leo","♌","main-character","owning the spotlight"],virgo:["Virgo","♍","detail-obsessed","the perfect plan"],libra:["Libra","♎","balanced","never being able to choose"],scorpio:["Scorpio","♏","mysterious","the secret nobody tells"],sagittarius:["Sagittarius","♐","adventurous","always planning the next trip"],capricorn:["Capricorn","♑","disciplined","the long game"],aquarius:["Aquarius","♒","unusual","the odd idea that works"],pisces:["Pisces","♓","dreamy","daydreaming all day"]};
+function mySign(){const k=S&&S.a&&S.a.sign;return k&&SIGNS[k]?SIGNS[k]:null}
+/* ---------- idea bank (written once, no cost per visitor) ---------- */
+const BANK={};let BANK_INLINE=null;
+function bankLoad(k,cb){if(!k||BANK[k])return;if(BANK_INLINE){BANK[k]=BANK_INLINE[k]||[];BANK.global=BANK_INLINE.global||[];return}
+  BANK[k]="loading";const j=u=>fetch(u,{cache:"force-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()});
+  Promise.all([j("bank/"+k+".json").catch(()=>[]),Array.isArray(BANK.global)?BANK.global:j("bank/global.json").catch(()=>[])]).then(([a,g])=>{BANK[k]=Array.isArray(a)?a:[];BANK.global=Array.isArray(g)?g:[];if(cb)cb()}).catch(()=>{BANK[k]=[]})}
+function bankIdeas(c,seed){const a=Array.isArray(BANK[c.k])?BANK[c.k]:[],g=Array.isArray(BANK.global)?BANK.global:[];
+  const city=((ME&&ME.from)||"").trim().slice(0,30)||"my city",sub=x=>String(x).replace(/\{city\}/g,city).replace(/\{n\}/g,c.n).replace(/\{N\}/g,c.N);
+  const mk=r=>{const d=I(sub(r[0]),sub(r[1]),sub(r[2]),sub(r[3]),sub(r[4]),sub(r[5]));d.bank=1;return d};
+  const A=shuffle(a,seed).map(mk),G=shuffle(g,seed+5).slice(0,8).map(mk),out=[];
+  for(let i=0;i<A.length||i<G.length*3;i++){if(A[i])out.push(A[i]);if(i%3===2&&G[(i-2)/3])out.push(G[(i-2)/3])}
+  return out}
+/* ---------- aura title: built from each person's own answers ---------- */
+const AT_ADJ={funny:["Plot-Twist","Side-Eye","Deadpan","Punchline-Ready","Chaotic-Good","Meme-Fluent"],calm:["Slow-Brewed","Unhurried","Quiet-Storm","Low-Tide","Soft-Spoken","Steady-Handed"],creative:["Remix-Minded","Sketchbook","Off-Script","Glue-Gun","Colour-Drunk","Idea-Magnet"],bold:["No-Filter","Loud-Hearted","Front-Row","Fire-Starter","Headline","Unapologetic"],caring:["Tiffin-Sharing","Warm-Blanket","Big-Sister","First-Aid","Kind-Eyed","Shoulder-Ready"],curious:["Rabbit-Hole","Why-Asking","Footnote","Detour-Loving","Question-Mark","Tab-Hoarding"],dreamy:["Cloud-Watching","Moonlit","Daydream","Window-Seat","Stargazing","Slow-Motion"],honest:["Receipts-Ready","No-Sugarcoat","Straight-Talking","Plain-Truth","Unfiltered","Say-It-Twice"],sarcastic:["Dry-Humour","Eye-Roll","Subtitle","Air-Quotes","Bone-Dry","Slow-Clap"],ambitious:["Five-Year-Plan","Vision-Board","Big-League","Long-Game","Top-Shelf","Rocket-Fuel"],emotional:["Full-Heart","Teary-Eyed","Goosebump","Deep-Feeling","Rain-Soaked","Heart-On-Sleeve"],chill:["Lazy-Sunday","Hammock","Low-Key","Sofa-Bound","Breezy","Unbothered"]};
+const AT_NOUN={music:["Kitchen Drummer","Voice-Note Composer","Cassette Keeper","Chorus Collector","Hum Archivist","Ringtone Poet"],makeup:["Kajal Architect","Shade Detective","Blush Chemist","Liner Sculptor","Glow Engineer","Lipstick Historian"],dance:["Sangeet Strategist","Hook-Step Smuggler","Living-Room Headliner","Baraat Captain","Twirl Technician","Beat Chaser"],fashion:["Dupatta Magician","Thrift Alchemist","Jhumka Diplomat","Outfit Recycler","Drape Engineer","Closet Detective"],food:["Tadka Whisperer","Leftover Alchemist","Tiffin Poet","Masala Cartographer","Chai Strategist","Street-Snack Scholar"],tech:["Settings Surgeon","App Whisperer","Storage Rescuer","Family IT Desk","Shortcut Hoarder","Gadget Translator"],career:["Cold-Email Artist","Resume Surgeon","Interview Tactician","Offer-Letter Chaser","Fresher Whisperer","Rejection Recycler"],finance:["Rupee Tracker","Budget Magician","Piggy-Bank Strategist","UPI Detective","SIP Gardener","Change Collector"],fitness:["Stair Climber","Bottle Lifter","Step Counter","Morning Mover","Dupatta Trainer","Plank Philosopher"],travel:["Sleeper-Berth Scout","Station-Chai Critic","Map Wanderer","Backpack Minimalist","Highway Dhaba Hunter","Window-Seat Thief"],study:["Margin Scribbler","Flashcard Forger","Topper Whisperer","2 AM Reviser","Notes Architect","Syllabus Slayer"],comedy:["Family-Group Narrator","Aunty Impressionist","Punchline Smuggler","Chaos Reporter","Sitcom Director","Roast Chef"],business:["Side-Hustle Builder","Pricing Tinkerer","Stall Strategist","Order-List Keeper","Shopfront Dreamer","Hamper Maker"],marketing:["Jingle Decoder","Billboard Reader","Campaign Critic","Slogan Collector","Hook Doctor","Brand Detective"],branding:["Headline Tailor","Bio Editor","Story Shaper","Portfolio Builder","Name Maker","Signal Booster"],selfgrowth:["Habit Gardener","Journal Keeper","Reset Artist","Small-Wins Counter","Sunday Planner","Mood Mapper"],art:["Chai-Stain Painter","Doodle Smuggler","Wall Whisperer","Scrap Sculptor","Rangoli Rebel","Sketchbook Keeper"],home:["Corner Stylist","Almirah Whisperer","Balcony Gardener","Drawer Tamer","Cosy Engineer","Rental Magician"],pets:["Indie-Dog Fan Club","Zoomies Reporter","Treat Negotiator","Paw-Print Poet","Street-Dog Friend","Whisker Whisperer"],gaming:["Clutch Artist","Lag Survivor","Lobby Legend","Respawn Philosopher","Co-op Captain","Pixel Nostalgic"],own:["Rule Breaker","Curious Builder","Idea Collector","Niche Inventor","Story Finder","Path Maker"]};
+const AT_TAIL={overthink:"who overthinks beautifully",night:"who does their best work after midnight",budget:"who can stretch ₹100 into a plan",organised:"with a colour-coded plan",lastmin:"who wins at the last minute",pet:"with a pet as co-star",foodie:"powered by snacks",drama:"who tells every story like a film",curious:"who tries everything once"};
+function auraTitle(){const a=S.a||{};const tr=(a.traits||[]).filter(t=>AT_ADJ[t]);const k=((a.interests||[])[0])||(S.niches&&S.niches[0]&&S.niches[0].k)||"own";
+  const h=pHash([tr.join(),(a.interests||[]).join(),(a.quirks||[]).join(),a.sign||"",a.life||"",a.place||"",a.energy||"",a.vibe||"",a.lang||""].join("|"));
+  const adjs=tr.length?AT_ADJ[tr[h%tr.length]]:AT_ADJ[["curious","dreamy","creative","calm"][h%4]],nouns=AT_NOUN[k]||AT_NOUN.own;
+  const t="The "+adjs[(h>>>3)%adjs.length]+" "+nouns[(h>>>7)%nouns.length];
+  const q=(a.quirks||[]).find(x=>AT_TAIL[x]),sg=mySign();
+  const sub=[sg?`A ${sg[0]} ${sg[1]}`:"",q?AT_TAIL[q]:(a.place==="small"?"with a small-town heart":a.place==="big"?"built for the big city":a.life==="student"?"still in college, already building":a.life==="job"?"writing the next chapter":"")].filter(Boolean).join(" ");
+  return [t,sub?cap(sub):""]}
+function auraCard(){const au=auraColors(),p=PERSONAS[personaKey(S.a)],[t,sub]=auraTitle(),x0=nicheInfo(S.niches[0]);
+  const c=document.createElement("canvas");c.width=1080;c.height=1920;const g=c.getContext("2d");g.fillStyle="#121016";g.fillRect(0,0,1080,1920);
+  const pos=[[200,300],[880,260],[540,900],[160,1500],[920,1400],[540,1850]];
+  au.slice(0,6).forEach((col,i)=>{const [x,y]=pos[i];const r=g.createRadialGradient(x,y,0,x,y,760);r.addColorStop(0,col);r.addColorStop(1,"rgba(18,16,22,0)");g.fillStyle=r;g.fillRect(0,0,1080,1920)});
+  g.fillStyle="rgba(18,16,22,.35)";g.fillRect(0,0,1080,1920);
+  const wrap=(txt,x,y,max,lh)=>{const w=String(txt).split(" ");let line="",yy=y;w.forEach(word=>{const test=line?line+" "+word:word;if(g.measureText(test).width>max&&line){g.fillText(line,x,yy);line=word;yy+=lh}else line=test});if(line)g.fillText(line,x,yy);return yy};
+  g.fillStyle="#fff";g.textAlign="center";g.font="700 44px system-ui, sans-serif";g.fillText("MY SEALURA AURA",540,260);
+  g.font="800 104px system-ui, sans-serif";let y=wrap(t,540,560,920,118);
+  if(sub){g.font="600 46px system-ui, sans-serif";y=wrap(sub,540,y+100,900,60)}
+  g.font="700 56px system-ui, sans-serif";y=wrap(p[0],540,y+170,900,68);
+  g.font="500 44px system-ui, sans-serif";y=wrap("My niche: "+x0.title,540,y+80,900,56);
+  const sw=au.slice(0,8),sx=540-(sw.length*110)/2+15;sw.forEach((col,i)=>{g.fillStyle=col;g.beginPath();g.arc(sx+i*110+40,y+170,40,0,7);g.fill()});
+  g.fillStyle="#fff";g.font="600 40px system-ui, sans-serif";g.fillText("Find yours on "+(/^https:$/.test(location.protocol)&&!/claude|usercontent/.test(location.hostname)?location.hostname:"sealura.vercel.app"),540,1800);
+  return c}
+function auraShare(m){try{const c=auraCard();c.toBlob(b=>{if(!b){m.textContent="Your phone couldn't make the picture. Try a screenshot instead.";return}const file=new File([b],"my-sealura-aura.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:"My Sealura aura ✨"}).then(()=>{m.textContent="Shared!"}).catch(()=>{})}
+  else{const u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="my-sealura-aura.png";document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},1500);m.textContent="Saved. Post it on your story!"}},"image/png")}catch(e){m.textContent="Your phone couldn't make the picture. Try a screenshot instead."}}
+/* ---------- any colour: matches worked out with colour rules ---------- */
+function hx2hsl(h){const n=parseInt(h.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S2=0;const L=(mx+mn)/2;if(mx!==mn){const d=mx-mn;S2=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return [H,S2,L]}
+function hsl2hx(h,s2,l){h=((h%360)+360)%360;const f=n=>{const k=(n+h/30)%12,a=s2*Math.min(l,1-l);const c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(c*255).toString(16).padStart(2,"0")};return "#"+f(0)+f(8)+f(4)}
+function cName(hex){let best="",bd=1e9;const p=x=>{const n=parseInt(x.slice(1),16);return [n>>16&255,n>>8&255,n&255]},q=p(hex);Object.values(CDB).forEach(v=>{const r=p(v[1]),d=(r[0]-q[0])**2+(r[1]-q[1])**2+(r[2]-q[2])**2;if(d<bd){bd=d;best=v[0]}});return best}
+function cmAnyHtml(hex,with_){const [h,s2,l]=hx2hsl(hex),ss=Math.max(.35,s2);
+  const easy=[l>.6?"#1f2a44":"#f5f1e8",l>.6?"#3b3b3b":"#3b5b8c",hsl2hx(h,.08,l>.5?.25:.85)],bold=[hsl2hx(h+180,ss,.45),hsl2hx(h+120,ss,.5),hsl2hx(h+240,ss,.5)],odd=[hsl2hx(h+30,ss*.7,Math.min(.82,l+.25)),hsl2hx(h+150,.35,.78),hsl2hx(h-30,ss,.35)];
+  const sw=a=>`<div class="sw"><i style="background:${hex}"></i>${a.map(x=>`<i style="background:${x}" title="${x}"></i>`).join("")}</div>`,nm=a=>{const n=a.map(x=>cName(x).toLowerCase()+" ("+x.toUpperCase()+")");return n.slice(0,-1).join(", ")+" or "+n[n.length-1]};
+  return `<div class="pals"><div class="pal">${sw(easy)}<b>Easy match for ${esc(hex.toUpperCase())}</b><p>${esc(with_)} in ${esc(nm(easy))}. Calm shades let your colour stay the star.</p></div>
+  <div class="pal">${sw(bold)}<b>Bold match</b><p>${esc(with_)} in ${esc(nm(bold))}. These sit opposite or a third of the way round the colour wheel, so they pop.</p></div>
+  <div class="pal">${sw(odd)}<b>One people don't think of</b><p>${esc(with_)} in ${esc(nm(odd))}. Neighbouring shades, softened, for a look that feels planned.</p></div></div>`}
+/* ---------- font pairings ---------- */
+const FP=[["Soft aesthetic","Playfair Display","Poppins",["calm","dreamy","caring"],"Pinterest-style reels and quotes"],["Clean girl","Montserrat","Karla",["calm","honest","ambitious"],"Routines, skincare, study vlogs"],["Desi festive","Cinzel","Lora",["emotional","caring","creative"],"Diwali, weddings, pooja posts"],["Bold talker","Bebas Neue","DM Sans",["bold","honest","ambitious"],"Hot takes and hooks"],["Cute and chatty","Fredoka","Nunito",["funny","chill","caring"],"Fun reels and kids' content"],["Luxury","Cormorant Garamond","Raleway",["calm","ambitious","dreamy"],"Fashion, jewellery, premium brands"],["Y2K","Monoton","Poppins",["bold","funny","creative"],"Party and throwback reels"],["Dark academia","Libre Baskerville","Lora",["curious","dreamy","emotional"],"Books, study, poetry"],["Street food vlog","Lilita One","Quicksand",["funny","bold","chill"],"Food and city vlogs"],["Tech explainer","Space Grotesk","Inter",["curious","honest","calm"],"Tech tips and tutorials"],["Wedding season","Great Vibes","Cormorant Garamond",["emotional","dreamy","caring"],"Sangeet, haldi, wedding posts"],["Handwritten diary","Caveat","Nunito",["dreamy","emotional","chill"],"Diary-style reels and notes"],["News style","Oswald","Source Sans 3",["honest","curious","bold"],"Updates and explainers"],["Gaming","Press Start 2P","Rubik",["funny","bold","curious"],"Gaming clips and scores"],["Comedy","Bangers","Nunito",["funny","sarcastic","bold"],"Skits and memes"],["Fitness","Anton","Barlow",["bold","ambitious","honest"],"Workouts and challenges"],["Café vlog","DM Serif Display","DM Sans",["calm","dreamy","chill"],"Café, coffee and slow-life reels"],["Minimal","Manrope","Inter",["calm","honest","ambitious"],"Career, business, LinkedIn carousels"],["Hindi captions","Yatra One","Hind",["emotional","funny","caring"],"Captions in Hindi letters"],["Crafts and kids","Chewy","Comfortaa",["creative","funny","caring"],"Craft and DIY videos"],["Travel","Pacifico","Quicksand",["dreamy","chill","curious"],"Trips and travel diaries"],["Study notes","Patrick Hand","Karla",["curious","calm","chill"],"Notes, tips, study with me"],["Business","Sora","Inter",["ambitious","honest","calm"],"Founder and brand posts"],["Podcast clips","Archivo Black","Archivo",["bold","honest","sarcastic"],"Podcast and talking-head clips"]];
+function fpLoad(){if(fpLoad.done)return;fpLoad.done=1;try{const fams=[...new Set(FP.flatMap(x=>[x[1],x[2]]))].map(n=>"family="+n.replace(/ /g,"+")+":wght@400;700").join("&");const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?"+fams.replace(/(Bebas\+Neue|Monoton|Great\+Vibes|Press\+Start\+2P|Bangers|Anton|Yatra\+One|Chewy|Pacifico|Patrick\+Hand|Archivo\+Black|Lilita\+One|DM\+Serif\+Display):wght@400;700/g,"$1")+"&display=swap";document.head.appendChild(l)}catch(e){}}
+function fpHtml(){fpLoad();const a=S.a||{},mine=[...(a.traits||[]),a.vibe==="bubbly"?"funny":a.vibe==="bold"?"bold":a.vibe==="calm"?"calm":"dreamy"];const h=pHash(mine.join()+(a.interests||[]).join());
+  const ranked=shuffle(FP,h).map(x=>[x,x[3].filter(t=>mine.includes(t)).length]).sort((p,q)=>q[1]-p[1]).map(x=>x[0]);const list=S.fpAll?ranked:ranked.slice(0,6);
+  return `<h4>Font pairings for your posts</h4><p>A big font for your hook, and a simple one for the rest. Picked for your personality. All are free on Google Fonts, and most are in Canva and CapCut too. Tap one to copy the names.</p>
+  <div class="pals">${list.map(([n,hf,bf,,use])=>`<button class="pal" data-fpcopy="${esc(hf+" + "+bf)}" style="text-align:left"><span style="font-family:'${esc(hf)}',serif;font-size:26px;line-height:1.15;display:block;margin-bottom:6px">Your hook goes here</span><span style="font-family:'${esc(bf)}',sans-serif;font-size:15px;display:block">And this is your caption text.</span><b style="display:block;margin-top:8px">${esc(n)}</b><p style="margin:2px 0 0">${esc(hf)} + ${esc(bf)}. ${esc(use)}.</p></button>`).join("")}</div>
+  <div class="racts"><button class="btn ghost mini" id="fpall">${S.fpAll?"Show fewer":"Show all "+FP.length+" pairings"}</button><span id="fpmsg" aria-live="polite" style="align-self:center;font-weight:700"></span></div>`}
 let AI_READY=false;const AI_IDEAS={};
 function aiCheck(){try{if(!/^https:$/.test(location.protocol)||/claude\.(ai|site)|usercontent/.test(location.hostname))return;fetch("/api/ideas",{method:"GET",cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.app==="sealura"&&j.ready===true){AI_READY=true;try{if(S.done&&S.tab==="ideas")drawStudio()}catch(e){}}}).catch(()=>{})}catch(e){}}
 function aiLeft(){const t=new Date().toISOString().slice(0,10);let u=lsGet("sealura-ai")||{};if(u.d!==t)u={d:t,n:0};return [u,Math.max(0,10-u.n)]}
